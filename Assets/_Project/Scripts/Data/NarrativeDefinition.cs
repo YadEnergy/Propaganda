@@ -9,6 +9,8 @@ namespace ProjectTruth.Data
         [Header("Designer Identity")]
         [SerializeField, Tooltip("Human-readable name used by designers. Player-facing text belongs in each state.")]
         private string designerName;
+        [SerializeField, Tooltip("Player-facing category label used by the Notebook application.")]
+        private string notebookLabel;
 
         [Header("Configurable Strength Bounds")]
         [SerializeField] private int minimumStrength = -10;
@@ -19,6 +21,9 @@ namespace ProjectTruth.Data
         [SerializeField] private List<NarrativeStateData> states = new List<NarrativeStateData>();
 
         public string DesignerName => designerName;
+        public string NotebookLabel => string.IsNullOrWhiteSpace(notebookLabel)
+            ? designerName
+            : notebookLabel;
         public int MinimumStrength => minimumStrength;
         public int InitialStrength => initialStrength;
         public int MaximumStrength => maximumStrength;

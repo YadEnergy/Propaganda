@@ -314,20 +314,11 @@ namespace ProjectTruth.Gameplay
             int aggregatedChange)
         {
             NarrativeDefinition narrative = runtimeState.Definition;
-            NarrativeStateData resolvedState = null;
-            int matchingStates = 0;
-
-            foreach (NarrativeStateData state in narrative.States)
-            {
-                if (
-                    state != null &&
-                    runtimeState.CurrentStrength >= state.MinStrength &&
-                    runtimeState.CurrentStrength <= state.MaxStrength)
-                {
-                    resolvedState = state;
-                    matchingStates++;
-                }
-            }
+            NarrativeStateResolution resolution = NarrativeStateResolver.Resolve(
+                narrative,
+                runtimeState.CurrentStrength);
+            NarrativeStateData resolvedState = resolution.State;
+            int matchingStates = resolution.MatchingStateCount;
 
             if (aggregatedChange == 0)
             {

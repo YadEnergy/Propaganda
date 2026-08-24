@@ -1237,6 +1237,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 2342967055100907798, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3007001498936721192, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
       propertyPath: m_Name
       value: NotebookWindow
@@ -1354,6 +1358,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dff6552ec41fb0d40bbbd75df5021f58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.AppWindow
+--- !u!224 &891487527 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2342967055100907798, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+  m_PrefabInstance: {fileID: 891487524}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &922312115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2084,13 +2093,50 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8235412460741955685, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1406417612}
   m_SourcePrefab: {fileID: 100100000, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
 --- !u!224 &1406417609 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6084874396667941627, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
   m_PrefabInstance: {fileID: 1406417608}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1406417610 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8668182992462595487, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+  m_PrefabInstance: {fileID: 1406417608}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 541cbc5bf9ab63d4392b35d7ca9f6e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.NotificationBadge
+--- !u!1 &1406417611 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8235412460741955685, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+  m_PrefabInstance: {fileID: 1406417608}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1406417612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1406417611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bc29750767818a429e42a286b502424, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Applications.Notebook.NotebookController
+  gameSession: {fileID: 987258173}
+  notebookWindow: {fileID: 891487526}
+  narrativeContent: {fileID: 891487527}
+  narrativeItemPrefab: {fileID: 6686195992714288041, guid: 829f3bf716d4e544db8333dd052afdf5, type: 3}
+  neutralPlaceholder: "\u2014"
+  notificationBadge: {fileID: 1406417610}
 --- !u!1 &1436272603 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8206836331543941117, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}

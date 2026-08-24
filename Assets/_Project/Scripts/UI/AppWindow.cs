@@ -39,10 +39,15 @@ namespace ProjectTruth.UI
 
         public event Action Opened;
         public event Action Closed;
+        public event Action BroughtToFront;
 
         public RectTransform ContentRoot => contentRoot;
         public RectTransform WindowTransform => windowTransform;
         public bool IsOpen => gameObject.activeSelf && canvasGroup != null && canvasGroup.alpha > 0f;
+        public bool IsFrontMost =>
+            IsOpen &&
+            transform.parent != null &&
+            transform.GetSiblingIndex() == transform.parent.childCount - 1;
 
         private void Awake()
         {
@@ -155,6 +160,7 @@ namespace ProjectTruth.UI
         public void BringToFront()
         {
             transform.SetAsLastSibling();
+            BroughtToFront?.Invoke();
         }
 
         public void SetRestingPosition(Vector2 anchoredPosition)

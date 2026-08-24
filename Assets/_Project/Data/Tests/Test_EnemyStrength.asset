@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 460c3a61d80485849b94e4d83f9a25f4, type: 3}
+  m_Name: Test_EnemyStrength
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.NarrativeDefinition
+  stableId: 8c9a0f0a86634c60bd2a003aff16112b
+  designerName: Enemy Strength
+  notebookLabel: ENEMY STRENGTH
+  minimumStrength: -10
+  initialStrength: 0
+  maximumStrength: 10
+  states:
+  - minStrength: -10
+    maxStrength: -7
+    displayText: The enemy is broken.
+    visibleInNotebook: 1
+    supportingTrustModifier: 2
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -3
+    contradictingLoyaltyModifier: -2
+  - minStrength: -6
+    maxStrength: -3
+    displayText: The enemy is weakened.
+    visibleInNotebook: 1
+    supportingTrustModifier: 1
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -2
+    contradictingLoyaltyModifier: -1
+  - minStrength: -2
+    maxStrength: 2
+    displayText: 
+    visibleInNotebook: 0
+    supportingTrustModifier: 0
+    supportingLoyaltyModifier: 0
+    contradictingTrustModifier: 0
+    contradictingLoyaltyModifier: 0
+  - minStrength: 3
+    maxStrength: 6
+    displayText: The enemy is strong.
+    visibleInNotebook: 1
+    supportingTrustModifier: 1
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -2
+    contradictingLoyaltyModifier: -1
+  - minStrength: 7
+    maxStrength: 10
+    displayText: The enemy is considered a major threat.
+    visibleInNotebook: 1
+    supportingTrustModifier: 2
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -3
+    contradictingLoyaltyModifier: -2

@@ -10,20 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 460c3a61d80485849b94e4d83f9a25f4, type: 3}
-  m_Name: Test_GovernmentStability
+  m_Name: Test_Corruption
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.NarrativeDefinition
-  stableId: e56183ecaabd45ca8d036de8667b0df4
-  designerName: Government Stability
+  stableId: 905e53df27d744f39376825f98bc2877
+  designerName: Corruption
+  notebookLabel: CORRUPTION
   minimumStrength: -10
   initialStrength: 0
   maximumStrength: 10
   states:
   - minStrength: -10
+    maxStrength: -7
+    displayText: Corruption is barely perceived.
+    visibleInNotebook: 1
+    supportingTrustModifier: 2
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -3
+    contradictingLoyaltyModifier: -2
+  - minStrength: -6
     maxStrength: -3
-    displayText: The government appears unstable.
+    displayText: Corruption is considered limited.
     visibleInNotebook: 1
     supportingTrustModifier: 1
-    supportingLoyaltyModifier: 0
+    supportingLoyaltyModifier: 1
     contradictingTrustModifier: -2
     contradictingLoyaltyModifier: -1
   - minStrength: -2
@@ -35,8 +44,16 @@ MonoBehaviour:
     contradictingTrustModifier: 0
     contradictingLoyaltyModifier: 0
   - minStrength: 3
+    maxStrength: 6
+    displayText: Corruption is noticeable.
+    visibleInNotebook: 1
+    supportingTrustModifier: 1
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -2
+    contradictingLoyaltyModifier: -1
+  - minStrength: 7
     maxStrength: 10
-    displayText: The government provides stability.
+    displayText: Corruption is considered widespread.
     visibleInNotebook: 1
     supportingTrustModifier: 2
     supportingLoyaltyModifier: 1

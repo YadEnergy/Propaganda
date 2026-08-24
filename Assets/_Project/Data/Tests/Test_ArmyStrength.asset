@@ -13,17 +13,26 @@ MonoBehaviour:
   m_Name: Test_ArmyStrength
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.NarrativeDefinition
   stableId: 352ce05be2d5443e860636d1c014de4e
-  designerName: Army Strength
+  designerName: Army
+  notebookLabel: ARMY
   minimumStrength: -10
   initialStrength: 0
   maximumStrength: 10
   states:
   - minStrength: -10
+    maxStrength: -7
+    displayText: The army is broken.
+    visibleInNotebook: 1
+    supportingTrustModifier: 2
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -3
+    contradictingLoyaltyModifier: -2
+  - minStrength: -6
     maxStrength: -3
-    displayText: The army is seen as broken.
+    displayText: The army is weakened.
     visibleInNotebook: 1
     supportingTrustModifier: 1
-    supportingLoyaltyModifier: 0
+    supportingLoyaltyModifier: 1
     contradictingTrustModifier: -2
     contradictingLoyaltyModifier: -1
   - minStrength: -2
@@ -35,8 +44,16 @@ MonoBehaviour:
     contradictingTrustModifier: 0
     contradictingLoyaltyModifier: 0
   - minStrength: 3
+    maxStrength: 6
+    displayText: The army is gaining strength.
+    visibleInNotebook: 1
+    supportingTrustModifier: 1
+    supportingLoyaltyModifier: 1
+    contradictingTrustModifier: -2
+    contradictingLoyaltyModifier: -1
+  - minStrength: 7
     maxStrength: 10
-    displayText: The army is seen as strong.
+    displayText: The army is strong.
     visibleInNotebook: 1
     supportingTrustModifier: 2
     supportingLoyaltyModifier: 1
