@@ -37,6 +37,7 @@ namespace ProjectTruth.UI
         private bool initialized;
 
         public RectTransform ContentRoot => contentRoot;
+        public RectTransform WindowTransform => windowTransform;
         public bool IsOpen => gameObject.activeSelf && canvasGroup != null && canvasGroup.alpha > 0f;
 
         private void Awake()
@@ -87,6 +88,13 @@ namespace ProjectTruth.UI
         public void Open()
         {
             InitializeIfNeeded();
+
+            if (IsOpen && presentationTween == null)
+            {
+                BringToFront();
+                return;
+            }
+
             KillPresentationTween();
 
             bool wasActive = gameObject.activeSelf;
@@ -141,6 +149,13 @@ namespace ProjectTruth.UI
         public void BringToFront()
         {
             transform.SetAsLastSibling();
+        }
+
+        public void SetRestingPosition(Vector2 anchoredPosition)
+        {
+            InitializeIfNeeded();
+            openAnchoredPosition = anchoredPosition;
+            windowTransform.anchoredPosition = anchoredPosition;
         }
 
         public void OnPointerDown(PointerEventData eventData)
