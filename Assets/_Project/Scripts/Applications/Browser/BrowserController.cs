@@ -27,6 +27,7 @@ namespace ProjectTruth.Applications.Browser
         [Header("Focused Views")]
         [SerializeField] private IncomingReportView incomingReportView;
         [SerializeField] private BrowserEditorView editorView;
+        [SerializeField] private PublicWebsiteController publicWebsiteController;
 
         [Header("Notifications")]
         [SerializeField] private NotificationBadge desktopBadge;
@@ -51,6 +52,7 @@ namespace ProjectTruth.Applications.Browser
             if (browserWindow != null)
             {
                 browserWindow.Opened += HandleBrowserOpened;
+                browserWindow.Closed += HandleBrowserClosed;
             }
         }
 
@@ -79,6 +81,7 @@ namespace ProjectTruth.Applications.Browser
             if (browserWindow != null)
             {
                 browserWindow.Opened -= HandleBrowserOpened;
+                browserWindow.Closed -= HandleBrowserClosed;
             }
 
             if (editorView != null)
@@ -110,6 +113,8 @@ namespace ProjectTruth.Applications.Browser
             incomingTabButton.SetSelected(activeTab == BrowserTab.IncomingReport);
             editorTabButton.SetSelected(activeTab == BrowserTab.Editor);
             publicWebsiteTabButton.SetSelected(activeTab == BrowserTab.PublicWebsite);
+            publicWebsiteController.SetVisible(
+                activeTab == BrowserTab.PublicWebsite && browserWindow.IsOpen);
 
             CanvasGroup selectedCanvasGroup = GetCanvasGroup(activeTab);
             selectedCanvasGroup.alpha = animate ? 0f : 1f;
@@ -133,6 +138,16 @@ namespace ProjectTruth.Applications.Browser
             {
                 gameSession.MarkCurrentReportSeen();
             }
+
+            if (activeTab == BrowserTab.PublicWebsite)
+            {
+                publicWebsiteController.SetVisible(true);
+            }
+        }
+
+        private void HandleBrowserClosed()
+        {
+            publicWebsiteController.SetVisible(false);
         }
 
         private void HandleReportChanged(ReportData report, int reportIndex)
@@ -183,9 +198,7 @@ namespace ProjectTruth.Applications.Browser
 
             SetBadge(incomingTabBadge, incomingReportNotification ? 1 : 0);
 
-            // Browser-level aggregation point. A later Public Website source can add to this count.
-            int browserNotificationCount = incomingReportNotification ? 1 : 0;
-            SetBadge(desktopBadge, browserNotificationCount);
+            SetBadge(desktopBadge, incomingReportNotification ? 1 : 0);
         }
 
         private CanvasGroup GetCanvasGroup(BrowserTab tab)

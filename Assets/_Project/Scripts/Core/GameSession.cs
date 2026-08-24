@@ -195,13 +195,13 @@ namespace ProjectTruth.Core
         public bool ApplyTrustChange(int amount)
         {
             int nextValue = ClampPrimaryStateChange(publicTrust, amount);
+            previousPublicTrust = publicTrust;
 
             if (nextValue == publicTrust)
             {
                 return false;
             }
 
-            previousPublicTrust = publicTrust;
             publicTrust = nextValue;
             PublicTrustChanged?.Invoke(previousPublicTrust, publicTrust);
             return true;
@@ -210,13 +210,13 @@ namespace ProjectTruth.Core
         public bool ApplyLoyaltyChange(int amount)
         {
             int nextValue = ClampPrimaryStateChange(ministryLoyalty, amount);
+            previousMinistryLoyalty = ministryLoyalty;
 
             if (nextValue == ministryLoyalty)
             {
                 return false;
             }
 
-            previousMinistryLoyalty = ministryLoyalty;
             ministryLoyalty = nextValue;
             MinistryLoyaltyChanged?.Invoke(previousMinistryLoyalty, ministryLoyalty);
             return true;
@@ -319,7 +319,9 @@ namespace ProjectTruth.Core
                 currentDayIndex,
                 GetNextPublicationOrderForCurrentDay(),
                 currentDay,
-                result.SourceReport);
+                result.SourceReport,
+                result.FinalTrustDelta,
+                result.FinalLoyaltyDelta);
             allPublishedPosts.Add(post);
             PublishedPostAdded?.Invoke(post);
 
