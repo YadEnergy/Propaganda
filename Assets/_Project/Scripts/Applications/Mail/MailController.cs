@@ -1,0 +1,198 @@
+using System.Collections.Generic;
+using DG.Tweening;
+using ProjectTruth.Core;
+using ProjectTruth.UI;
+using TMPro;
+using UnityEngine;
+
+namespace ProjectTruth.Applications.Mail
+{
+    [DisallowMultipleComponent]
+    public sealed class MailController : MonoBehaviour
+    {
+        [Header("Runtime State")]
+        [SerializeField] private GameSession gameSession;
+
+        [Header("Authored Inbox")]
+        [SerializeField] private RectTransform listContent;
+        [SerializeField] private MailMessageListItemView listItemPrefab;
+
+        [Header("Authored Message Detail")]
+        [SerializeField] private GameObject emptyState;
+        [SerializeField] private GameObject detailContent;
+        [SerializeField] private TMP_Text senderText;
+        [SerializeField] private TMP_Text subjectText;
+        [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private CanvasGroup detailCanvasGroup;
+
+        [Header("Desktop Notification")]
+        [SerializeField] private NotificationBadge notificationBadge;
+
+        [Header("Presentation")]
+        [SerializeField, Min(0f)] private float detailFadeDuration = 0.14f;
+        [SerializeField] private Ease detailFadeEase = Ease.OutQuad;
+
+        private readonly Dictionary<ReceivedMailEntry, MailMessageListItemView> rows =
+            new Dictionary<ReceivedMailEntry, MailMessageListItemView>();
+        private ReceivedMailEntry selectedEntry;
+        private Tween detailTween;
+
+        private void OnEnable()
+        {
+            if (gameSession == null)
+            {
+                return;
+            }
+
+            gameSession.MailReceived += HandleMailReceived;
+            gameSession.MailReadStateChanged += HandleReadStateChanged;
+            gameSession.UnreadMailCountChanged += HandleUnreadCountChanged;
+        }
+
+        private void Start()
+        {
+            SynchronizeInbox();
+            ShowNoSelection();
+            UpdateNotificationBadge(gameSession == null ? 0 : gameSession.UnreadMailCount);
+        }
+
+        private void OnDisable()
+        {
+            if (gameSession != null)
+            {
+                gameSession.MailReceived -= HandleMailReceived;
+                gameSession.MailReadStateChanged -= HandleReadStateChanged;
+                gameSession.UnreadMailCountChanged -= HandleUnreadCountChanged;
+            }
+
+            KillDetailTween();
+        }
+
+        private void OnDestroy()
+        {
+            KillDetailTween();
+        }
+
+        private void SynchronizeInbox()
+        {
+            if (gameSession == null || listContent == null || listItemPrefab == null)
+            {
+                Debug.LogError("MailController is missing an authored reference.", this);
+                return;
+            }
+
+            IReadOnlyList<ReceivedMailEntry> receivedMail = gameSession.ReceivedMail;
+            for (int index = receivedMail.Count - 1; index >= 0; index--)
+            {
+                EnsureRow(receivedMail[index], false);
+            }
+        }
+
+        private void HandleMailReceived(ReceivedMailEntry entry)
+        {
+            EnsureRow(entry, true);
+        }
+
+        private void HandleReadStateChanged(ReceivedMailEntry entry)
+        {
+            if (entry != null && rows.TryGetValue(entry, out MailMessageListItemView row))
+            {
+                row.RefreshReadState();
+            }
+        }
+
+        private void HandleUnreadCountChanged(int count)
+        {
+            UpdateNotificationBadge(count);
+        }
+
+        private void EnsureRow(ReceivedMailEntry entry, bool placeFirst)
+        {
+            if (entry == null || entry.Message == null || rows.ContainsKey(entry))
+            {
+                return;
+            }
+
+            MailMessageListItemView row = Instantiate(listItemPrefab, listContent);
+            row.name = $"Mail_{entry.Message.name}";
+            row.Bind(entry, SelectEntry);
+            if (placeFirst)
+            {
+                row.transform.SetAsFirstSibling();
+            }
+
+            rows.Add(entry, row);
+        }
+
+        private void SelectEntry(ReceivedMailEntry entry)
+        {
+            if (entry == null || entry.Message == null)
+            {
+                return;
+            }
+
+            selectedEntry = entry;
+            foreach (KeyValuePair<ReceivedMailEntry, MailMessageListItemView> pair in rows)
+            {
+                pair.Value.SetSelected(pair.Key == selectedEntry);
+            }
+
+            senderText.text = entry.Message.Sender;
+            subjectText.text = entry.Message.Subject;
+            bodyText.text = entry.Message.Body;
+            emptyState.SetActive(false);
+            detailContent.SetActive(true);
+            PlayDetailFade();
+            gameSession.MarkMailAsRead(entry);
+        }
+
+        private void ShowNoSelection()
+        {
+            selectedEntry = null;
+            senderText.text = string.Empty;
+            subjectText.text = string.Empty;
+            bodyText.text = string.Empty;
+            emptyState.SetActive(true);
+            detailContent.SetActive(false);
+        }
+
+        private void UpdateNotificationBadge(int unreadCount)
+        {
+            if (notificationBadge == null)
+            {
+                return;
+            }
+
+            notificationBadge.SetCount(unreadCount);
+            if (unreadCount > 0)
+            {
+                notificationBadge.Show();
+            }
+            else
+            {
+                notificationBadge.Hide();
+            }
+        }
+
+        private void PlayDetailFade()
+        {
+            KillDetailTween();
+            detailCanvasGroup.alpha = 0f;
+            detailTween = detailCanvasGroup
+                .DOFade(1f, detailFadeDuration)
+                .SetEase(detailFadeEase)
+                .OnComplete(() => detailTween = null);
+        }
+
+        private void KillDetailTween()
+        {
+            detailTween?.Kill();
+            detailTween = null;
+        }
+
+        private void OnValidate()
+        {
+            detailFadeDuration = Mathf.Max(0f, detailFadeDuration);
+        }
+    }
+}

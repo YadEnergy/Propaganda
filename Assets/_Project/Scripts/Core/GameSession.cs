@@ -29,7 +29,7 @@ namespace ProjectTruth.Core
         [SerializeField] private int previousMinistryLoyalty;
 
         [Header("Session Collections (Runtime Read-Only)")]
-        [SerializeField] private List<MailMessageData> receivedMail = new List<MailMessageData>();
+        [SerializeField] private List<ReceivedMailEntry> receivedMail = new List<ReceivedMailEntry>();
         [SerializeField] private List<NarrativeRuntimeState> narrativeStates = new List<NarrativeRuntimeState>();
         [SerializeField] private List<PublishedPost> allPublishedPosts = new List<PublishedPost>();
 
@@ -44,7 +44,9 @@ namespace ProjectTruth.Core
         public event Action<DayDefinition, int> DayChanged;
         public event Action<ReportData, int> ReportChanged;
         public event Action<NarrativeDefinition, int, int> NarrativeChanged;
-        public event Action<MailMessageData> MailReceived;
+        public event Action<ReceivedMailEntry> MailReceived;
+        public event Action<ReceivedMailEntry> MailReadStateChanged;
+        public event Action<int> UnreadMailCountChanged;
         public event Action<bool> CanEndDayChanged;
         public event Action CampaignCompleted;
         public event Action<PublishedPost> PublishedPostAdded;
@@ -60,7 +62,23 @@ namespace ProjectTruth.Core
         public int PreviousPublicTrust => previousPublicTrust;
         public int MinistryLoyalty => ministryLoyalty;
         public int PreviousMinistryLoyalty => previousMinistryLoyalty;
-        public IReadOnlyList<MailMessageData> ReceivedMail => receivedMail;
+        public IReadOnlyList<ReceivedMailEntry> ReceivedMail => receivedMail;
+        public int UnreadMailCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (ReceivedMailEntry entry in receivedMail)
+                {
+                    if (entry != null && !entry.IsRead)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
         public IReadOnlyList<NarrativeRuntimeState> NarrativeStates => narrativeStates;
         public IReadOnlyList<PublishedPost> AllPublishedPosts => allPublishedPosts;
         public bool HasMoreReports =>
@@ -237,8 +255,22 @@ namespace ProjectTruth.Core
                 return false;
             }
 
-            receivedMail.Add(message);
-            MailReceived?.Invoke(message);
+            ReceivedMailEntry entry = new ReceivedMailEntry(message, currentDayIndex);
+            receivedMail.Add(entry);
+            MailReceived?.Invoke(entry);
+            UnreadMailCountChanged?.Invoke(UnreadMailCount);
+            return true;
+        }
+
+        public bool MarkMailAsRead(ReceivedMailEntry entry)
+        {
+            if (entry == null || !receivedMail.Contains(entry) || !entry.MarkAsRead())
+            {
+                return false;
+            }
+
+            MailReadStateChanged?.Invoke(entry);
+            UnreadMailCountChanged?.Invoke(UnreadMailCount);
             return true;
         }
 

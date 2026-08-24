@@ -127,9 +127,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1308674335}
     m_Modifications:
+    - target: {fileID: 922525447107265727, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 2558445383110015764, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}
       propertyPath: m_Name
       value: BrowserWindow
+      objectReference: {fileID: 0}
+    - target: {fileID: 2714585791226429545, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499685200093915070, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4282465591
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499685200093915070, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8442949178307901066, guid: e7a29f3c3a8e1404e8681334ba9dfef6, type: 3}
       propertyPath: m_Pivot.x
@@ -370,6 +386,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 290451127}
   m_CullTransparentMesh: 1
+--- !u!1 &379587072 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8235412460741955685, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+  m_PrefabInstance: {fileID: 1445036903}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &454039213
 GameObject:
   m_ObjectHideFlags: 0
@@ -699,7 +720,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -712,9 +733,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1308674335}
     m_Modifications:
+    - target: {fileID: 501895630086750339, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 3007001498936721192, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
       propertyPath: m_Name
       value: NotebookWindow
+      objectReference: {fileID: 0}
+    - target: {fileID: 3429009591301424213, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7074685108340925314, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4282465591
+      objectReference: {fileID: 0}
+    - target: {fileID: 7074685108340925314, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 9156115875861230262, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
       propertyPath: m_Pivot.x
@@ -898,9 +935,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1308674335}
     m_Modifications:
+    - target: {fileID: 532771196732169045, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 2893804723093316862, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
       propertyPath: m_Name
       value: MailWindow
+      objectReference: {fileID: 0}
+    - target: {fileID: 3316221558695812995, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 7187053830457768020, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4282465591
+      objectReference: {fileID: 0}
+    - target: {fileID: 7187053830457768020, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 9116078524701501792, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
       propertyPath: m_Pivot.x
@@ -1003,6 +1056,59 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dff6552ec41fb0d40bbbd75df5021f58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.AppWindow
+--- !u!114 &1256109063 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3043518502594488269, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1256109064 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5999354726024567162, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1256109065 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2986338567741629803, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1256109066 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5910571999029935978, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &1256109067 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: 245489039231135251, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1256109068 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2822074651142027363, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1256109069 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8702916446169083684, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1308674334
 GameObject:
   m_ObjectHideFlags: 0
@@ -1041,6 +1147,143 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1311454633
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1311454637}
+  - component: {fileID: 1311454636}
+  - component: {fileID: 1311454635}
+  - component: {fileID: 1311454634}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1311454634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1311454633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!81 &1311454635
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1311454633}
+  m_Enabled: 1
+--- !u!20 &1311454636
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1311454633}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.07058824, g: 0.09411765, b: 0.09803922, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 1
+  orthographic size: 5
+  m_Depth: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1311454637
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1311454633}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1312220533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1113,6 +1356,10 @@ PrefabInstance:
       propertyPath: m_text
       value: NOTEBOOK
       objectReference: {fileID: 0}
+    - target: {fileID: 3452548738064146291, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4720359816125693520, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       propertyPath: m_Color.b
       value: 0.3764706
@@ -1129,6 +1376,10 @@ PrefabInstance:
       propertyPath: targetWindow
       value: 
       objectReference: {fileID: 891487526}
+    - target: {fileID: 5957170868517225010, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 6084874396667941627, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1235,6 +1486,10 @@ PrefabInstance:
       propertyPath: m_text
       value: MAIL
       objectReference: {fileID: 0}
+    - target: {fileID: 3452548738064146291, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4720359816125693520, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       propertyPath: m_Color.b
       value: 0.8117647
@@ -1251,6 +1506,10 @@ PrefabInstance:
       propertyPath: targetWindow
       value: 
       objectReference: {fileID: 1256109062}
+    - target: {fileID: 5957170868517225010, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 6084874396667941627, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1338,13 +1597,40 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8235412460741955685, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1445036909}
   m_SourcePrefab: {fileID: 100100000, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
 --- !u!224 &1445036904 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6084874396667941627, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
   m_PrefabInstance: {fileID: 1445036903}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1445036909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 379587072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54027ed63f8040c4494b22ff28f67720, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Applications.Mail.MailController
+  gameSession: {fileID: 987258173}
+  listContent: {fileID: 1256109069}
+  listItemPrefab: {fileID: 5619189799572027024, guid: a4baee73d9454c54a9c65ef098184cb1, type: 3}
+  emptyState: {fileID: 1256109068}
+  detailContent: {fileID: 1256109066}
+  senderText: {fileID: 1256109065}
+  subjectText: {fileID: 1256109064}
+  bodyText: {fileID: 1256109063}
+  detailCanvasGroup: {fileID: 1256109067}
+  notificationBadge: {fileID: 2025977042}
+  detailFadeDuration: 0.14
+  detailFadeEase: 6
 --- !u!1 &1502285353
 GameObject:
   m_ObjectHideFlags: 0
@@ -1505,7 +1791,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1679,6 +1965,17 @@ MonoBehaviour:
   labelFadeOutDuration: 0.25
   desktopRevealDuration: 0.45
   revealEase: 9
+--- !u!114 &2025977042 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8668182992462595487, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+  m_PrefabInstance: {fileID: 1445036903}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 541cbc5bf9ab63d4392b35d7ca9f6e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.NotificationBadge
 --- !u!114 &2067014359
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1719,6 +2016,10 @@ PrefabInstance:
       propertyPath: m_text
       value: BROWSER
       objectReference: {fileID: 0}
+    - target: {fileID: 3452548738064146291, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 4720359816125693520, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       propertyPath: m_Color.b
       value: 0.7058824
@@ -1735,6 +2036,10 @@ PrefabInstance:
       propertyPath: targetWindow
       value: 
       objectReference: {fileID: 125166053}
+    - target: {fileID: 5957170868517225010, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 6084874396667941627, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1848,3 +2153,4 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1678198836}
+  - {fileID: 1311454637}
