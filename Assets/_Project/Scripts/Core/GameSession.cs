@@ -1,0 +1,361 @@
+using System;
+using System.Collections.Generic;
+using ProjectTruth.Data;
+using UnityEngine;
+
+namespace ProjectTruth.Core
+{
+    [DisallowMultipleComponent]
+    public sealed class GameSession : MonoBehaviour
+    {
+        private const int PrimaryStateMinimum = 0;
+        private const int PrimaryStateMaximum = 100;
+
+        [Header("Authored Campaign")]
+        [SerializeField] private CampaignDefinition campaign;
+
+        [Header("Current Content (Runtime Read-Only)")]
+        [SerializeField] private DayDefinition currentDay;
+        [SerializeField] private ReportData currentReport;
+        [SerializeField] private int currentDayIndex = -1;
+        [SerializeField] private int currentReportIndex = -1;
+        [SerializeField] private int reportsCompletedToday;
+
+        [Header("Primary State (Runtime Read-Only)")]
+        [SerializeField] private int publicTrust;
+        [SerializeField] private int previousPublicTrust;
+        [SerializeField] private int ministryLoyalty;
+        [SerializeField] private int previousMinistryLoyalty;
+
+        [Header("Session Collections (Runtime Read-Only)")]
+        [SerializeField] private List<MailMessageData> receivedMail = new List<MailMessageData>();
+        [SerializeField] private List<NarrativeRuntimeState> narrativeStates = new List<NarrativeRuntimeState>();
+
+        [Header("Progress Flags (Runtime Read-Only)")]
+        [SerializeField] private bool canEndDay;
+        [SerializeField] private bool isCampaignComplete;
+
+        private readonly HashSet<int> directiveReceivedDayIndexes = new HashSet<int>();
+
+        public event Action<int, int> PublicTrustChanged;
+        public event Action<int, int> MinistryLoyaltyChanged;
+        public event Action<DayDefinition, int> DayChanged;
+        public event Action<ReportData, int> ReportChanged;
+        public event Action<NarrativeDefinition, int, int> NarrativeChanged;
+        public event Action<MailMessageData> MailReceived;
+        public event Action<bool> CanEndDayChanged;
+        public event Action CampaignCompleted;
+
+        public CampaignDefinition Campaign => campaign;
+        public DayDefinition CurrentDay => currentDay;
+        public ReportData CurrentReport => currentReport;
+        public int CurrentDayIndex => currentDayIndex;
+        public int CurrentReportIndex => currentReportIndex;
+        public int ReportsCompletedToday => reportsCompletedToday;
+        public int PublicTrust => publicTrust;
+        public int PreviousPublicTrust => previousPublicTrust;
+        public int MinistryLoyalty => ministryLoyalty;
+        public int PreviousMinistryLoyalty => previousMinistryLoyalty;
+        public IReadOnlyList<MailMessageData> ReceivedMail => receivedMail;
+        public IReadOnlyList<NarrativeRuntimeState> NarrativeStates => narrativeStates;
+        public bool HasMoreReports =>
+            currentDay != null &&
+            currentReportIndex >= 0 &&
+            currentReportIndex < currentDay.Reports.Count;
+        public bool CanEndDay => canEndDay;
+        public bool IsCampaignComplete => isCampaignComplete;
+
+        private void Start()
+        {
+            StartNewGame();
+        }
+
+        public bool StartNewGame()
+        {
+            ResetRuntimeState();
+
+            if (campaign == null)
+            {
+                Debug.LogError("GameSession cannot start because no CampaignDefinition is assigned.", this);
+                return false;
+            }
+
+            publicTrust = Mathf.Clamp(
+                campaign.StartingPublicTrust,
+                PrimaryStateMinimum,
+                PrimaryStateMaximum);
+            previousPublicTrust = publicTrust;
+            ministryLoyalty = Mathf.Clamp(
+                campaign.StartingMinistryLoyalty,
+                PrimaryStateMinimum,
+                PrimaryStateMaximum);
+            previousMinistryLoyalty = ministryLoyalty;
+
+            InitializeNarratives();
+
+            if (campaign.Days.Count == 0)
+            {
+                isCampaignComplete = true;
+                CampaignCompleted?.Invoke();
+                return true;
+            }
+
+            currentDayIndex = 0;
+            currentDay = campaign.Days[currentDayIndex];
+            DayChanged?.Invoke(currentDay, currentDayIndex);
+            return StartDay();
+        }
+
+        public bool StartDay()
+        {
+            if (campaign == null || isCampaignComplete || currentDay == null)
+            {
+                return false;
+            }
+
+            currentReportIndex = 0;
+            reportsCompletedToday = 0;
+
+            if (directiveReceivedDayIndexes.Add(currentDayIndex) && currentDay.Directive != null)
+            {
+                ReceiveMail(currentDay.Directive);
+            }
+
+            UpdateCurrentReport();
+            UpdateCanEndDay();
+            return true;
+        }
+
+        public bool AdvanceReport()
+        {
+            if (isCampaignComplete || currentDay == null || !HasMoreReports)
+            {
+                return false;
+            }
+
+            reportsCompletedToday = Mathf.Min(
+                reportsCompletedToday + 1,
+                currentDay.Reports.Count);
+            currentReportIndex++;
+            UpdateCurrentReport();
+            UpdateCanEndDay();
+            return true;
+        }
+
+        public bool EndDay()
+        {
+            if (campaign == null || isCampaignComplete || !canEndDay)
+            {
+                return false;
+            }
+
+            int nextDayIndex = currentDayIndex + 1;
+            if (nextDayIndex >= campaign.Days.Count)
+            {
+                isCampaignComplete = true;
+                currentReport = null;
+                ReportChanged?.Invoke(currentReport, currentReportIndex);
+                CampaignCompleted?.Invoke();
+                return true;
+            }
+
+            currentDayIndex = nextDayIndex;
+            currentDay = campaign.Days[currentDayIndex];
+            DayChanged?.Invoke(currentDay, currentDayIndex);
+            return StartDay();
+        }
+
+        public bool ApplyTrustChange(int amount)
+        {
+            int nextValue = ClampPrimaryStateChange(publicTrust, amount);
+
+            if (nextValue == publicTrust)
+            {
+                return false;
+            }
+
+            previousPublicTrust = publicTrust;
+            publicTrust = nextValue;
+            PublicTrustChanged?.Invoke(previousPublicTrust, publicTrust);
+            return true;
+        }
+
+        public bool ApplyLoyaltyChange(int amount)
+        {
+            int nextValue = ClampPrimaryStateChange(ministryLoyalty, amount);
+
+            if (nextValue == ministryLoyalty)
+            {
+                return false;
+            }
+
+            previousMinistryLoyalty = ministryLoyalty;
+            ministryLoyalty = nextValue;
+            MinistryLoyaltyChanged?.Invoke(previousMinistryLoyalty, ministryLoyalty);
+            return true;
+        }
+
+        public bool ModifyNarrative(NarrativeDefinition narrative, int amount)
+        {
+            if (narrative == null)
+            {
+                return false;
+            }
+
+            NarrativeRuntimeState runtimeState = FindNarrativeState(narrative);
+            if (runtimeState == null || !runtimeState.ApplyChange(amount, out int previousStrength))
+            {
+                return false;
+            }
+
+            NarrativeChanged?.Invoke(narrative, previousStrength, runtimeState.CurrentStrength);
+            return true;
+        }
+
+        public NarrativeRuntimeState FindNarrativeState(NarrativeDefinition narrative)
+        {
+            foreach (NarrativeRuntimeState state in narrativeStates)
+            {
+                if (state.Definition == narrative)
+                {
+                    return state;
+                }
+            }
+
+            return null;
+        }
+
+        public bool ReceiveMail(MailMessageData message)
+        {
+            if (message == null)
+            {
+                return false;
+            }
+
+            receivedMail.Add(message);
+            MailReceived?.Invoke(message);
+            return true;
+        }
+
+        private void InitializeNarratives()
+        {
+            HashSet<NarrativeDefinition> initializedDefinitions = new HashSet<NarrativeDefinition>();
+            foreach (NarrativeDefinition definition in campaign.Narratives)
+            {
+                if (definition != null && initializedDefinitions.Add(definition))
+                {
+                    narrativeStates.Add(new NarrativeRuntimeState(definition));
+                }
+            }
+        }
+
+        private void UpdateCurrentReport()
+        {
+            currentReport = HasMoreReports
+                ? currentDay.Reports[currentReportIndex]
+                : null;
+            ReportChanged?.Invoke(currentReport, currentReportIndex);
+        }
+
+        private void UpdateCanEndDay()
+        {
+            bool nextCanEndDay =
+                currentDay != null &&
+                reportsCompletedToday >= currentDay.Reports.Count;
+
+            if (nextCanEndDay == canEndDay)
+            {
+                return;
+            }
+
+            canEndDay = nextCanEndDay;
+            CanEndDayChanged?.Invoke(canEndDay);
+        }
+
+        private void ResetRuntimeState()
+        {
+            currentDay = null;
+            currentReport = null;
+            currentDayIndex = -1;
+            currentReportIndex = -1;
+            reportsCompletedToday = 0;
+            publicTrust = 0;
+            previousPublicTrust = 0;
+            ministryLoyalty = 0;
+            previousMinistryLoyalty = 0;
+            receivedMail.Clear();
+            narrativeStates.Clear();
+            directiveReceivedDayIndexes.Clear();
+            canEndDay = false;
+            isCampaignComplete = false;
+        }
+
+        private static int ClampPrimaryStateChange(int currentValue, int amount)
+        {
+            long changedValue = (long)currentValue + amount;
+            return (int)Math.Max(
+                PrimaryStateMinimum,
+                Math.Min(PrimaryStateMaximum, changedValue));
+        }
+
+        [ContextMenu("Debug/Start New Game")]
+        private void DebugStartNewGame()
+        {
+            StartNewGame();
+        }
+
+        [ContextMenu("Debug/Advance Report")]
+        private void DebugAdvanceReport()
+        {
+            AdvanceReport();
+        }
+
+        [ContextMenu("Debug/End Day")]
+        private void DebugEndDay()
+        {
+            EndDay();
+        }
+
+        [ContextMenu("Debug/Add 10 Public Trust")]
+        private void DebugAddTrust()
+        {
+            ApplyTrustChange(10);
+        }
+
+        [ContextMenu("Debug/Subtract 10 Public Trust")]
+        private void DebugSubtractTrust()
+        {
+            ApplyTrustChange(-10);
+        }
+
+        [ContextMenu("Debug/Add 10 Ministry Loyalty")]
+        private void DebugAddLoyalty()
+        {
+            ApplyLoyaltyChange(10);
+        }
+
+        [ContextMenu("Debug/Subtract 10 Ministry Loyalty")]
+        private void DebugSubtractLoyalty()
+        {
+            ApplyLoyaltyChange(-10);
+        }
+
+        [ContextMenu("Debug/Increase First Narrative")]
+        private void DebugIncreaseFirstNarrative()
+        {
+            if (narrativeStates.Count > 0)
+            {
+                ModifyNarrative(narrativeStates[0].Definition, 1);
+            }
+        }
+
+        [ContextMenu("Debug/Decrease First Narrative")]
+        private void DebugDecreaseFirstNarrative()
+        {
+            if (narrativeStates.Count > 0)
+            {
+                ModifyNarrative(narrativeStates[0].Definition, -1);
+            }
+        }
+    }
+}
