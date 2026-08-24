@@ -1,0 +1,233 @@
+using DG.Tweening;
+using ProjectTruth.Core;
+using ProjectTruth.Data;
+using ProjectTruth.UI;
+using UnityEngine;
+
+namespace ProjectTruth.Applications.Browser
+{
+    [DisallowMultipleComponent]
+    public sealed class BrowserController : MonoBehaviour
+    {
+        [Header("Runtime State")]
+        [SerializeField] private GameSession gameSession;
+        [SerializeField] private AppWindow browserWindow;
+
+        [Header("Tabs")]
+        [SerializeField] private BrowserTabButton incomingTabButton;
+        [SerializeField] private BrowserTabButton editorTabButton;
+        [SerializeField] private BrowserTabButton publicWebsiteTabButton;
+        [SerializeField] private GameObject incomingRoot;
+        [SerializeField] private CanvasGroup incomingCanvasGroup;
+        [SerializeField] private GameObject editorRoot;
+        [SerializeField] private CanvasGroup editorCanvasGroup;
+        [SerializeField] private GameObject publicWebsiteRoot;
+        [SerializeField] private CanvasGroup publicWebsiteCanvasGroup;
+
+        [Header("Focused Views")]
+        [SerializeField] private IncomingReportView incomingReportView;
+        [SerializeField] private BrowserEditorView editorView;
+
+        [Header("Notifications")]
+        [SerializeField] private NotificationBadge desktopBadge;
+        [SerializeField] private NotificationBadge incomingTabBadge;
+
+        [Header("Presentation")]
+        [SerializeField, Min(0f)] private float tabFadeDuration = 0.12f;
+        [SerializeField] private Ease tabFadeEase = Ease.OutQuad;
+
+        private BrowserTab activeTab = BrowserTab.IncomingReport;
+        private Tween tabTween;
+        private bool initialized;
+
+        private void OnEnable()
+        {
+            if (gameSession != null)
+            {
+                gameSession.ReportChanged += HandleReportChanged;
+                gameSession.CurrentReportSeenChanged += HandleReportSeenChanged;
+            }
+
+            if (browserWindow != null)
+            {
+                browserWindow.Opened += HandleBrowserOpened;
+            }
+        }
+
+        private void Start()
+        {
+            incomingTabButton.Initialize(BrowserTab.IncomingReport, SelectTab);
+            editorTabButton.Initialize(BrowserTab.Editor, SelectTab);
+            publicWebsiteTabButton.Initialize(BrowserTab.PublicWebsite, SelectTab);
+            editorView.Initialize(gameSession);
+            editorView.PublicationSucceeded += HandlePublicationSucceeded;
+            initialized = true;
+
+            incomingReportView.Refresh(gameSession);
+            ApplyTab(activeTab, false);
+            RefreshNotifications();
+        }
+
+        private void OnDisable()
+        {
+            if (gameSession != null)
+            {
+                gameSession.ReportChanged -= HandleReportChanged;
+                gameSession.CurrentReportSeenChanged -= HandleReportSeenChanged;
+            }
+
+            if (browserWindow != null)
+            {
+                browserWindow.Opened -= HandleBrowserOpened;
+            }
+
+            if (editorView != null)
+            {
+                editorView.PublicationSucceeded -= HandlePublicationSucceeded;
+            }
+
+            KillTabTween();
+        }
+
+        private void OnDestroy()
+        {
+            KillTabTween();
+        }
+
+        private void SelectTab(BrowserTab tab)
+        {
+            ApplyTab(tab, true);
+        }
+
+        private void ApplyTab(BrowserTab tab, bool animate)
+        {
+            activeTab = tab;
+            KillTabTween();
+
+            incomingRoot.SetActive(activeTab == BrowserTab.IncomingReport);
+            editorRoot.SetActive(activeTab == BrowserTab.Editor);
+            publicWebsiteRoot.SetActive(activeTab == BrowserTab.PublicWebsite);
+            incomingTabButton.SetSelected(activeTab == BrowserTab.IncomingReport);
+            editorTabButton.SetSelected(activeTab == BrowserTab.Editor);
+            publicWebsiteTabButton.SetSelected(activeTab == BrowserTab.PublicWebsite);
+
+            CanvasGroup selectedCanvasGroup = GetCanvasGroup(activeTab);
+            selectedCanvasGroup.alpha = animate ? 0f : 1f;
+            if (animate && tabFadeDuration > 0f)
+            {
+                tabTween = selectedCanvasGroup
+                    .DOFade(1f, tabFadeDuration)
+                    .SetEase(tabFadeEase)
+                    .OnComplete(() => tabTween = null);
+            }
+
+            MarkVisibleReportSeen();
+        }
+
+        private void HandleBrowserOpened()
+        {
+            if (
+                gameSession != null &&
+                activeTab == BrowserTab.IncomingReport &&
+                gameSession.CurrentReport != null)
+            {
+                gameSession.MarkCurrentReportSeen();
+            }
+        }
+
+        private void HandleReportChanged(ReportData report, int reportIndex)
+        {
+            if (!initialized)
+            {
+                return;
+            }
+
+            incomingReportView.Refresh(gameSession);
+            editorView.SetReport(report);
+            RefreshNotifications();
+            MarkVisibleReportSeen();
+        }
+
+        private void HandleReportSeenChanged(bool seen)
+        {
+            if (initialized)
+            {
+                RefreshNotifications();
+            }
+        }
+
+        private void HandlePublicationSucceeded()
+        {
+            ApplyTab(BrowserTab.IncomingReport, true);
+        }
+
+        private void MarkVisibleReportSeen()
+        {
+            if (
+                gameSession != null &&
+                browserWindow != null &&
+                browserWindow.IsOpen &&
+                activeTab == BrowserTab.IncomingReport &&
+                gameSession.CurrentReport != null)
+            {
+                gameSession.MarkCurrentReportSeen();
+            }
+        }
+
+        private void RefreshNotifications()
+        {
+            bool incomingReportNotification =
+                gameSession != null &&
+                gameSession.CurrentReport != null &&
+                !gameSession.CurrentReportSeen;
+
+            SetBadge(incomingTabBadge, incomingReportNotification ? 1 : 0);
+
+            // Browser-level aggregation point. A later Public Website source can add to this count.
+            int browserNotificationCount = incomingReportNotification ? 1 : 0;
+            SetBadge(desktopBadge, browserNotificationCount);
+        }
+
+        private CanvasGroup GetCanvasGroup(BrowserTab tab)
+        {
+            switch (tab)
+            {
+                case BrowserTab.Editor:
+                    return editorCanvasGroup;
+                case BrowserTab.PublicWebsite:
+                    return publicWebsiteCanvasGroup;
+                default:
+                    return incomingCanvasGroup;
+            }
+        }
+
+        private static void SetBadge(NotificationBadge badge, int count)
+        {
+            if (badge == null)
+            {
+                return;
+            }
+
+            badge.SetCount(count);
+            if (count > 0)
+            {
+                badge.Show();
+            }
+            else
+            {
+                badge.Hide();
+            }
+        }
+
+        private void KillTabTween()
+        {
+            tabTween?.Kill();
+            tabTween = null;
+        }
+
+        private void OnValidate()
+        {
+            tabFadeDuration = Mathf.Max(0f, tabFadeDuration);
+        }
+    }
+}

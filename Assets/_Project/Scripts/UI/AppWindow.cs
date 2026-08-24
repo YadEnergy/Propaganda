@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -35,6 +36,9 @@ namespace ProjectTruth.UI
         private Sequence presentationTween;
         private Vector2 openAnchoredPosition;
         private bool initialized;
+
+        public event Action Opened;
+        public event Action Closed;
 
         public RectTransform ContentRoot => contentRoot;
         public RectTransform WindowTransform => windowTransform;
@@ -104,6 +108,7 @@ namespace ProjectTruth.UI
             if (!wasActive)
             {
                 ApplyClosedVisuals();
+                Opened?.Invoke();
             }
 
             canvasGroup.interactable = false;
@@ -143,6 +148,7 @@ namespace ProjectTruth.UI
                     presentationTween = null;
                     ApplyOpenVisuals();
                     gameObject.SetActive(false);
+                    Closed?.Invoke();
                 });
         }
 

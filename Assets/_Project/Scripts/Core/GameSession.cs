@@ -21,6 +21,7 @@ namespace ProjectTruth.Core
         [SerializeField] private int currentDayIndex = -1;
         [SerializeField] private int currentReportIndex = -1;
         [SerializeField] private int reportsCompletedToday;
+        [SerializeField] private bool currentReportSeen;
 
         [Header("Primary State (Runtime Read-Only)")]
         [SerializeField] private int publicTrust;
@@ -43,6 +44,7 @@ namespace ProjectTruth.Core
         public event Action<int, int> MinistryLoyaltyChanged;
         public event Action<DayDefinition, int> DayChanged;
         public event Action<ReportData, int> ReportChanged;
+        public event Action<bool> CurrentReportSeenChanged;
         public event Action<NarrativeDefinition, int, int> NarrativeChanged;
         public event Action<ReceivedMailEntry> MailReceived;
         public event Action<ReceivedMailEntry> MailReadStateChanged;
@@ -58,6 +60,7 @@ namespace ProjectTruth.Core
         public int CurrentDayIndex => currentDayIndex;
         public int CurrentReportIndex => currentReportIndex;
         public int ReportsCompletedToday => reportsCompletedToday;
+        public bool CurrentReportSeen => currentReportSeen;
         public int PublicTrust => publicTrust;
         public int PreviousPublicTrust => previousPublicTrust;
         public int MinistryLoyalty => ministryLoyalty;
@@ -177,6 +180,7 @@ namespace ProjectTruth.Core
             {
                 isCampaignComplete = true;
                 currentReport = null;
+                SetCurrentReportSeen(false);
                 ReportChanged?.Invoke(currentReport, currentReportIndex);
                 CampaignCompleted?.Invoke();
                 return true;
@@ -274,6 +278,17 @@ namespace ProjectTruth.Core
             return true;
         }
 
+        public bool MarkCurrentReportSeen()
+        {
+            if (currentReport == null || currentReportSeen)
+            {
+                return false;
+            }
+
+            SetCurrentReportSeen(true);
+            return true;
+        }
+
         public bool ApplyPublication(PublicationResult result)
         {
             return TryApplyPublication(result, out _);
@@ -330,6 +345,7 @@ namespace ProjectTruth.Core
             currentReport = HasMoreReports
                 ? currentDay.Reports[currentReportIndex]
                 : null;
+            SetCurrentReportSeen(false);
             ReportChanged?.Invoke(currentReport, currentReportIndex);
         }
 
@@ -355,6 +371,7 @@ namespace ProjectTruth.Core
             currentDayIndex = -1;
             currentReportIndex = -1;
             reportsCompletedToday = 0;
+            currentReportSeen = false;
             publicTrust = 0;
             previousPublicTrust = 0;
             ministryLoyalty = 0;
@@ -426,6 +443,17 @@ namespace ProjectTruth.Core
             return (int)Math.Max(
                 PrimaryStateMinimum,
                 Math.Min(PrimaryStateMaximum, changedValue));
+        }
+
+        private void SetCurrentReportSeen(bool seen)
+        {
+            if (currentReportSeen == seen)
+            {
+                return;
+            }
+
+            currentReportSeen = seen;
+            CurrentReportSeenChanged?.Invoke(currentReportSeen);
         }
 
         [ContextMenu("Debug/Start New Game")]
