@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1f9aa66e54549449ca13412b93436a, type: 3}
+  m_Name: Combination_LossesCasualties
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ConditionCombinationDefinition
+  stableId: aa40ca84f8ad42c28e2a6bc2869501e8
+  designerName: LossesCasualties
+  requiredConditions:
+  - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
+  - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
+  publicTrustDelta: -4
+  ministryLoyaltyDelta: -2
+  consequenceText: Military losses and civilian deaths have intensified demands for
+    accountability.

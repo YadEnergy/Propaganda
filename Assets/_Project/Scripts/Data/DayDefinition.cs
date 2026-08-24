@@ -14,20 +14,35 @@ namespace ProjectTruth.Data
         private MailMessageData directive;
         [SerializeField, Tooltip("Ordered reports for this day. The count is intentionally flexible.")]
         private List<ReportData> reports = new List<ReportData>();
+        [SerializeField] private ReportPoolDefinition reportPool;
+        [SerializeField, Min(0)] private int reportsToDraw;
+        [SerializeField] private List<MailMessageData> startOfDayMail = new List<MailMessageData>();
 
         public string DisplayName => displayName;
         public MailMessageData Directive => directive;
         public IReadOnlyList<ReportData> Reports => reports;
+        public ReportPoolDefinition ReportPool => reportPool;
+        public int ReportsToDraw => reportsToDraw;
+        public IReadOnlyList<MailMessageData> StartOfDayMail => startOfDayMail;
 
         protected override void OnValidate()
         {
             base.OnValidate();
+            reportsToDraw = Mathf.Max(0, reportsToDraw);
 
             if (directive != null && directive.MessageType != MailMessageType.Directive)
             {
                 Debug.LogWarning(
                     $"Day '{name}' references mail '{directive.name}' as its Directive, but that message is typed " +
                     $"as {directive.MessageType}.",
+                    this);
+            }
+
+            if (reportPool != null && reportsToDraw > reportPool.Reports.Count)
+            {
+                Debug.LogWarning(
+                    $"Day '{name}' requests {reportsToDraw} Reports from Pool " +
+                    $"'{reportPool.name}', which contains only {reportPool.Reports.Count}.",
                     this);
             }
         }

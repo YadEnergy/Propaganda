@@ -1,0 +1,192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6b15e909348f6a4dae21a665ccff116, type: 3}
+  m_Name: Report_MissingOfficers
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ReportData
+  stableId: 5339db82abcb45e08f920c1a065b2a2c
+  internalTitle: Junior Officers Disappear From Garrison
+  internalBody: Four junior officers failed to report for duty at an eastern garrison,
+    and weapons are missing from a secured storage room. Military police have closed
+    nearby roads and questioned soldiers who shared quarters with the missing men.
+    Commanders describe the event as desertion, while unconfirmed reports suggest
+    contact with partisan intermediaries. Unit morale has deteriorated after weeks
+    of delayed leave.
+  sections:
+  - sectionTitle: HEADLINE
+    outputRole: 0
+    choices:
+    - displayText: Lead with verified facts
+      playerHint: Supports a cautious factual account.
+      publicationText: Junior Officers Disappear From Garrison
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Lead with the public impact
+      playerHint: May strengthen Public Mood while exposing official weakness.
+      publicationText: 'Missing Garrison Officers: Residents Face Mounting Costs'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 2fd2c5c50a7a806478dcbe25b1c8b960, type: 2}
+    - displayText: Lead with official control
+      playerHint: Likely to please the Ministry. May reduce Public Trust.
+      publicationText: 'Missing Garrison Officers: Authorities Maintain Control'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: FRAMING
+    outputRole: 1
+    choices:
+    - displayText: Present a test of national resilience
+      playerHint: Strengthens a mobilizing national Narrative.
+      publicationText: The episode has become a test of national discipline and resilience.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
+    - displayText: Frame it as a contained disruption
+      playerHint: Reinforces confidence in state control.
+      publicationText: Officials described missing garrison officers as limited and
+        manageable.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Center affected workers and families
+      playerHint: May improve Public Trust but weaken Ministry approval.
+      publicationText: Workers and families described the immediate costs of missing
+        garrison officers.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CAUSE
+    outputRole: 1
+    choices:
+    - displayText: Cite temporary logistical failures
+      playerHint: Protects institutions from direct blame.
+      publicationText: Authorities attributed the problem to temporary logistical
+        failures.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Connect events to desertion, partisan contact, or internal dissent
+      playerHint: Makes the threat appear more deliberate and dangerous.
+      publicationText: Investigators are examining links to desertion, partisan contact,
+        or internal dissent.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Acknowledge failures in official planning
+      playerHint: May improve credibility while strengthening Corruption concerns.
+      publicationText: Internal records indicate that failures in official planning
+        contributed to the situation.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
+  - sectionTitle: RESPONSE
+    outputRole: 1
+    choices:
+    - displayText: Call for an independent civilian review
+      playerHint: May increase Public Trust but displease the Ministry.
+      publicationText: A civilian review has been requested to establish a verified
+        account.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Demand stricter security and information controls
+      playerHint: Favors control and security over openness.
+      publicationText: Security agencies have expanded controls while limiting unverified
+        public discussion.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 91beb940f85b7cd4b89c5870a6afe18f, type: 2}
+    - displayText: Endorse military searches and a command review
+      playerHint: Supports decisive institutional action.
+      publicationText: The government has endorsed military searches and a command
+        review.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CONCLUSION
+    outputRole: 1
+    choices:
+    - displayText: Warn that hardship may continue
+      playerHint: May improve credibility while increasing public anxiety.
+      publicationText: The public was warned that disruption may continue while authorities
+        assess the full scale of the problem.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
+    - displayText: Ask citizens to report suspicious activity
+      playerHint: Strengthens security Narratives but may reduce public confidence.
+      publicationText: Citizens were asked to report suspicious activity and rely
+        only on authorized information channels.
+      publicTrustDelta: -2
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
+    - displayText: Promise rapid restoration and national unity
+      playerHint: Offers reassurance while tying recovery to state leadership.
+      publicationText: Officials promised rapid restoration and called for national
+        unity in response to missing garrison officers.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 2fd2c5c50a7a806478dcbe25b1c8b960, type: 2}
+  enforceCampaignStructure: 1

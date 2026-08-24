@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1f9aa66e54549449ca13412b93436a, type: 3}
+  m_Name: Combination_PoliceCasualties
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ConditionCombinationDefinition
+  stableId: ebff80c943d04fcea5fa1d1b4afd791f
+  designerName: PoliceCasualties
+  requiredConditions:
+  - {fileID: 11400000, guid: f1ebc1dc30b0dfd4fa4a826b61d6cd3c, type: 2}
+  - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
+  publicTrustDelta: -6
+  ministryLoyaltyDelta: 1
+  consequenceText: Civilian casualties linked to police action have caused widespread
+    anger.

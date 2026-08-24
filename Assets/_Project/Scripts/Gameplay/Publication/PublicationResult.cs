@@ -9,6 +9,7 @@ namespace ProjectTruth.Gameplay
         private readonly List<NarrativeEvaluationResult> narrativeEvaluations;
         private readonly List<ConditionDefinition> collectedConditions;
         private readonly List<TriggeredConditionConsequence> triggeredConditionConsequences;
+        private readonly List<DirectiveRuleEvaluation> directiveRuleEvaluations;
 
         public bool IsSuccess { get; }
         public PublicationFailureReason FailureReason { get; }
@@ -24,6 +25,9 @@ namespace ProjectTruth.Gameplay
         public int NarrativeLoyaltyModifier { get; }
         public int ConditionTrustModifier { get; }
         public int ConditionLoyaltyModifier { get; }
+        public DirectiveDefinition Directive { get; }
+        public int DirectiveLoyaltyModifier { get; }
+        public bool PublicationViolatedDirective { get; }
         public int FinalTrustDelta { get; }
         public int FinalLoyaltyDelta { get; }
         public IReadOnlyList<NarrativePublicationChange> NarrativeChanges => narrativeChanges;
@@ -31,6 +35,7 @@ namespace ProjectTruth.Gameplay
         public IReadOnlyList<ConditionDefinition> CollectedConditions => collectedConditions;
         public IReadOnlyList<TriggeredConditionConsequence> TriggeredConditionConsequences =>
             triggeredConditionConsequences;
+        public IReadOnlyList<DirectiveRuleEvaluation> DirectiveRuleEvaluations => directiveRuleEvaluations;
 
         private PublicationResult(
             bool isSuccess,
@@ -47,12 +52,16 @@ namespace ProjectTruth.Gameplay
             int narrativeLoyaltyModifier,
             int conditionTrustModifier,
             int conditionLoyaltyModifier,
+            DirectiveDefinition directive,
+            int directiveLoyaltyModifier,
+            bool publicationViolatedDirective,
             int finalTrustDelta,
             int finalLoyaltyDelta,
             IEnumerable<NarrativePublicationChange> narrativeChanges,
             IEnumerable<NarrativeEvaluationResult> narrativeEvaluations,
             IEnumerable<ConditionDefinition> collectedConditions,
-            IEnumerable<TriggeredConditionConsequence> triggeredConditionConsequences)
+            IEnumerable<TriggeredConditionConsequence> triggeredConditionConsequences,
+            IEnumerable<DirectiveRuleEvaluation> directiveRuleEvaluations)
         {
             IsSuccess = isSuccess;
             FailureReason = failureReason;
@@ -68,6 +77,9 @@ namespace ProjectTruth.Gameplay
             NarrativeLoyaltyModifier = narrativeLoyaltyModifier;
             ConditionTrustModifier = conditionTrustModifier;
             ConditionLoyaltyModifier = conditionLoyaltyModifier;
+            Directive = directive;
+            DirectiveLoyaltyModifier = directiveLoyaltyModifier;
+            PublicationViolatedDirective = publicationViolatedDirective;
             FinalTrustDelta = finalTrustDelta;
             FinalLoyaltyDelta = finalLoyaltyDelta;
             this.narrativeChanges = narrativeChanges == null
@@ -82,6 +94,9 @@ namespace ProjectTruth.Gameplay
             this.triggeredConditionConsequences = triggeredConditionConsequences == null
                 ? new List<TriggeredConditionConsequence>()
                 : new List<TriggeredConditionConsequence>(triggeredConditionConsequences);
+            this.directiveRuleEvaluations = directiveRuleEvaluations == null
+                ? new List<DirectiveRuleEvaluation>()
+                : new List<DirectiveRuleEvaluation>(directiveRuleEvaluations);
         }
 
         internal static PublicationResult Failure(
@@ -106,8 +121,12 @@ namespace ProjectTruth.Gameplay
                 0,
                 0,
                 0,
+                null,
+                0,
+                false,
                 0,
                 0,
+                null,
                 null,
                 null,
                 null,
@@ -126,12 +145,16 @@ namespace ProjectTruth.Gameplay
             int narrativeLoyaltyModifier,
             int conditionTrustModifier,
             int conditionLoyaltyModifier,
+            DirectiveDefinition directive,
+            int directiveLoyaltyModifier,
+            bool publicationViolatedDirective,
             int finalTrustDelta,
             int finalLoyaltyDelta,
             IEnumerable<NarrativePublicationChange> narrativeChanges,
             IEnumerable<NarrativeEvaluationResult> narrativeEvaluations,
             IEnumerable<ConditionDefinition> collectedConditions,
-            IEnumerable<TriggeredConditionConsequence> triggeredConditionConsequences)
+            IEnumerable<TriggeredConditionConsequence> triggeredConditionConsequences,
+            IEnumerable<DirectiveRuleEvaluation> directiveRuleEvaluations)
         {
             return new PublicationResult(
                 true,
@@ -148,12 +171,16 @@ namespace ProjectTruth.Gameplay
                 narrativeLoyaltyModifier,
                 conditionTrustModifier,
                 conditionLoyaltyModifier,
+                directive,
+                directiveLoyaltyModifier,
+                publicationViolatedDirective,
                 finalTrustDelta,
                 finalLoyaltyDelta,
                 narrativeChanges,
                 narrativeEvaluations,
                 collectedConditions,
-                triggeredConditionConsequences);
+                triggeredConditionConsequences,
+                directiveRuleEvaluations);
         }
     }
 }

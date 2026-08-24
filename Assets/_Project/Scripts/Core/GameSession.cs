@@ -22,6 +22,8 @@ namespace ProjectTruth.Core
         [SerializeField] private int currentReportIndex = -1;
         [SerializeField] private int reportsCompletedToday;
         [SerializeField] private bool currentReportSeen;
+        [SerializeField] private List<ReportData> currentDayReports = new List<ReportData>();
+        [SerializeField] private DirectiveDefinition currentDirective;
 
         [Header("Primary State (Runtime Read-Only)")]
         [SerializeField] private int publicTrust;
@@ -41,8 +43,16 @@ namespace ProjectTruth.Core
         [SerializeField] private GameFailureReason failureReason;
         [SerializeField] private bool trustLowWarningSent;
         [SerializeField] private bool loyaltyLowWarningSent;
+        [SerializeField] private int directiveViolationCount;
+        [SerializeField] private bool firstDirectiveWarningSent;
+        [SerializeField] private bool finalDirectiveWarningSent;
+        [SerializeField] private bool highTrustMailSent;
+        [SerializeField] private bool highLoyaltyMailSent;
 
         private readonly HashSet<int> directiveReceivedDayIndexes = new HashSet<int>();
+        private readonly HashSet<int> startMailReceivedDayIndexes = new HashSet<int>();
+        private readonly List<List<ReportData>> resolvedDayReports = new List<List<ReportData>>();
+        private readonly List<DirectiveDefinition> resolvedDirectives = new List<DirectiveDefinition>();
 
         public event Action<int, int> PublicTrustChanged;
         public event Action<int, int> MinistryLoyaltyChanged;
@@ -65,6 +75,8 @@ namespace ProjectTruth.Core
         public ReportData CurrentReport => currentReport;
         public int CurrentDayIndex => currentDayIndex;
         public int CurrentReportIndex => currentReportIndex;
+        public IReadOnlyList<ReportData> CurrentDayReports => currentDayReports;
+        public DirectiveDefinition CurrentDirective => currentDirective;
         public int ReportsCompletedToday => reportsCompletedToday;
         public bool CurrentReportSeen => currentReportSeen;
         public int PublicTrust => publicTrust;
@@ -93,13 +105,16 @@ namespace ProjectTruth.Core
         public bool HasMoreReports =>
             currentDay != null &&
             currentReportIndex >= 0 &&
-            currentReportIndex < currentDay.Reports.Count;
+            currentReportIndex < currentDayReports.Count;
         public bool CanEndDay => canEndDay;
         public bool IsCampaignComplete => isCampaignComplete;
         public bool IsGameOver => isGameOver;
         public GameFailureReason FailureReason => failureReason;
         public bool TrustLowWarningSent => trustLowWarningSent;
         public bool LoyaltyLowWarningSent => loyaltyLowWarningSent;
+        public int DirectiveViolationCount => directiveViolationCount;
+        public bool HighTrustMailSent => highTrustMailSent;
+        public bool HighLoyaltyMailSent => highLoyaltyMailSent;
 
         private void Start()
         {
@@ -128,6 +143,7 @@ namespace ProjectTruth.Core
             previousMinistryLoyalty = ministryLoyalty;
 
             InitializeNarratives();
+            ResolveCampaignSchedule();
 
             if (campaign.Days.Count == 0)
             {
@@ -151,10 +167,30 @@ namespace ProjectTruth.Core
 
             currentReportIndex = 0;
             reportsCompletedToday = 0;
-
-            if (directiveReceivedDayIndexes.Add(currentDayIndex) && currentDay.Directive != null)
+            currentDayReports.Clear();
+            if (currentDayIndex >= 0 && currentDayIndex < resolvedDayReports.Count)
             {
-                ReceiveMail(currentDay.Directive);
+                currentDayReports.AddRange(resolvedDayReports[currentDayIndex]);
+            }
+
+            currentDirective = currentDayIndex >= 0 && currentDayIndex < resolvedDirectives.Count
+                ? resolvedDirectives[currentDayIndex]
+                : null;
+
+            if (startMailReceivedDayIndexes.Add(currentDayIndex))
+            {
+                foreach (MailMessageData message in currentDay.StartOfDayMail)
+                {
+                    ReceiveMail(message);
+                }
+            }
+
+            MailMessageData directiveMail = currentDirective == null
+                ? currentDay.Directive
+                : currentDirective.MailMessage;
+            if (directiveReceivedDayIndexes.Add(currentDayIndex) && directiveMail != null)
+            {
+                ReceiveMail(directiveMail);
             }
 
             UpdateCurrentReport();
@@ -171,7 +207,7 @@ namespace ProjectTruth.Core
 
             reportsCompletedToday = Mathf.Min(
                 reportsCompletedToday + 1,
-                currentDay.Reports.Count);
+                currentDayReports.Count);
             currentReportIndex++;
             UpdateCurrentReport();
             UpdateCanEndDay();
@@ -375,10 +411,17 @@ namespace ProjectTruth.Core
             allPublishedPosts.Add(post);
             PublishedPostAdded?.Invoke(post);
 
+            if (result.PublicationViolatedDirective)
+            {
+                directiveViolationCount++;
+            }
+
             EvaluateFailureState();
             if (!isGameOver)
             {
+                EvaluateDirectiveWarnings();
                 EvaluateLowStatWarnings();
+                EvaluateHighStatMail();
                 AdvanceReport();
             }
 
@@ -401,7 +444,7 @@ namespace ProjectTruth.Core
         private void UpdateCurrentReport()
         {
             currentReport = HasMoreReports
-                ? currentDay.Reports[currentReportIndex]
+                ? currentDayReports[currentReportIndex]
                 : null;
             SetCurrentReportSeen(false);
             ReportChanged?.Invoke(currentReport, currentReportIndex);
@@ -411,7 +454,7 @@ namespace ProjectTruth.Core
         {
             bool nextCanEndDay =
                 currentDay != null &&
-                reportsCompletedToday >= currentDay.Reports.Count;
+                reportsCompletedToday >= currentDayReports.Count;
 
             if (nextCanEndDay == canEndDay)
             {
@@ -430,6 +473,8 @@ namespace ProjectTruth.Core
             currentReportIndex = -1;
             reportsCompletedToday = 0;
             currentReportSeen = false;
+            currentDayReports.Clear();
+            currentDirective = null;
             publicTrust = 0;
             previousPublicTrust = 0;
             ministryLoyalty = 0;
@@ -438,12 +483,20 @@ namespace ProjectTruth.Core
             narrativeStates.Clear();
             allPublishedPosts.Clear();
             directiveReceivedDayIndexes.Clear();
+            startMailReceivedDayIndexes.Clear();
+            resolvedDayReports.Clear();
+            resolvedDirectives.Clear();
             canEndDay = false;
             isCampaignComplete = false;
             isGameOver = false;
             failureReason = GameFailureReason.None;
             trustLowWarningSent = false;
             loyaltyLowWarningSent = false;
+            directiveViolationCount = 0;
+            firstDirectiveWarningSent = false;
+            finalDirectiveWarningSent = false;
+            highTrustMailSent = false;
+            highLoyaltyMailSent = false;
         }
 
         private void EvaluateFailureState()
@@ -460,6 +513,10 @@ namespace ProjectTruth.Core
             else if (ministryLoyalty == 0)
             {
                 nextReason = GameFailureReason.MinistryLoyaltyZero;
+            }
+            else if (directiveViolationCount >= 12)
+            {
+                nextReason = GameFailureReason.DirectiveNoncompliance;
             }
 
             if (nextReason == GameFailureReason.None)
@@ -490,6 +547,118 @@ namespace ProjectTruth.Core
             {
                 loyaltyLowWarningSent = true;
                 ReceiveMail(campaign.LowMinistryLoyaltyWarning);
+            }
+        }
+
+        private void EvaluateDirectiveWarnings()
+        {
+            if (directiveViolationCount >= 3 && !firstDirectiveWarningSent)
+            {
+                firstDirectiveWarningSent = true;
+                ReceiveMail(campaign.FirstDirectiveWarning);
+            }
+
+            if (directiveViolationCount >= 8 && !finalDirectiveWarningSent)
+            {
+                finalDirectiveWarningSent = true;
+                ReceiveMail(campaign.FinalDirectiveWarning);
+            }
+        }
+
+        private void EvaluateHighStatMail()
+        {
+            if (publicTrust > 80 && !highTrustMailSent)
+            {
+                highTrustMailSent = true;
+                ReceiveMail(campaign.HighPublicTrustMail);
+            }
+
+            if (ministryLoyalty > 80 && !highLoyaltyMailSent)
+            {
+                highLoyaltyMailSent = true;
+                ReceiveMail(campaign.HighMinistryLoyaltyMail);
+            }
+        }
+
+        private void ResolveCampaignSchedule()
+        {
+            System.Random random = new System.Random(Guid.NewGuid().GetHashCode());
+            Dictionary<ReportPoolDefinition, List<ReportData>> shuffledPools =
+                new Dictionary<ReportPoolDefinition, List<ReportData>>();
+            Dictionary<ReportPoolDefinition, int> poolOffsets =
+                new Dictionary<ReportPoolDefinition, int>();
+
+            foreach (DayDefinition day in campaign.Days)
+            {
+                List<ReportData> scheduled = new List<ReportData>();
+                if (day != null && day.ReportPool != null)
+                {
+                    if (!shuffledPools.TryGetValue(day.ReportPool, out List<ReportData> pool))
+                    {
+                        pool = new List<ReportData>();
+                        HashSet<ReportData> unique = new HashSet<ReportData>();
+                        foreach (ReportData report in day.ReportPool.Reports)
+                        {
+                            if (report != null && unique.Add(report))
+                            {
+                                pool.Add(report);
+                            }
+                        }
+
+                        Shuffle(pool, random);
+                        shuffledPools.Add(day.ReportPool, pool);
+                        poolOffsets.Add(day.ReportPool, 0);
+                    }
+
+                    int offset = poolOffsets[day.ReportPool];
+                    int available = Math.Max(0, pool.Count - offset);
+                    int drawCount = Math.Min(day.ReportsToDraw, available);
+                    for (int index = 0; index < drawCount; index++)
+                    {
+                        scheduled.Add(pool[offset + index]);
+                    }
+
+                    poolOffsets[day.ReportPool] = offset + drawCount;
+                    if (drawCount < day.ReportsToDraw)
+                    {
+                        Debug.LogError(
+                            $"Report Pool '{day.ReportPool.name}' cannot satisfy Day '{day.name}' draw count.",
+                            day);
+                    }
+                }
+                else if (day != null)
+                {
+                    scheduled.AddRange(day.Reports);
+                }
+
+                resolvedDayReports.Add(scheduled);
+            }
+
+            List<DirectiveDefinition> directives = new List<DirectiveDefinition>();
+            HashSet<DirectiveDefinition> uniqueDirectives = new HashSet<DirectiveDefinition>();
+            foreach (DirectiveDefinition directive in campaign.Directives)
+            {
+                if (directive != null && uniqueDirectives.Add(directive))
+                {
+                    directives.Add(directive);
+                }
+            }
+
+            Shuffle(directives, random);
+            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+            {
+                resolvedDirectives.Add(dayIndex < directives.Count ? directives[dayIndex] : null);
+            }
+        }
+
+        private static void Shuffle<T>(List<T> items, System.Random random)
+        {
+            for (int index = items.Count - 1; index > 0; index--)
+            {
+                int swapIndex = random.Next(index + 1);
+                T temporary = items[index];
+                items[index] = items[swapIndex];
+                items[swapIndex] = temporary;
             }
         }
 

@@ -1459,6 +1459,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_ActionId: c95b2375-e6d9-4b88-9c4c-c5e76515df4b
+--- !u!1 &822140615 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6916501975293617593, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &822140616 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3485354335178359174, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &822140617 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4791470309619628102, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &822140618 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1010949850219561868, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &874804371
 GameObject:
   m_ObjectHideFlags: 0
@@ -1769,6 +1801,8 @@ MonoBehaviour:
   currentReportIndex: -1
   reportsCompletedToday: 0
   currentReportSeen: 0
+  currentDayReports: []
+  currentDirective: {fileID: 0}
   publicTrust: 0
   previousPublicTrust: 0
   ministryLoyalty: 0
@@ -1782,6 +1816,11 @@ MonoBehaviour:
   failureReason: 0
   trustLowWarningSent: 0
   loyaltyLowWarningSent: 0
+  directiveViolationCount: 0
+  firstDirectiveWarningSent: 0
+  finalDirectiveWarningSent: 0
+  highTrustMailSent: 0
+  highLoyaltyMailSent: 0
 --- !u!1001 &1256109060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2830,6 +2869,10 @@ MonoBehaviour:
   mailWindow: {fileID: 1256109062}
   listContent: {fileID: 1256109069}
   listItemPrefab: {fileID: 5619189799572027024, guid: a4baee73d9454c54a9c65ef098184cb1, type: 3}
+  generalCategoryButton: {fileID: 822140618}
+  importantCategoryButton: {fileID: 822140616}
+  generalSelectedVisual: {fileID: 822140617}
+  importantSelectedVisual: {fileID: 822140615}
   emptyState: {fileID: 1256109068}
   detailContent: {fileID: 1256109066}
   senderText: {fileID: 1256109065}
@@ -3216,6 +3259,14 @@ MonoBehaviour:
     note beside you read:
 
     "TRAITOR"'
+  directiveFailureText: 'YOU HAVE IGNORED MINISTRY DIRECTIVES FOR TOO LONG
+
+
+    The
+    Ministry is disappointed in your performance.
+
+
+    You have been dismissed.'
 --- !u!114 &2025977042 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8668182992462595487, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}

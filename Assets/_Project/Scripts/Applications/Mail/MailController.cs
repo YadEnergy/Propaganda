@@ -4,6 +4,7 @@ using ProjectTruth.Core;
 using ProjectTruth.UI;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace ProjectTruth.Applications.Mail
 {
@@ -17,6 +18,12 @@ namespace ProjectTruth.Applications.Mail
         [Header("Authored Inbox")]
         [SerializeField] private RectTransform listContent;
         [SerializeField] private MailMessageListItemView listItemPrefab;
+
+        [Header("Authored Categories")]
+        [SerializeField] private Button generalCategoryButton;
+        [SerializeField] private Button importantCategoryButton;
+        [SerializeField] private GameObject generalSelectedVisual;
+        [SerializeField] private GameObject importantSelectedVisual;
 
         [Header("Authored Message Detail")]
         [SerializeField] private GameObject emptyState;
@@ -37,6 +44,20 @@ namespace ProjectTruth.Applications.Mail
             new Dictionary<ReceivedMailEntry, MailMessageListItemView>();
         private ReceivedMailEntry selectedEntry;
         private Tween detailTween;
+        private MailInboxCategory activeCategory = MailInboxCategory.General;
+
+        private void Awake()
+        {
+            if (generalCategoryButton != null)
+            {
+                generalCategoryButton.onClick.AddListener(SelectGeneralCategory);
+            }
+
+            if (importantCategoryButton != null)
+            {
+                importantCategoryButton.onClick.AddListener(SelectImportantCategory);
+            }
+        }
 
         private void OnEnable()
         {
@@ -59,6 +80,7 @@ namespace ProjectTruth.Applications.Mail
         {
             SynchronizeInbox();
             ShowNoSelection();
+            RefreshCategoryPresentation();
             UpdateNotificationBadge(gameSession == null ? 0 : gameSession.UnreadMailCount);
         }
 
@@ -83,6 +105,10 @@ namespace ProjectTruth.Applications.Mail
         private void OnDestroy()
         {
             KillDetailTween();
+            if (generalCategoryButton != null)
+                generalCategoryButton.onClick.RemoveListener(SelectGeneralCategory);
+            if (importantCategoryButton != null)
+                importantCategoryButton.onClick.RemoveListener(SelectImportantCategory);
         }
 
         private void SynchronizeInbox()
@@ -159,6 +185,7 @@ namespace ProjectTruth.Applications.Mail
             }
 
             rows.Add(entry, row);
+            row.gameObject.SetActive(BelongsToCategory(entry, activeCategory));
         }
 
         private void SelectEntry(ReceivedMailEntry entry)
@@ -193,6 +220,61 @@ namespace ProjectTruth.Applications.Mail
             }
 
             ShowNoSelection();
+            activeCategory = MailInboxCategory.General;
+            RefreshCategoryPresentation();
+        }
+
+        private void SelectGeneralCategory()
+        {
+            SelectCategory(MailInboxCategory.General);
+        }
+
+        private void SelectImportantCategory()
+        {
+            SelectCategory(MailInboxCategory.Important);
+        }
+
+        private void SelectCategory(MailInboxCategory category)
+        {
+            if (activeCategory == category)
+            {
+                return;
+            }
+
+            activeCategory = category;
+            if (selectedEntry != null && !BelongsToCategory(selectedEntry, activeCategory))
+            {
+                ShowNoSelection();
+            }
+
+            RefreshCategoryPresentation();
+        }
+
+        private void RefreshCategoryPresentation()
+        {
+            if (generalSelectedVisual != null)
+            {
+                generalSelectedVisual.SetActive(activeCategory == MailInboxCategory.General);
+            }
+
+            if (importantSelectedVisual != null)
+            {
+                importantSelectedVisual.SetActive(activeCategory == MailInboxCategory.Important);
+            }
+            foreach (KeyValuePair<ReceivedMailEntry, MailMessageListItemView> pair in rows)
+            {
+                pair.Value.gameObject.SetActive(BelongsToCategory(pair.Key, activeCategory));
+                pair.Value.SetSelected(pair.Key == selectedEntry);
+            }
+        }
+
+        private static bool BelongsToCategory(
+            ReceivedMailEntry entry,
+            MailInboxCategory category)
+        {
+            bool directive = entry != null && entry.Message != null &&
+                entry.Message.MessageType == ProjectTruth.Data.MailMessageType.Directive;
+            return category == MailInboxCategory.Important ? directive : !directive;
         }
 
         private void ShowNoSelection()

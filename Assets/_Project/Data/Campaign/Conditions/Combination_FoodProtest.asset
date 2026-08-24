@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1f9aa66e54549449ca13412b93436a, type: 3}
+  m_Name: Combination_FoodProtest
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ConditionCombinationDefinition
+  stableId: 4ff8bc02e9b14cca9266a67ede7609a4
+  designerName: FoodProtest
+  requiredConditions:
+  - {fileID: 11400000, guid: 455be7650ccca824897e8ac9b94f1e23, type: 2}
+  - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
+  publicTrustDelta: -4
+  ministryLoyaltyDelta: -1
+  consequenceText: Food shortages have expanded public demonstrations beyond their
+    original organizers.

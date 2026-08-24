@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480206103c75517489db0f1411e6293d, type: 3}
+  m_Name: Directive_DownplayWeakness
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.DirectiveDefinition
+  stableId: 3072abc29d664ade80a31a50c2fc50ac
+  designerName: DOWNPLAY DOMESTIC WEAKNESS
+  mailMessage: {fileID: 11400000, guid: 226481d704365f14295589e8fc8df8ab, type: 2}
+  rules:
+  - targetNarrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+    desiredDirection: 0
+    complianceLoyaltyReward: 2
+    violationLoyaltyPenalty: -3
+  - targetNarrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+    desiredDirection: 1
+    complianceLoyaltyReward: 1
+    violationLoyaltyPenalty: -2

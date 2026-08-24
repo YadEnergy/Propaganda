@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.DayDefinition
   stableId: 75d5184b51224e99b280dff3419e19a6
   displayName: DAY 1
-  directive: {fileID: 11400000, guid: 141922b786f04964da9762e10fb725f0, type: 2}
-  reports:
-  - {fileID: 11400000, guid: d689b0a729a30fe459e41806830f0c22, type: 2}
+  directive: {fileID: 0}
+  reports: []
+  reportPool: {fileID: 11400000, guid: d68d3cbfde8e78341a1d311e5d52456f, type: 2}
+  reportsToDraw: 1
+  startOfDayMail:
+  - {fileID: 11400000, guid: 40cdeac05a265ec4396cc742d1e978fe, type: 2}

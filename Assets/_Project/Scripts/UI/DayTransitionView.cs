@@ -55,6 +55,9 @@ namespace ProjectTruth.UI
             "YOU BETRAYED YOUR GOVERNMENT'S TRUST\n\nYou have been dismissed in disgrace.";
         [SerializeField, TextArea(3, 7)] private string bothFailureText =
             "YOU FAILED EVERYONE\n\nYou were found dead in an alley.\n\nA note beside you read:\n\"TRAITOR\"";
+        [SerializeField, TextArea(3, 7)] private string directiveFailureText =
+            "YOU HAVE IGNORED MINISTRY DIRECTIVES FOR TOO LONG\n\n" +
+            "The Ministry is disappointed in your performance.\n\nYou have been dismissed.";
 
         private Sequence transitionSequence;
         private bool terminal;
@@ -255,6 +258,8 @@ namespace ProjectTruth.UI
                     return ministryLoyaltyFailureText;
                 case GameFailureReason.BothZero:
                     return bothFailureText;
+                case GameFailureReason.DirectiveNoncompliance:
+                    return directiveFailureText;
                 default:
                     return string.Empty;
             }

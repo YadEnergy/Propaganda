@@ -5,6 +5,7 @@ namespace ProjectTruth.Core
         None = 0,
         PublicTrustZero = 1,
         MinistryLoyaltyZero = 2,
-        BothZero = 3
+        BothZero = 3,
+        DirectiveNoncompliance = 4
     }
 }

@@ -10,16 +10,10 @@ using UnityEngine;
 
 namespace ProjectTruth.Editor
 {
-    [InitializeOnLoad]
     internal static class PhaseFourValidationRunner
     {
         private const string CampaignPath = "Assets/_Project/Data/Tests/Test_Campaign.asset";
         private const string SessionValidationKey = "ProjectTruth.PhaseFourValidationComplete.10_5";
-
-        static PhaseFourValidationRunner()
-        {
-            EditorApplication.delayCall += RunOncePerEditorSession;
-        }
 
         [MenuItem("Tools/Project Truth/Validate Phase 4 Publication System")]
         public static void ValidatePublicationSystem()

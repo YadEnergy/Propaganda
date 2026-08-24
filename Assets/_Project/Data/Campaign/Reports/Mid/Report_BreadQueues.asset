@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6b15e909348f6a4dae21a665ccff116, type: 3}
+  m_Name: Report_BreadQueues
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ReportData
+  stableId: 82ea773f71384863a5f5e464a4e2992d
+  internalTitle: Bread Queues Form After Supply Delays
+  internalBody: Long bread queues appeared in several urban districts after flour
+    deliveries arrived two days late. Bakeries remain open but are limiting purchases,
+    and residents report arguments at distribution points. Agricultural officials
+    say reserves are sufficient if transport returns to schedule. Local administrators
+    blame panic buying, while warehouse records show uneven allocation and unexplained
+    losses from two storage depots.
+  sections:
+  - sectionTitle: HEADLINE
+    outputRole: 0
+    choices:
+    - displayText: Lead with verified facts
+      playerHint: Supports a cautious factual account.
+      publicationText: Bread Queues Form After Supply Delays
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Lead with the public impact
+      playerHint: May strengthen Public Mood while exposing official weakness.
+      publicationText: 'Bread Supply Delays: Residents Face Mounting Costs'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 455be7650ccca824897e8ac9b94f1e23, type: 2}
+    - displayText: Lead with official control
+      playerHint: Likely to please the Ministry. May reduce Public Trust.
+      publicationText: 'Bread Supply Delays: Authorities Maintain Control'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: FRAMING
+    outputRole: 1
+    choices:
+    - displayText: Present a test of national resilience
+      playerHint: Strengthens a mobilizing national Narrative.
+      publicationText: The episode has become a test of national discipline and resilience.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: e0b522bf94198184892034f8fe46b141, type: 2}
+    - displayText: Frame it as a contained disruption
+      playerHint: Reinforces confidence in state control.
+      publicationText: Officials described bread supply delays as limited and manageable.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Center affected workers and families
+      playerHint: May improve Public Trust but weaken Ministry approval.
+      publicationText: Workers and families described the immediate costs of bread
+        supply delays.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CAUSE
+    outputRole: 1
+    choices:
+    - displayText: Cite temporary logistical failures
+      playerHint: Protects institutions from direct blame.
+      publicationText: Authorities attributed the problem to temporary logistical
+        failures.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Connect events to transport failures and missing warehouse stocks
+      playerHint: Makes the threat appear more deliberate and dangerous.
+      publicationText: Investigators are examining links to transport failures and
+        missing warehouse stocks.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Acknowledge failures in official planning
+      playerHint: May improve credibility while strengthening Corruption concerns.
+      publicationText: Internal records indicate that failures in official planning
+        contributed to the situation.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 97c68f0f6763c5b47a2cbfae426112dd, type: 2}
+  - sectionTitle: RESPONSE
+    outputRole: 1
+    choices:
+    - displayText: Call for an independent civilian review
+      playerHint: May increase Public Trust but displease the Ministry.
+      publicationText: A civilian review has been requested to establish a verified
+        account.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Demand stricter security and information controls
+      playerHint: Favors control and security over openness.
+      publicationText: Security agencies have expanded controls while limiting unverified
+        public discussion.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
+    - displayText: Endorse ration controls and emergency flour deliveries
+      playerHint: Supports decisive institutional action.
+      publicationText: The government has endorsed ration controls and emergency
+        flour deliveries.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CONCLUSION
+    outputRole: 1
+    choices:
+    - displayText: Warn that hardship may continue
+      playerHint: May improve credibility while increasing public anxiety.
+      publicationText: The public was warned that disruption may continue while authorities
+        assess the full scale of the problem.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: e0b522bf94198184892034f8fe46b141, type: 2}
+    - displayText: Ask citizens to report suspicious activity
+      playerHint: Strengthens security Narratives but may reduce public confidence.
+      publicationText: Citizens were asked to report suspicious activity and rely
+        only on authorized information channels.
+      publicTrustDelta: -2
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 97c68f0f6763c5b47a2cbfae426112dd, type: 2}
+    - displayText: Promise rapid restoration and national unity
+      playerHint: Offers reassurance while tying recovery to state leadership.
+      publicationText: Officials promised rapid restoration and called for national
+        unity in response to bread supply delays.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 455be7650ccca824897e8ac9b94f1e23, type: 2}
+  enforceCampaignStructure: 1

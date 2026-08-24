@@ -13,7 +13,6 @@ using UnityEngine.UI;
 
 namespace ProjectTruth.Editor
 {
-    [InitializeOnLoad]
     internal static class PhaseTenPointFiveBuilder
     {
         private const string TestRoot = "Assets/_Project/Data/Tests";
@@ -21,11 +20,6 @@ namespace ProjectTruth.Editor
         private const string ReportPath = TestRoot + "/Test_Report.asset";
         private const string MainScenePath = "Assets/_Project/Scenes/MainGame.unity";
         private const string PostCardPath = "Assets/_Project/Prefabs/Applications/PostCard.prefab";
-
-        static PhaseTenPointFiveBuilder()
-        {
-            EditorApplication.delayCall += BuildMissingPhaseTenPointFive;
-        }
 
         [MenuItem("Tools/Project Truth/Build Missing Phase 10.5 Mechanics")]
         public static void BuildMissingPhaseTenPointFive()

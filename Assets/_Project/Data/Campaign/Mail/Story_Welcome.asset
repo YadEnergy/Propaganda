@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffa2e546e69a03c4f8f0589ce3fe9a75, type: 3}
+  m_Name: Story_Welcome
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.MailMessageData
+  stableId: b9549363fc724ef780ef371f7dff0144
+  messageType: 3
+  sender: Personnel Department
+  subject: WELCOME TO THE MINISTRY
+  body: 'Welcome to the Ministry''s Editorial Information Office.
+
+
+    Your responsibility
+    is simple: review incoming reports, prepare material for public release, and
+    ensure that every publication serves the stability of the state.
+
+
+    Daily
+    editorial directives will be delivered through the Important section of your
+    mailbox. Read them carefully. We expect accuracy, discipline, and good judgment.
+
+
+    Welcome
+    to your new post.'
+  keepInArchive: 1

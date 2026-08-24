@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1f9aa66e54549449ca13412b93436a, type: 3}
+  m_Name: Combination_ForeignBorder
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ConditionCombinationDefinition
+  stableId: ed28051f13534295b26c293017b69f4b
+  designerName: ForeignBorder
+  requiredConditions:
+  - {fileID: 11400000, guid: d3b098432ece9fd4a80e97ca10497064, type: 2}
+  - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
+  publicTrustDelta: 0
+  ministryLoyaltyDelta: 3
+  consequenceText: Evidence of foreign involvement has strengthened support for border
+    security.

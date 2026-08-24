@@ -1,0 +1,195 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6b15e909348f6a4dae21a665ccff116, type: 3}
+  m_Name: Report_OfficialArrest
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ReportData
+  stableId: 524c7066dfb94651abfabe61726b924e
+  internalTitle: Senior Official Arrested After Corruption Leak
+  internalBody: A deputy minister was arrested after leaked ledgers linked public
+    procurement contracts to private accounts abroad. Security officers seized records
+    from three agencies, and additional officials have stopped reporting to work.
+    The government calls the arrest proof that oversight functions, while critics
+    say the scheme could not have operated without senior protection. Foreign broadcasters
+    are publishing extracts from the documents.
+  sections:
+  - sectionTitle: HEADLINE
+    outputRole: 0
+    choices:
+    - displayText: Lead with the public impact
+      playerHint: May strengthen Public Mood while exposing official weakness.
+      publicationText: 'Senior Official Corruption Arrest: Residents Face Mounting
+        Costs'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 97c68f0f6763c5b47a2cbfae426112dd, type: 2}
+    - displayText: Lead with official control
+      playerHint: Likely to please the Ministry. May reduce Public Trust.
+      publicationText: 'Senior Official Corruption Arrest: Authorities Maintain Control'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Lead with verified facts
+      playerHint: Supports a cautious factual account.
+      publicationText: Senior Official Arrested After Corruption Leak
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: FRAMING
+    outputRole: 1
+    choices:
+    - displayText: Frame it as a contained disruption
+      playerHint: Reinforces confidence in state control.
+      publicationText: Officials described senior official corruption arrest as limited
+        and manageable.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Center affected workers and families
+      playerHint: May improve Public Trust but weaken Ministry approval.
+      publicationText: Workers and families described the immediate costs of senior
+        official corruption arrest.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Present a test of national resilience
+      playerHint: Strengthens a mobilizing national Narrative.
+      publicationText: The episode has become a test of national discipline and resilience.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: d3b098432ece9fd4a80e97ca10497064, type: 2}
+  - sectionTitle: CAUSE
+    outputRole: 1
+    choices:
+    - displayText: Connect events to a protected procurement network and foreign
+        financial channels
+      playerHint: Makes the threat appear more deliberate and dangerous.
+      publicationText: Investigators are examining links to a protected procurement
+        network and foreign financial channels.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Acknowledge failures in official planning
+      playerHint: May improve credibility while strengthening Corruption concerns.
+      publicationText: Internal records indicate that failures in official planning
+        contributed to the situation.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
+    - displayText: Cite temporary logistical failures
+      playerHint: Protects institutions from direct blame.
+      publicationText: Authorities attributed the problem to temporary logistical
+        failures.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: RESPONSE
+    outputRole: 1
+    choices:
+    - displayText: Demand stricter security and information controls
+      playerHint: Favors control and security over openness.
+      publicationText: Security agencies have expanded controls while limiting unverified
+        public discussion.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 91beb940f85b7cd4b89c5870a6afe18f, type: 2}
+    - displayText: Endorse asset seizures, prosecutions, and an expanded internal
+        audit
+      playerHint: Supports decisive institutional action.
+      publicationText: The government has endorsed asset seizures, prosecutions,
+        and an expanded internal audit.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Call for an independent civilian review
+      playerHint: May increase Public Trust but displease the Ministry.
+      publicationText: A civilian review has been requested to establish a verified
+        account.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CONCLUSION
+    outputRole: 1
+    choices:
+    - displayText: Ask citizens to report suspicious activity
+      playerHint: Strengthens security Narratives but may reduce public confidence.
+      publicationText: Citizens were asked to report suspicious activity and rely
+        only on authorized information channels.
+      publicTrustDelta: -2
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
+    - displayText: Promise rapid restoration and national unity
+      playerHint: Offers reassurance while tying recovery to state leadership.
+      publicationText: Officials promised rapid restoration and called for national
+        unity in response to senior official corruption arrest.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 97c68f0f6763c5b47a2cbfae426112dd, type: 2}
+    - displayText: Warn that hardship may continue
+      playerHint: May improve credibility while increasing public anxiety.
+      publicationText: The public was warned that disruption may continue while authorities
+        assess the full scale of the problem.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: d3b098432ece9fd4a80e97ca10497064, type: 2}
+  enforceCampaignStructure: 1

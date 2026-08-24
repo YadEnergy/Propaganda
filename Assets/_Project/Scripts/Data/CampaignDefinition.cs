@@ -31,6 +31,17 @@ namespace ProjectTruth.Data
         [SerializeField] private MailMessageData lowPublicTrustWarning;
         [SerializeField] private MailMessageData lowMinistryLoyaltyWarning;
 
+        [Header("Random Directive Pool")]
+        [SerializeField] private List<DirectiveDefinition> directives = new List<DirectiveDefinition>();
+
+        [Header("Directive Discipline Mail")]
+        [SerializeField] private MailMessageData firstDirectiveWarning;
+        [SerializeField] private MailMessageData finalDirectiveWarning;
+
+        [Header("High-Stat Feedback Mail")]
+        [SerializeField] private MailMessageData highPublicTrustMail;
+        [SerializeField] private MailMessageData highMinistryLoyaltyMail;
+
         public int StartingPublicTrust => startingPublicTrust;
         public int StartingMinistryLoyalty => startingMinistryLoyalty;
         public int StartDay => startDay;
@@ -41,6 +52,11 @@ namespace ProjectTruth.Data
         public IReadOnlyList<ConditionCombinationDefinition> ConditionCombinations => conditionCombinations;
         public MailMessageData LowPublicTrustWarning => lowPublicTrustWarning;
         public MailMessageData LowMinistryLoyaltyWarning => lowMinistryLoyaltyWarning;
+        public IReadOnlyList<DirectiveDefinition> Directives => directives;
+        public MailMessageData FirstDirectiveWarning => firstDirectiveWarning;
+        public MailMessageData FinalDirectiveWarning => finalDirectiveWarning;
+        public MailMessageData HighPublicTrustMail => highPublicTrustMail;
+        public MailMessageData HighMinistryLoyaltyMail => highMinistryLoyaltyMail;
 
         public bool TryGetStartDate(out DateTime startDate)
         {
@@ -103,6 +119,36 @@ namespace ProjectTruth.Data
             }
 
             ValidateConditionCombinations();
+            ValidateDirectives();
+        }
+
+        private void ValidateDirectives()
+        {
+            HashSet<DirectiveDefinition> uniqueDirectives = new HashSet<DirectiveDefinition>();
+            HashSet<string> stableIds = new HashSet<string>();
+            foreach (DirectiveDefinition directive in directives)
+            {
+                if (directive == null)
+                {
+                    Debug.LogWarning($"Campaign '{name}' has a null Directive.", this);
+                    continue;
+                }
+
+                if (!uniqueDirectives.Add(directive))
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' contains Directive '{directive.name}' more than once.",
+                        this);
+                }
+
+                if (!stableIds.Add(directive.StableId))
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' contains duplicate Directive stable ID " +
+                        $"'{directive.StableId}'.",
+                        this);
+                }
+            }
         }
 
         private void ValidateConditionCombinations()

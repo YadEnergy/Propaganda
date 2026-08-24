@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480206103c75517489db0f1411e6293d, type: 3}
+  m_Name: Directive_EconomicConfidence
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.DirectiveDefinition
+  stableId: e11d88db04aa49dc992aade30fe27b7c
+  designerName: PRESERVE ECONOMIC CONFIDENCE
+  mailMessage: {fileID: 11400000, guid: 2f6778d965dd25445bd2ab03716204ec, type: 2}
+  rules:
+  - targetNarrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+    desiredDirection: 0
+    complianceLoyaltyReward: 2
+    violationLoyaltyPenalty: -3

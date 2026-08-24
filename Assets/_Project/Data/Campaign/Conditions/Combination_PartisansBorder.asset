@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a1f9aa66e54549449ca13412b93436a, type: 3}
+  m_Name: Combination_PartisansBorder
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ConditionCombinationDefinition
+  stableId: b566aecc9d2144e58351703f8c8c122f
+  designerName: PartisansBorder
+  requiredConditions:
+  - {fileID: 11400000, guid: 2fd2c5c50a7a806478dcbe25b1c8b960, type: 2}
+  - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
+  publicTrustDelta: -1
+  ministryLoyaltyDelta: 3
+  consequenceText: Partisan activity near the frontier has prompted a coordinated
+    security response.

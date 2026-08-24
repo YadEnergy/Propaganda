@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480206103c75517489db0f1411e6293d, type: 3}
+  m_Name: Directive_MinimizeCorruption
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.DirectiveDefinition
+  stableId: 6fad3ee30b32404e817f2809f46f4440
+  designerName: MINIMIZE CORRUPTION CONCERNS
+  mailMessage: {fileID: 11400000, guid: 501b15675e1631648a1b4be4f256984c, type: 2}
+  rules:
+  - targetNarrative: {fileID: 11400000, guid: 67e2cc2606c518d4b9b7ad483320a00a, type: 2}
+    desiredDirection: 1
+    complianceLoyaltyReward: 2
+    violationLoyaltyPenalty: -3

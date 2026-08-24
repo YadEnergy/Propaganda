@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480206103c75517489db0f1411e6293d, type: 3}
+  m_Name: Directive_PublicConfidence
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.DirectiveDefinition
+  stableId: 898168ddf34148789249e97fc92db134
+  designerName: MAINTAIN PUBLIC CONFIDENCE
+  mailMessage: {fileID: 11400000, guid: a98e772622c06b246be8307cc673edee, type: 2}
+  rules:
+  - targetNarrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+    desiredDirection: 0
+    complianceLoyaltyReward: 2
+    violationLoyaltyPenalty: -3

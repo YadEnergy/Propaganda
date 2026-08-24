@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480206103c75517489db0f1411e6293d, type: 3}
+  m_Name: Directive_PrepareEscalation
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.DirectiveDefinition
+  stableId: 39695e335f924bba97a6a52469f6fb7c
+  designerName: PREPARE THE PUBLIC FOR ESCALATION
+  mailMessage: {fileID: 11400000, guid: eea66eae6639f654eb0f4985de3f2909, type: 2}
+  rules:
+  - targetNarrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+    desiredDirection: 1
+    complianceLoyaltyReward: 1
+    violationLoyaltyPenalty: -2
+  - targetNarrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+    desiredDirection: 0
+    complianceLoyaltyReward: 2
+    violationLoyaltyPenalty: -3

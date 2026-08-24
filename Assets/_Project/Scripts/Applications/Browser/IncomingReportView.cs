@@ -31,7 +31,7 @@ namespace ProjectTruth.Applications.Browser
                 return;
             }
 
-            int totalReports = session.CurrentDay == null ? 0 : session.CurrentDay.Reports.Count;
+            int totalReports = session.CurrentDay == null ? 0 : session.CurrentDayReports.Count;
             progressText.text = $"REPORT {session.CurrentReportIndex + 1} / {totalReports}";
             titleText.text = report.InternalTitle;
             bodyText.text = report.InternalBody;

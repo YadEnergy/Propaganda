@@ -156,7 +156,7 @@ namespace ProjectTruth.Applications.Browser
 
             int totalReports = gameSession.CurrentDay == null
                 ? 0
-                : gameSession.CurrentDay.Reports.Count;
+                : gameSession.CurrentDayReports.Count;
             progressText.text = $"REPORT {gameSession.CurrentReportIndex + 1} / {totalReports}";
         }
 

@@ -22,7 +22,8 @@ namespace ProjectTruth.Gameplay
                 session.NarrativeStates,
                 session.CurrentDayIndex,
                 session.CurrentReportIndex,
-                session.Campaign == null ? null : session.Campaign.ConditionCombinations);
+                session.Campaign == null ? null : session.Campaign.ConditionCombinations,
+                session.CurrentDirective);
         }
 
         public PublicationResult Calculate(
@@ -31,7 +32,8 @@ namespace ProjectTruth.Gameplay
             IReadOnlyList<NarrativeRuntimeState> narrativeStates,
             int sourceDayIndex = -1,
             int sourceReportIndex = -1,
-            IReadOnlyList<ConditionCombinationDefinition> conditionCombinations = null)
+            IReadOnlyList<ConditionCombinationDefinition> conditionCombinations = null,
+            DirectiveDefinition directive = null)
         {
             PublicationResult validationFailure = ValidateAndOrderSelections(
                 report,
@@ -171,13 +173,48 @@ namespace ProjectTruth.Gameplay
                 }
             }
 
+            List<DirectiveRuleEvaluation> directiveEvaluations = new List<DirectiveRuleEvaluation>();
+            long directiveLoyaltyModifier = 0L;
+            bool violatedDirective = false;
+            if (directive != null)
+            {
+                foreach (DirectiveRuleData rule in directive.Rules)
+                {
+                    if (rule == null || rule.TargetNarrative == null)
+                    {
+                        continue;
+                    }
+
+                    int change = aggregatedEffects.TryGetValue(rule.TargetNarrative, out long rawChange)
+                        ? (int)rawChange
+                        : 0;
+                    DirectiveRuleOutcome outcome = DirectiveRuleOutcome.Neutral;
+                    int modifier = 0;
+                    if (change != 0)
+                    {
+                        bool positiveDesired = rule.DesiredDirection == DirectiveRuleDirection.Positive;
+                        bool complied = positiveDesired ? change > 0 : change < 0;
+                        outcome = complied ? DirectiveRuleOutcome.Complied : DirectiveRuleOutcome.Violated;
+                        modifier = complied
+                            ? rule.ComplianceLoyaltyReward
+                            : rule.ViolationLoyaltyPenalty;
+                        violatedDirective |= !complied;
+                        directiveLoyaltyModifier += modifier;
+                    }
+
+                    directiveEvaluations.Add(new DirectiveRuleEvaluation(rule, change, outcome, modifier));
+                }
+            }
+
             long finalTrust = baseTrust + narrativeTrustModifier + conditionTrustModifier;
-            long finalLoyalty = baseLoyalty + narrativeLoyaltyModifier + conditionLoyaltyModifier;
+            long finalLoyalty = baseLoyalty + narrativeLoyaltyModifier +
+                conditionLoyaltyModifier + directiveLoyaltyModifier;
             if (
                 !FitsInt(narrativeTrustModifier) ||
                 !FitsInt(narrativeLoyaltyModifier) ||
                 !FitsInt(conditionTrustModifier) ||
                 !FitsInt(conditionLoyaltyModifier) ||
+                !FitsInt(directiveLoyaltyModifier) ||
                 !FitsInt(finalTrust) ||
                 !FitsInt(finalLoyalty))
             {
@@ -196,12 +233,16 @@ namespace ProjectTruth.Gameplay
                 (int)narrativeLoyaltyModifier,
                 (int)conditionTrustModifier,
                 (int)conditionLoyaltyModifier,
+                directive,
+                (int)directiveLoyaltyModifier,
+                violatedDirective,
                 (int)finalTrust,
                 (int)finalLoyalty,
                 narrativeChanges,
                 evaluations,
                 presentConditionOrder,
-                triggeredConsequences);
+                triggeredConsequences,
+                directiveEvaluations);
         }
 
         private static PublicationResult ValidateAndOrderSelections(

@@ -14,7 +14,6 @@ using UnityEngine.UI;
 
 namespace ProjectTruth.Editor
 {
-    [InitializeOnLoad]
     internal static class PhaseTenDayCycleBuilder
     {
         private const string MainScenePath = "Assets/_Project/Scenes/MainGame.unity";
@@ -23,11 +22,6 @@ namespace ProjectTruth.Editor
         private const string ReportPath = "Assets/_Project/Data/Tests/Test_Report.asset";
         private const string BottomBarPath = "Assets/_Project/Prefabs/UI/BottomSystemBar.prefab";
         private const float BottomBarHeight = 72f;
-
-        static PhaseTenDayCycleBuilder()
-        {
-            EditorApplication.delayCall += BuildMissingDayCycle;
-        }
 
         [MenuItem("Tools/Project Truth/Build Missing Phase 10 Day Cycle")]
         public static void BuildMissingDayCycle()

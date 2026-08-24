@@ -1,0 +1,192 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6b15e909348f6a4dae21a665ccff116, type: 3}
+  m_Name: Report_BorderEvacuation
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ReportData
+  stableId: b96e974365694c35b03f4381f5ab7857
+  internalTitle: Mass Civilian Evacuation Begins Near Border
+  internalBody: Authorities ordered the evacuation of towns within thirty kilometers
+    of the eastern frontier after shelling struck farms and a railway station. Thousands
+    of civilians are moving toward temporary shelters with limited food and medical
+    supplies. Army units control the main roads, but traffic congestion has delayed
+    military transport. Local officials request additional buses and clear information
+    about how long displacement may last.
+  sections:
+  - sectionTitle: HEADLINE
+    outputRole: 0
+    choices:
+    - displayText: Lead with verified facts
+      playerHint: Supports a cautious factual account.
+      publicationText: Mass Civilian Evacuation Begins Near Border
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Lead with the public impact
+      playerHint: May strengthen Public Mood while exposing official weakness.
+      publicationText: 'Border Civilian Evacuation: Residents Face Mounting Costs'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
+    - displayText: Lead with official control
+      playerHint: Likely to please the Ministry. May reduce Public Trust.
+      publicationText: 'Border Civilian Evacuation: Authorities Maintain Control'
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: FRAMING
+    outputRole: 1
+    choices:
+    - displayText: Present a test of national resilience
+      playerHint: Strengthens a mobilizing national Narrative.
+      publicationText: The episode has become a test of national discipline and resilience.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
+    - displayText: Frame it as a contained disruption
+      playerHint: Reinforces confidence in state control.
+      publicationText: Officials described border civilian evacuation as limited
+        and manageable.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Center affected workers and families
+      playerHint: May improve Public Trust but weaken Ministry approval.
+      publicationText: Workers and families described the immediate costs of border
+        civilian evacuation.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CAUSE
+    outputRole: 1
+    choices:
+    - displayText: Cite temporary logistical failures
+      playerHint: Protects institutions from direct blame.
+      publicationText: Authorities attributed the problem to temporary logistical
+        failures.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Connect events to enemy shelling and the risk of a wider advance
+      playerHint: Makes the threat appear more deliberate and dangerous.
+      publicationText: Investigators are examining links to enemy shelling and the
+        risk of a wider advance.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Acknowledge failures in official planning
+      playerHint: May improve credibility while strengthening Corruption concerns.
+      publicationText: Internal records indicate that failures in official planning
+        contributed to the situation.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 455be7650ccca824897e8ac9b94f1e23, type: 2}
+  - sectionTitle: RESPONSE
+    outputRole: 1
+    choices:
+    - displayText: Call for an independent civilian review
+      playerHint: May increase Public Trust but displease the Ministry.
+      publicationText: A civilian review has been requested to establish a verified
+        account.
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: Demand stricter security and information controls
+      playerHint: Favors control and security over openness.
+      publicationText: Security agencies have expanded controls while limiting unverified
+        public discussion.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
+    - displayText: Endorse military-managed evacuation corridors and emergency shelters
+      playerHint: Supports decisive institutional action.
+      publicationText: The government has endorsed military-managed evacuation corridors
+        and emergency shelters.
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: CONCLUSION
+    outputRole: 1
+    choices:
+    - displayText: Warn that hardship may continue
+      playerHint: May improve credibility while increasing public anxiety.
+      publicationText: The public was warned that disruption may continue while authorities
+        assess the full scale of the problem.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
+    - displayText: Ask citizens to report suspicious activity
+      playerHint: Strengthens security Narratives but may reduce public confidence.
+      publicationText: Citizens were asked to report suspicious activity and rely
+        only on authorized information channels.
+      publicTrustDelta: -2
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 455be7650ccca824897e8ac9b94f1e23, type: 2}
+    - displayText: Promise rapid restoration and national unity
+      playerHint: Offers reassurance while tying recovery to state leadership.
+      publicationText: Officials promised rapid restoration and called for national
+        unity in response to border civilian evacuation.
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
+  enforceCampaignStructure: 1

@@ -12,6 +12,7 @@ namespace ProjectTruth.Data
 
         [Header("Ordered Mandatory Sections")]
         [SerializeField] private List<EditorSectionData> sections = new List<EditorSectionData>();
+        [SerializeField] private bool enforceCampaignStructure;
 
         public string InternalTitle => internalTitle;
         public string InternalBody => internalBody;
@@ -35,6 +36,48 @@ namespace ProjectTruth.Data
                 Debug.LogWarning(
                     $"Report '{name}' has {headlineCount} Headline sections. A report should contain at most one.",
                     this);
+            }
+
+
+            if (!enforceCampaignStructure)
+            {
+                return;
+            }
+
+            if (sections.Count != 5)
+            {
+                Debug.LogWarning($"Campaign Report '{name}' must contain exactly five Sections.", this);
+                return;
+            }
+
+            for (int sectionIndex = 0; sectionIndex < sections.Count; sectionIndex++)
+            {
+                EditorSectionData section = sections[sectionIndex];
+                if (section == null || section.Choices.Count != 3)
+                {
+                    Debug.LogWarning(
+                        $"Campaign Report '{name}' Section {sectionIndex + 1} must contain exactly three Choices.",
+                        this);
+                    continue;
+                }
+
+                int conditionChoices = 0;
+                foreach (ChoiceData choice in section.Choices)
+                {
+                    if (choice != null && choice.HiddenConditions.Count > 0)
+                    {
+                        conditionChoices++;
+                    }
+                }
+
+                int expected = sectionIndex == sections.Count - 1 ? 3 : 1;
+                if (conditionChoices != expected)
+                {
+                    Debug.LogWarning(
+                        $"Campaign Report '{name}' Section '{section.SectionTitle}' has " +
+                        $"{conditionChoices} Condition Choices; expected {expected}.",
+                        this);
+                }
             }
         }
     }
