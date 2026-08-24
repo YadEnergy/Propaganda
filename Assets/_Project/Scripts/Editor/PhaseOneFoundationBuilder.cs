@@ -47,6 +47,11 @@ namespace ProjectTruth.Editor
         [MenuItem("Tools/Project Truth/Create Missing Phase 1 Foundation")]
         public static void CreateMissingFoundation()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+
             EnsureFoldersExist();
 
             if (AssetDatabase.LoadAssetAtPath<GameObject>(AppWindowPrefabPath) == null)

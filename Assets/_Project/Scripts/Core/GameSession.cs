@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ProjectTruth.Data;
+using ProjectTruth.Gameplay;
 using UnityEngine;
 
 namespace ProjectTruth.Core
@@ -30,6 +31,7 @@ namespace ProjectTruth.Core
         [Header("Session Collections (Runtime Read-Only)")]
         [SerializeField] private List<MailMessageData> receivedMail = new List<MailMessageData>();
         [SerializeField] private List<NarrativeRuntimeState> narrativeStates = new List<NarrativeRuntimeState>();
+        [SerializeField] private List<PublishedPost> allPublishedPosts = new List<PublishedPost>();
 
         [Header("Progress Flags (Runtime Read-Only)")]
         [SerializeField] private bool canEndDay;
@@ -45,6 +47,8 @@ namespace ProjectTruth.Core
         public event Action<MailMessageData> MailReceived;
         public event Action<bool> CanEndDayChanged;
         public event Action CampaignCompleted;
+        public event Action<PublishedPost> PublishedPostAdded;
+        public event Action<PublicationResult> PublicationApplied;
 
         public CampaignDefinition Campaign => campaign;
         public DayDefinition CurrentDay => currentDay;
@@ -58,6 +62,7 @@ namespace ProjectTruth.Core
         public int PreviousMinistryLoyalty => previousMinistryLoyalty;
         public IReadOnlyList<MailMessageData> ReceivedMail => receivedMail;
         public IReadOnlyList<NarrativeRuntimeState> NarrativeStates => narrativeStates;
+        public IReadOnlyList<PublishedPost> AllPublishedPosts => allPublishedPosts;
         public bool HasMoreReports =>
             currentDay != null &&
             currentReportIndex >= 0 &&
@@ -237,6 +242,45 @@ namespace ProjectTruth.Core
             return true;
         }
 
+        public bool ApplyPublication(PublicationResult result)
+        {
+            return TryApplyPublication(result, out _);
+        }
+
+        public bool TryApplyPublication(PublicationResult result, out string failureMessage)
+        {
+            failureMessage = ValidatePublicationApplication(result);
+            if (!string.IsNullOrEmpty(failureMessage))
+            {
+                return false;
+            }
+
+            ApplyTrustChange(result.FinalTrustDelta);
+            ApplyLoyaltyChange(result.FinalLoyaltyDelta);
+
+            foreach (NarrativePublicationChange change in result.NarrativeChanges)
+            {
+                if (change.StrengthChange != 0)
+                {
+                    ModifyNarrative(change.Narrative, change.StrengthChange);
+                }
+            }
+
+            PublishedPost post = new PublishedPost(
+                result.Headline,
+                result.Body,
+                currentDayIndex,
+                GetNextPublicationOrderForCurrentDay(),
+                currentDay,
+                result.SourceReport);
+            allPublishedPosts.Add(post);
+            PublishedPostAdded?.Invoke(post);
+
+            AdvanceReport();
+            PublicationApplied?.Invoke(result);
+            return true;
+        }
+
         private void InitializeNarratives()
         {
             HashSet<NarrativeDefinition> initializedDefinitions = new HashSet<NarrativeDefinition>();
@@ -285,9 +329,63 @@ namespace ProjectTruth.Core
             previousMinistryLoyalty = 0;
             receivedMail.Clear();
             narrativeStates.Clear();
+            allPublishedPosts.Clear();
             directiveReceivedDayIndexes.Clear();
             canEndDay = false;
             isCampaignComplete = false;
+        }
+
+        private string ValidatePublicationApplication(PublicationResult result)
+        {
+            if (result == null)
+            {
+                return "PublicationResult is missing.";
+            }
+
+            if (!result.IsSuccess)
+            {
+                return $"PublicationResult is not successful: {result.FailureMessage}";
+            }
+
+            if (isCampaignComplete || currentDay == null || !HasMoreReports)
+            {
+                return "The session has no active Report to publish.";
+            }
+
+            if (
+                result.SourceDayIndex != currentDayIndex ||
+                result.SourceReportIndex != currentReportIndex ||
+                result.SourceReport != currentReport)
+            {
+                return "PublicationResult is stale or belongs to a different active Report.";
+            }
+
+            foreach (NarrativePublicationChange change in result.NarrativeChanges)
+            {
+                if (
+                    change == null ||
+                    change.Narrative == null ||
+                    FindNarrativeState(change.Narrative) == null)
+                {
+                    return "PublicationResult contains a Narrative that is not initialized in this session.";
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private int GetNextPublicationOrderForCurrentDay()
+        {
+            int publicationOrder = 0;
+            foreach (PublishedPost post in allPublishedPosts)
+            {
+                if (post != null && post.DayIndex == currentDayIndex)
+                {
+                    publicationOrder++;
+                }
+            }
+
+            return publicationOrder;
         }
 
         private static int ClampPrimaryStateChange(int currentValue, int amount)
@@ -355,6 +453,37 @@ namespace ProjectTruth.Core
             if (narrativeStates.Count > 0)
             {
                 ModifyNarrative(narrativeStates[0].Definition, -1);
+            }
+        }
+
+        [ContextMenu("Debug/Publish First Choice From Every Section")]
+        private void DebugPublishFirstChoices()
+        {
+            if (currentReport == null)
+            {
+                Debug.LogWarning("No active Report is available for debug publication.", this);
+                return;
+            }
+
+            List<SectionChoiceSelection> selections = new List<SectionChoiceSelection>();
+            foreach (EditorSectionData section in currentReport.Sections)
+            {
+                if (section == null || section.Choices.Count == 0)
+                {
+                    Debug.LogWarning("The active Report cannot provide one debug Choice per Section.", this);
+                    return;
+                }
+
+                selections.Add(new SectionChoiceSelection(section, section.Choices[0]));
+            }
+
+            PublicationResult result = new PublicationProcessor().Calculate(
+                this,
+                new PublicationSelection(selections));
+
+            if (!TryApplyPublication(result, out string failureMessage))
+            {
+                Debug.LogWarning($"Debug publication failed: {failureMessage}", this);
             }
         }
     }
