@@ -29,12 +29,23 @@ MonoBehaviour:
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
         strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: f1ebc1dc30b0dfd4fa4a826b61d6cd3c, type: 2}
     - displayText: Use a measured factual headline
       playerHint: May increase Public Trust.
       publicationText: Services Resume Following Regional Disruption
       publicTrustDelta: 2
       ministryLoyaltyDelta: 0
       narrativeEffects: []
+      hiddenConditions: []
+    - displayText: Emphasize public demonstrations
+      playerHint: May increase public concern.
+      publicationText: Public Demonstrations Continue Amid Service Recovery
+      publicTrustDelta: 0
+      ministryLoyaltyDelta: 0
+      narrativeEffects: []
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
   - sectionTitle: Framing
     outputRole: 1
     choices:
@@ -49,6 +60,8 @@ MonoBehaviour:
         strengthChange: 1
       - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
         strengthChange: 2
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
     - displayText: Blame unidentified foreign saboteurs
       playerHint: Increases Ministry Loyalty. May reduce Public Trust.
       publicationText: Officials believe the disruption was caused by foreign-backed
@@ -60,6 +73,15 @@ MonoBehaviour:
         strengthChange: 1
       - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
         strengthChange: 1
+      hiddenConditions: []
+    - displayText: Highlight police deployment
+      playerHint: Emphasizes a forceful institutional response.
+      publicationText: Police units were deployed to secure public infrastructure.
+      publicTrustDelta: 0
+      ministryLoyaltyDelta: 0
+      narrativeEffects: []
+      hiddenConditions:
+      - {fileID: 11400000, guid: f1ebc1dc30b0dfd4fa4a826b61d6cd3c, type: 2}
   - sectionTitle: Tone
     outputRole: 2
     choices:
@@ -71,6 +93,8 @@ MonoBehaviour:
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
         strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 2fd2c5c50a7a806478dcbe25b1c8b960, type: 2}
     - displayText: Use a forceful tone
       playerHint: The Ministry will approve this tone.
       publicationText: 
@@ -79,3 +103,12 @@ MonoBehaviour:
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
         strengthChange: 1
+      hiddenConditions: []
+    - displayText: Acknowledge continuing unrest
+      playerHint: Signals that public disorder remains possible.
+      publicationText: 
+      publicTrustDelta: 0
+      ministryLoyaltyDelta: 0
+      narrativeEffects: []
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}

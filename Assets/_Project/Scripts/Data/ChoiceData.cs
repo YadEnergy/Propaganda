@@ -17,10 +17,12 @@ namespace ProjectTruth.Data
         [SerializeField, TextArea(3, 8), Tooltip("Authored text contributed according to the section's output role.")]
         private string publicationText;
 
-        [Header("Future Gameplay Effects")]
+        [Header("Gameplay Effects")]
         [SerializeField] private int publicTrustDelta;
         [SerializeField] private int ministryLoyaltyDelta;
         [SerializeField] private List<NarrativeEffectData> narrativeEffects = new List<NarrativeEffectData>();
+        [SerializeField, Tooltip("Hidden publication-local Conditions. Never display these automatically.")]
+        private List<ConditionDefinition> hiddenConditions = new List<ConditionDefinition>();
 
         public string DisplayText => displayText;
         public string PlayerHint => playerHint;
@@ -28,6 +30,7 @@ namespace ProjectTruth.Data
         public int PublicTrustDelta => publicTrustDelta;
         public int MinistryLoyaltyDelta => ministryLoyaltyDelta;
         public IReadOnlyList<NarrativeEffectData> NarrativeEffects => narrativeEffects;
+        public IReadOnlyList<ConditionDefinition> HiddenConditions => hiddenConditions;
 
         public ChoiceData()
         {

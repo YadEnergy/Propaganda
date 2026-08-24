@@ -21,7 +21,8 @@ namespace ProjectTruth.Gameplay
                 selection,
                 session.NarrativeStates,
                 session.CurrentDayIndex,
-                session.CurrentReportIndex);
+                session.CurrentReportIndex,
+                session.Campaign == null ? null : session.Campaign.ConditionCombinations);
         }
 
         public PublicationResult Calculate(
@@ -29,7 +30,8 @@ namespace ProjectTruth.Gameplay
             PublicationSelection selection,
             IReadOnlyList<NarrativeRuntimeState> narrativeStates,
             int sourceDayIndex = -1,
-            int sourceReportIndex = -1)
+            int sourceReportIndex = -1,
+            IReadOnlyList<ConditionCombinationDefinition> conditionCombinations = null)
         {
             PublicationResult validationFailure = ValidateAndOrderSelections(
                 report,
@@ -50,6 +52,8 @@ namespace ProjectTruth.Gameplay
             Dictionary<NarrativeDefinition, long> aggregatedEffects =
                 new Dictionary<NarrativeDefinition, long>();
             List<NarrativeDefinition> narrativeOrder = new List<NarrativeDefinition>();
+            HashSet<ConditionDefinition> presentConditionSet = new HashSet<ConditionDefinition>();
+            List<ConditionDefinition> presentConditionOrder = new List<ConditionDefinition>();
 
             for (int sectionIndex = 0; sectionIndex < report.Sections.Count; sectionIndex++)
             {
@@ -69,6 +73,14 @@ namespace ProjectTruth.Gameplay
 
                 baseTrust += choice.PublicTrustDelta;
                 baseLoyalty += choice.MinistryLoyaltyDelta;
+
+                foreach (ConditionDefinition condition in choice.HiddenConditions)
+                {
+                    if (condition != null && presentConditionSet.Add(condition))
+                    {
+                        presentConditionOrder.Add(condition);
+                    }
+                }
 
                 foreach (NarrativeEffectData effect in choice.NarrativeEffects)
                 {
@@ -132,11 +144,40 @@ namespace ProjectTruth.Gameplay
                 narrativeLoyaltyModifier += evaluation.LoyaltyModifier;
             }
 
-            long finalTrust = baseTrust + narrativeTrustModifier;
-            long finalLoyalty = baseLoyalty + narrativeLoyaltyModifier;
+            List<TriggeredConditionConsequence> triggeredConsequences =
+                new List<TriggeredConditionConsequence>();
+            HashSet<ConditionCombinationDefinition> triggeredRules =
+                new HashSet<ConditionCombinationDefinition>();
+            long conditionTrustModifier = 0L;
+            long conditionLoyaltyModifier = 0L;
+            if (conditionCombinations != null)
+            {
+                foreach (ConditionCombinationDefinition combination in conditionCombinations)
+                {
+                    if (
+                        combination == null ||
+                        combination.RequiredConditions.Count == 0 ||
+                        !triggeredRules.Add(combination) ||
+                        !AllConditionsPresent(combination.RequiredConditions, presentConditionSet))
+                    {
+                        continue;
+                    }
+
+                    TriggeredConditionConsequence consequence =
+                        new TriggeredConditionConsequence(combination);
+                    triggeredConsequences.Add(consequence);
+                    conditionTrustModifier += consequence.TrustDelta;
+                    conditionLoyaltyModifier += consequence.LoyaltyDelta;
+                }
+            }
+
+            long finalTrust = baseTrust + narrativeTrustModifier + conditionTrustModifier;
+            long finalLoyalty = baseLoyalty + narrativeLoyaltyModifier + conditionLoyaltyModifier;
             if (
                 !FitsInt(narrativeTrustModifier) ||
                 !FitsInt(narrativeLoyaltyModifier) ||
+                !FitsInt(conditionTrustModifier) ||
+                !FitsInt(conditionLoyaltyModifier) ||
                 !FitsInt(finalTrust) ||
                 !FitsInt(finalLoyalty))
             {
@@ -153,10 +194,14 @@ namespace ProjectTruth.Gameplay
                 (int)baseLoyalty,
                 (int)narrativeTrustModifier,
                 (int)narrativeLoyaltyModifier,
+                (int)conditionTrustModifier,
+                (int)conditionLoyaltyModifier,
                 (int)finalTrust,
                 (int)finalLoyalty,
                 narrativeChanges,
-                evaluations);
+                evaluations,
+                presentConditionOrder,
+                triggeredConsequences);
         }
 
         private static PublicationResult ValidateAndOrderSelections(
@@ -442,6 +487,21 @@ namespace ProjectTruth.Gameplay
             }
 
             return false;
+        }
+
+        private static bool AllConditionsPresent(
+            IReadOnlyList<ConditionDefinition> required,
+            HashSet<ConditionDefinition> present)
+        {
+            foreach (ConditionDefinition condition in required)
+            {
+                if (condition == null || !present.Contains(condition))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool FitsInt(long value)

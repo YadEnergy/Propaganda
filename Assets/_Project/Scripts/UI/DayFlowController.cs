@@ -27,6 +27,22 @@ namespace ProjectTruth.UI
             bottomSystemBar.BindEndDayRequest(RequestEndDay);
         }
 
+        private void OnEnable()
+        {
+            if (gameSession != null)
+            {
+                gameSession.GameOver += HandleGameOver;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (gameSession != null)
+            {
+                gameSession.GameOver -= HandleGameOver;
+            }
+        }
+
         private void RequestEndDay()
         {
             if (
@@ -34,6 +50,7 @@ namespace ProjectTruth.UI
                 gameSession == null ||
                 !gameSession.CanEndDay ||
                 gameSession.IsCampaignComplete ||
+                gameSession.IsGameOver ||
                 dayTransition.IsTransitioning)
             {
                 return;
@@ -44,6 +61,27 @@ namespace ProjectTruth.UI
             if (!dayTransition.PlayEndDayTransition(AdvanceDayUnderBlack, RestoreInteraction))
             {
                 RestoreInteraction();
+            }
+        }
+
+        private void HandleGameOver(GameFailureReason reason)
+        {
+            endDayRequested = true;
+            bottomSystemBar.SetTransitioning(true);
+            if (!dayTransition.PlayFailure(reason, ResetWindowsForTerminalState))
+            {
+                Debug.LogError("The failure transition could not start.", this);
+            }
+        }
+
+        private void ResetWindowsForTerminalState()
+        {
+            foreach (AppWindow applicationWindow in applicationWindows)
+            {
+                if (applicationWindow != null)
+                {
+                    applicationWindow.ForceCloseAndReset();
+                }
             }
         }
 

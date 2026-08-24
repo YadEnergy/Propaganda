@@ -23,6 +23,14 @@ namespace ProjectTruth.Data
         [SerializeField, Tooltip("Every Narrative used by this Campaign is initialized when a new session starts.")]
         private List<NarrativeDefinition> narratives = new List<NarrativeDefinition>();
 
+        [Header("Ordered Hidden Condition Rules")]
+        [SerializeField] private List<ConditionCombinationDefinition> conditionCombinations =
+            new List<ConditionCombinationDefinition>();
+
+        [Header("Low-Stat Warning Mail")]
+        [SerializeField] private MailMessageData lowPublicTrustWarning;
+        [SerializeField] private MailMessageData lowMinistryLoyaltyWarning;
+
         public int StartingPublicTrust => startingPublicTrust;
         public int StartingMinistryLoyalty => startingMinistryLoyalty;
         public int StartDay => startDay;
@@ -30,6 +38,9 @@ namespace ProjectTruth.Data
         public int StartYear => startYear;
         public IReadOnlyList<DayDefinition> Days => days;
         public IReadOnlyList<NarrativeDefinition> Narratives => narratives;
+        public IReadOnlyList<ConditionCombinationDefinition> ConditionCombinations => conditionCombinations;
+        public MailMessageData LowPublicTrustWarning => lowPublicTrustWarning;
+        public MailMessageData LowMinistryLoyaltyWarning => lowMinistryLoyaltyWarning;
 
         public bool TryGetStartDate(out DateTime startDate)
         {
@@ -87,6 +98,64 @@ namespace ProjectTruth.Data
                 {
                     Debug.LogWarning(
                         $"Campaign '{name}' contains Narrative '{narrative.name}' more than once.",
+                        this);
+                }
+            }
+
+            ValidateConditionCombinations();
+        }
+
+        private void ValidateConditionCombinations()
+        {
+            HashSet<string> stableIds = new HashSet<string>();
+            Dictionary<string, ConditionDefinition> conditionsByStableId =
+                new Dictionary<string, ConditionDefinition>();
+            HashSet<string> conditionSets = new HashSet<string>();
+            foreach (ConditionCombinationDefinition combination in conditionCombinations)
+            {
+                if (combination == null)
+                {
+                    Debug.LogWarning($"Campaign '{name}' has a null Condition Combination.", this);
+                    continue;
+                }
+
+                if (!stableIds.Add(combination.StableId))
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' contains duplicate Condition Combination stable ID '{combination.StableId}'.",
+                        this);
+                }
+
+                List<string> requiredIds = new List<string>();
+                foreach (ConditionDefinition condition in combination.RequiredConditions)
+                {
+                    if (condition != null)
+                    {
+                        requiredIds.Add(condition.StableId);
+                        if (
+                            conditionsByStableId.TryGetValue(
+                                condition.StableId,
+                                out ConditionDefinition existingCondition) &&
+                            existingCondition != condition)
+                        {
+                            Debug.LogWarning(
+                                $"Campaign '{name}' references different Conditions with duplicate stable ID " +
+                                $"'{condition.StableId}'.",
+                                this);
+                        }
+                        else
+                        {
+                            conditionsByStableId[condition.StableId] = condition;
+                        }
+                    }
+                }
+
+                requiredIds.Sort();
+                string setKey = string.Join("|", requiredIds);
+                if (!string.IsNullOrEmpty(setKey) && !conditionSets.Add(setKey))
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' has multiple Condition Combinations with the same required set.",
                         this);
                 }
             }

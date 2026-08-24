@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ProjectTruth.Data;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace ProjectTruth.Gameplay
         [SerializeField] private int likesCount;
         [SerializeField] private int commentsCount;
         [SerializeField] private int sharesCount;
+        [SerializeField] private List<string> consequences = new List<string>();
 
         public string Headline => headline;
         public string Body => body;
@@ -26,6 +28,7 @@ namespace ProjectTruth.Gameplay
         public int LikesCount => likesCount;
         public int CommentsCount => commentsCount;
         public int SharesCount => sharesCount;
+        public IReadOnlyList<string> Consequences => consequences;
 
         public PublishedPost(
             string headline,
@@ -35,7 +38,8 @@ namespace ProjectTruth.Gameplay
             DayDefinition day,
             ReportData sourceReport,
             int publicTrustDelta,
-            int ministryLoyaltyDelta)
+            int ministryLoyaltyDelta,
+            IEnumerable<TriggeredConditionConsequence> triggeredConsequences)
         {
             this.headline = headline;
             this.body = body;
@@ -43,6 +47,17 @@ namespace ProjectTruth.Gameplay
             this.publicationOrder = publicationOrder;
             this.day = day;
             this.sourceReport = sourceReport;
+            if (triggeredConsequences != null)
+            {
+                foreach (TriggeredConditionConsequence consequence in triggeredConsequences)
+                {
+                    if (consequence != null && !string.IsNullOrWhiteSpace(consequence.ConsequenceText))
+                    {
+                        consequences.Add(consequence.ConsequenceText);
+                    }
+                }
+            }
+
             GenerateReactionCounts(publicTrustDelta, ministryLoyaltyDelta);
         }
 

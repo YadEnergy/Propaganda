@@ -11,6 +11,8 @@ namespace ProjectTruth.Applications.Browser
         [Header("Authored References")]
         [SerializeField] private TMP_Text headlineText;
         [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private GameObject consequencesRoot;
+        [SerializeField] private TMP_Text consequencesText;
         [SerializeField] private TMP_Text likesCountText;
         [SerializeField] private TMP_Text commentsCountText;
         [SerializeField] private TMP_Text sharesCountText;
@@ -30,6 +32,11 @@ namespace ProjectTruth.Applications.Browser
             Post = post;
             headlineText.text = post == null ? string.Empty : post.Headline;
             bodyText.text = post == null ? string.Empty : post.Body;
+            bool hasConsequences = post != null && post.Consequences.Count > 0;
+            consequencesRoot.SetActive(hasConsequences);
+            consequencesText.text = hasConsequences
+                ? string.Join("\n\n", post.Consequences)
+                : string.Empty;
             likesCountText.text = post == null ? "0" : post.LikesCount.ToString();
             commentsCountText.text = post == null ? "0" : post.CommentsCount.ToString();
             sharesCountText.text = post == null ? "0" : post.SharesCount.ToString();

@@ -14,7 +14,7 @@ namespace ProjectTruth.Editor
     internal static class PhaseFourValidationRunner
     {
         private const string CampaignPath = "Assets/_Project/Data/Tests/Test_Campaign.asset";
-        private const string SessionValidationKey = "ProjectTruth.PhaseFourValidationComplete";
+        private const string SessionValidationKey = "ProjectTruth.PhaseFourValidationComplete.10_5";
 
         static PhaseFourValidationRunner()
         {
@@ -98,8 +98,14 @@ namespace ProjectTruth.Editor
             Require(result.NarrativeTrustModifier == 0, "Hidden neutral Narratives applied a Trust modifier.");
             Require(result.NarrativeLoyaltyModifier == 0, "Hidden neutral Narratives applied a Loyalty modifier.");
             Require(result.NarrativeChanges.Count == 2, "Multiple Narratives were not aggregated independently.");
-            Require(FindChange(result, "Army Strength") == 1, "Army Narrative aggregation is incorrect.");
-            Require(FindChange(result, "Government Stability") == 4, "Stability Narrative aggregation is incorrect.");
+            Require(FindChange(result, "Army") == 1, "Army Narrative aggregation is incorrect.");
+            Require(FindChange(result, "Public Mood") == 4, "Public Mood Narrative aggregation is incorrect.");
+            Require(result.CollectedConditions.Count == 3, "Hidden Conditions were not collected and deduplicated.");
+            Require(result.TriggeredConditionConsequences.Count == 3, "Matching Condition rules did not all trigger.");
+            Require(result.ConditionTrustModifier == -5, "Condition Trust modifiers are incorrect.");
+            Require(result.ConditionLoyaltyModifier == -3, "Condition Loyalty modifiers are incorrect.");
+            Require(result.FinalTrustDelta == -5, "Final Trust total does not include Condition effects.");
+            Require(result.FinalLoyaltyDelta == 1, "Final Loyalty total does not include Condition effects.");
             Require(session.PublicTrust == trustBefore, "Calculate mutated Public Trust.");
             Require(session.MinistryLoyalty == loyaltyBefore, "Calculate mutated Ministry Loyalty.");
             Require(session.CurrentReportIndex == reportIndexBefore, "Calculate advanced the Report.");
@@ -131,8 +137,8 @@ namespace ProjectTruth.Editor
             GameSession session,
             List<ReportData> temporaryReports)
         {
-            NarrativeDefinition army = FindNarrative(session, "Army Strength");
-            NarrativeDefinition stability = FindNarrative(session, "Government Stability");
+            NarrativeDefinition army = FindNarrative(session, "Army");
+            NarrativeDefinition stability = FindNarrative(session, "Public Mood");
             PublicationProcessor processor = new PublicationProcessor();
 
             session.ModifyNarrative(army, 7);
@@ -150,9 +156,9 @@ namespace ProjectTruth.Editor
 
             session.ModifyNarrative(army, -14);
             PublicationResult negativeSupport = CalculateTemporary(processor, session, negativeEffect);
-            RequireEvaluation(negativeSupport, NarrativeEvaluationType.Support, 1, 0);
+            RequireEvaluation(negativeSupport, NarrativeEvaluationType.Support, 2, 1);
             PublicationResult negativeContradiction = CalculateTemporary(processor, session, positiveEffect);
-            RequireEvaluation(negativeContradiction, NarrativeEvaluationType.Contradiction, -2, -1);
+            RequireEvaluation(negativeContradiction, NarrativeEvaluationType.Contradiction, -3, -2);
 
             session.ModifyNarrative(army, 7);
             PublicationResult hiddenNeutral = CalculateTemporary(processor, session, positiveEffect);
@@ -164,7 +170,7 @@ namespace ProjectTruth.Editor
                 new NarrativeEffectData(army, 2),
                 new NarrativeEffectData(army, 3));
             PublicationResult repeatedResult = CalculateTemporary(processor, session, repeatedNarrative);
-            Require(FindChange(repeatedResult, "Army Strength") == 5, "Repeated Narrative effects did not aggregate.");
+            Require(FindChange(repeatedResult, "Army") == 5, "Repeated Narrative effects did not aggregate.");
             RequireEvaluation(repeatedResult, NarrativeEvaluationType.Support, 2, 1);
 
             ReportData zeroSum = CreateNarrativeReport(
@@ -172,7 +178,7 @@ namespace ProjectTruth.Editor
                 new NarrativeEffectData(army, 2),
                 new NarrativeEffectData(army, -2));
             PublicationResult zeroResult = CalculateTemporary(processor, session, zeroSum);
-            Require(FindChange(zeroResult, "Army Strength") == 0, "Zero-sum Narrative was not retained as neutral debug data.");
+            Require(FindChange(zeroResult, "Army") == 0, "Zero-sum Narrative was not retained as neutral debug data.");
             RequireEvaluation(zeroResult, NarrativeEvaluationType.None, 0, 0);
 
             session.ModifyNarrative(stability, 7);
@@ -207,8 +213,8 @@ namespace ProjectTruth.Editor
 
         private static void ValidateApplication(GameSession session)
         {
-            NarrativeDefinition army = FindNarrative(session, "Army Strength");
-            NarrativeDefinition stability = FindNarrative(session, "Government Stability");
+            NarrativeDefinition army = FindNarrative(session, "Army");
+            NarrativeDefinition stability = FindNarrative(session, "Public Mood");
             int armyInitial = army.InitialStrength;
             int stabilityInitial = stability.InitialStrength;
             ReportData sourceReport = session.CurrentReport;
@@ -217,8 +223,8 @@ namespace ProjectTruth.Editor
                 SelectChoiceIndex(sourceReport, 0));
 
             Require(session.TryApplyPublication(result, out string failure), failure);
-            Require(session.PublicTrust == 50, "Applied Trust result is incorrect.");
-            Require(session.MinistryLoyalty == 54, "Applied Loyalty result is incorrect.");
+            Require(session.PublicTrust == 45, "Applied Trust result is incorrect.");
+            Require(session.MinistryLoyalty == 51, "Applied Loyalty result is incorrect.");
             Require(session.FindNarrativeState(army).CurrentStrength == 1, "Army runtime strength was not applied.");
             Require(session.FindNarrativeState(stability).CurrentStrength == 4, "Stability runtime strength was not applied.");
             Require(session.AllPublishedPosts.Count == 1, "PublishedPost was not stored.");

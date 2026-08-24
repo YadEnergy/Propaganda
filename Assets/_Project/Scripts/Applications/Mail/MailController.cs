@@ -12,6 +12,7 @@ namespace ProjectTruth.Applications.Mail
     {
         [Header("Runtime State")]
         [SerializeField] private GameSession gameSession;
+        [SerializeField] private AppWindow mailWindow;
 
         [Header("Authored Inbox")]
         [SerializeField] private RectTransform listContent;
@@ -46,7 +47,12 @@ namespace ProjectTruth.Applications.Mail
 
             gameSession.MailReceived += HandleMailReceived;
             gameSession.MailReadStateChanged += HandleReadStateChanged;
+            gameSession.MailRemoved += HandleMailRemoved;
             gameSession.UnreadMailCountChanged += HandleUnreadCountChanged;
+            if (mailWindow != null)
+            {
+                mailWindow.Closed += HandleMailWindowClosed;
+            }
         }
 
         private void Start()
@@ -62,7 +68,13 @@ namespace ProjectTruth.Applications.Mail
             {
                 gameSession.MailReceived -= HandleMailReceived;
                 gameSession.MailReadStateChanged -= HandleReadStateChanged;
+                gameSession.MailRemoved -= HandleMailRemoved;
                 gameSession.UnreadMailCountChanged -= HandleUnreadCountChanged;
+            }
+
+            if (mailWindow != null)
+            {
+                mailWindow.Closed -= HandleMailWindowClosed;
             }
 
             KillDetailTween();
@@ -106,6 +118,31 @@ namespace ProjectTruth.Applications.Mail
             UpdateNotificationBadge(count);
         }
 
+        private void HandleMailRemoved(ReceivedMailEntry entry)
+        {
+            if (entry == null || !rows.TryGetValue(entry, out MailMessageListItemView row))
+            {
+                return;
+            }
+
+            rows.Remove(entry);
+            if (row != null)
+            {
+                row.gameObject.SetActive(false);
+                Destroy(row.gameObject);
+            }
+
+            if (selectedEntry == entry)
+            {
+                ShowNoSelection();
+            }
+        }
+
+        private void HandleMailWindowClosed()
+        {
+            gameSession.RemoveViewedTemporaryMail();
+        }
+
         private void EnsureRow(ReceivedMailEntry entry, bool placeFirst)
         {
             if (entry == null || entry.Message == null || rows.ContainsKey(entry))
@@ -143,6 +180,7 @@ namespace ProjectTruth.Applications.Mail
             emptyState.SetActive(false);
             detailContent.SetActive(true);
             PlayDetailFade();
+            gameSession.MarkMailAsViewed(entry);
             gameSession.MarkMailAsRead(entry);
         }
 

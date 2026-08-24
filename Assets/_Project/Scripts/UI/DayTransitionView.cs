@@ -16,11 +16,23 @@ namespace ProjectTruth.UI
         [SerializeField] private CanvasGroup fadeOverlayCanvasGroup;
         [SerializeField] private TMP_Text dayLabel;
         [SerializeField] private CanvasGroup dayLabelCanvasGroup;
+        [SerializeField] private GameObject warningLabelObject;
+        [SerializeField] private TMP_Text warningLabel;
+        [SerializeField] private CanvasGroup warningLabelCanvasGroup;
+        [SerializeField] private GameObject failureLabelObject;
+        [SerializeField] private TMP_Text failureLabel;
+        [SerializeField] private CanvasGroup failureLabelCanvasGroup;
 
         [Header("Day Label")]
         [SerializeField] private bool useDayDisplayName;
         [SerializeField] private string numericDayFormat = "DAY {0}";
         [SerializeField] private string campaignCompleteText = "CAMPAIGN COMPLETE";
+
+        [Header("Low-Stat Day Warnings")]
+        [SerializeField, TextArea(2, 4)] private string lowTrustWarningText =
+            "PUBLIC TRUST IS BELOW 20!\n\nRaise Public Trust to avoid serious consequences.";
+        [SerializeField, TextArea(2, 4)] private string lowLoyaltyWarningText =
+            "MINISTRY LOYALTY IS BELOW 20!\n\nRaise Ministry Loyalty to avoid serious consequences.";
 
         [Header("Intro Timing")]
         [SerializeField, Min(0f)] private float initialBlackHold = 0.35f;
@@ -35,6 +47,14 @@ namespace ProjectTruth.UI
         [SerializeField] private Ease fadeToBlackEase = Ease.InCubic;
         [SerializeField, Min(0f)] private float completionFadeInDuration = 0.4f;
         [SerializeField] private Ease completionFadeEase = Ease.OutCubic;
+
+        [Header("Failure Presentation")]
+        [SerializeField, TextArea(2, 5)] private string publicTrustFailureText =
+            "THE PEOPLE HAVE LOST FAITH IN YOU\n\nNo one believes you anymore.";
+        [SerializeField, TextArea(2, 5)] private string ministryLoyaltyFailureText =
+            "YOU BETRAYED YOUR GOVERNMENT'S TRUST\n\nYou have been dismissed in disgrace.";
+        [SerializeField, TextArea(3, 7)] private string bothFailureText =
+            "YOU FAILED EVERYONE\n\nYou were found dead in an alley.\n\nA note beside you read:\n\"TRAITOR\"";
 
         private Sequence transitionSequence;
         private bool terminal;
@@ -59,13 +79,49 @@ namespace ProjectTruth.UI
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .AppendInterval(initialBlackHold)
-                .AppendCallback(UpdateDayLabel)
+                .AppendCallback(UpdateDayPresentation)
                 .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
+                .Join(warningLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
                 .AppendInterval(labelHoldDuration)
                 .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
+                .Join(warningLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
                 .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration).SetEase(revealEase))
                 .OnComplete(RestoreDesktopInteraction);
+        }
+
+        public bool PlayFailure(
+            GameFailureReason reason,
+            Action resetAtBlack)
+        {
+            if (IsTransitioning || reason == GameFailureReason.None)
+            {
+                return false;
+            }
+
+            fadeOverlayObject.SetActive(true);
+            fadeOverlayCanvasGroup.blocksRaycasts = true;
+            fadeOverlayCanvasGroup.interactable = true;
+            dayLabelCanvasGroup.alpha = 0f;
+            warningLabelCanvasGroup.alpha = 0f;
+            failureLabelCanvasGroup.alpha = 0f;
+            terminal = true;
+            transitionSequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .Append(fadeOverlayCanvasGroup.DOFade(1f, fadeToBlackDuration).SetEase(fadeToBlackEase))
+                .Join(desktopCanvasGroup.DOFade(0f, fadeToBlackDuration).SetEase(fadeToBlackEase))
+                .AppendCallback(() =>
+                {
+                    resetAtBlack?.Invoke();
+                    warningLabelObject.SetActive(false);
+                    dayLabel.gameObject.SetActive(false);
+                    failureLabelObject.SetActive(true);
+                    failureLabel.text = GetFailureText(reason);
+                })
+                .Append(failureLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
+                    .SetEase(completionFadeEase))
+                .OnComplete(() => transitionSequence = null);
+            return true;
         }
 
         public bool PlayEndDayTransition(Action advanceAtBlack, Action desktopRestored)
@@ -106,12 +162,14 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            UpdateDayLabel();
+            UpdateDayPresentation();
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
+                .Join(warningLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
                 .AppendInterval(labelHoldDuration)
                 .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
+                .Join(warningLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
                 .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration).SetEase(revealEase))
                 .OnComplete(() =>
@@ -129,6 +187,9 @@ namespace ProjectTruth.UI
             fadeOverlayCanvasGroup.blocksRaycasts = true;
             fadeOverlayCanvasGroup.interactable = true;
             dayLabelCanvasGroup.alpha = 0f;
+            warningLabelCanvasGroup.alpha = 0f;
+            failureLabelObject.SetActive(false);
+            failureLabelCanvasGroup.alpha = 0f;
             desktopCanvasGroup.alpha = 0f;
             desktopCanvasGroup.blocksRaycasts = false;
             desktopCanvasGroup.interactable = false;
@@ -161,6 +222,42 @@ namespace ProjectTruth.UI
                 ? 1
                 : gameSession.CurrentDayIndex + 1;
             dayLabel.text = string.Format(numericDayFormat, dayNumber);
+        }
+
+        private void UpdateDayPresentation()
+        {
+            UpdateDayLabel();
+            string warning = string.Empty;
+            if (gameSession != null && gameSession.PublicTrust < 20)
+            {
+                warning = lowTrustWarningText;
+            }
+
+            if (gameSession != null && gameSession.MinistryLoyalty < 20)
+            {
+                warning = string.IsNullOrEmpty(warning)
+                    ? lowLoyaltyWarningText
+                    : warning + "\n\n" + lowLoyaltyWarningText;
+            }
+
+            warningLabel.text = warning;
+            warningLabelObject.SetActive(!string.IsNullOrEmpty(warning));
+            warningLabelCanvasGroup.alpha = 0f;
+        }
+
+        private string GetFailureText(GameFailureReason reason)
+        {
+            switch (reason)
+            {
+                case GameFailureReason.PublicTrustZero:
+                    return publicTrustFailureText;
+                case GameFailureReason.MinistryLoyaltyZero:
+                    return ministryLoyaltyFailureText;
+                case GameFailureReason.BothZero:
+                    return bothFailureText;
+                default:
+                    return string.Empty;
+            }
         }
 
         private void KillTransition()

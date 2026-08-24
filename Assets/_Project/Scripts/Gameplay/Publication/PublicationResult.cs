@@ -7,6 +7,8 @@ namespace ProjectTruth.Gameplay
     {
         private readonly List<NarrativePublicationChange> narrativeChanges;
         private readonly List<NarrativeEvaluationResult> narrativeEvaluations;
+        private readonly List<ConditionDefinition> collectedConditions;
+        private readonly List<TriggeredConditionConsequence> triggeredConditionConsequences;
 
         public bool IsSuccess { get; }
         public PublicationFailureReason FailureReason { get; }
@@ -20,10 +22,15 @@ namespace ProjectTruth.Gameplay
         public int BaseLoyaltyDelta { get; }
         public int NarrativeTrustModifier { get; }
         public int NarrativeLoyaltyModifier { get; }
+        public int ConditionTrustModifier { get; }
+        public int ConditionLoyaltyModifier { get; }
         public int FinalTrustDelta { get; }
         public int FinalLoyaltyDelta { get; }
         public IReadOnlyList<NarrativePublicationChange> NarrativeChanges => narrativeChanges;
         public IReadOnlyList<NarrativeEvaluationResult> NarrativeEvaluations => narrativeEvaluations;
+        public IReadOnlyList<ConditionDefinition> CollectedConditions => collectedConditions;
+        public IReadOnlyList<TriggeredConditionConsequence> TriggeredConditionConsequences =>
+            triggeredConditionConsequences;
 
         private PublicationResult(
             bool isSuccess,
@@ -38,10 +45,14 @@ namespace ProjectTruth.Gameplay
             int baseLoyaltyDelta,
             int narrativeTrustModifier,
             int narrativeLoyaltyModifier,
+            int conditionTrustModifier,
+            int conditionLoyaltyModifier,
             int finalTrustDelta,
             int finalLoyaltyDelta,
             IEnumerable<NarrativePublicationChange> narrativeChanges,
-            IEnumerable<NarrativeEvaluationResult> narrativeEvaluations)
+            IEnumerable<NarrativeEvaluationResult> narrativeEvaluations,
+            IEnumerable<ConditionDefinition> collectedConditions,
+            IEnumerable<TriggeredConditionConsequence> triggeredConditionConsequences)
         {
             IsSuccess = isSuccess;
             FailureReason = failureReason;
@@ -55,6 +66,8 @@ namespace ProjectTruth.Gameplay
             BaseLoyaltyDelta = baseLoyaltyDelta;
             NarrativeTrustModifier = narrativeTrustModifier;
             NarrativeLoyaltyModifier = narrativeLoyaltyModifier;
+            ConditionTrustModifier = conditionTrustModifier;
+            ConditionLoyaltyModifier = conditionLoyaltyModifier;
             FinalTrustDelta = finalTrustDelta;
             FinalLoyaltyDelta = finalLoyaltyDelta;
             this.narrativeChanges = narrativeChanges == null
@@ -63,6 +76,12 @@ namespace ProjectTruth.Gameplay
             this.narrativeEvaluations = narrativeEvaluations == null
                 ? new List<NarrativeEvaluationResult>()
                 : new List<NarrativeEvaluationResult>(narrativeEvaluations);
+            this.collectedConditions = collectedConditions == null
+                ? new List<ConditionDefinition>()
+                : new List<ConditionDefinition>(collectedConditions);
+            this.triggeredConditionConsequences = triggeredConditionConsequences == null
+                ? new List<TriggeredConditionConsequence>()
+                : new List<TriggeredConditionConsequence>(triggeredConditionConsequences);
         }
 
         internal static PublicationResult Failure(
@@ -87,6 +106,10 @@ namespace ProjectTruth.Gameplay
                 0,
                 0,
                 0,
+                0,
+                0,
+                null,
+                null,
                 null,
                 null);
         }
@@ -101,10 +124,14 @@ namespace ProjectTruth.Gameplay
             int baseLoyaltyDelta,
             int narrativeTrustModifier,
             int narrativeLoyaltyModifier,
+            int conditionTrustModifier,
+            int conditionLoyaltyModifier,
             int finalTrustDelta,
             int finalLoyaltyDelta,
             IEnumerable<NarrativePublicationChange> narrativeChanges,
-            IEnumerable<NarrativeEvaluationResult> narrativeEvaluations)
+            IEnumerable<NarrativeEvaluationResult> narrativeEvaluations,
+            IEnumerable<ConditionDefinition> collectedConditions,
+            IEnumerable<TriggeredConditionConsequence> triggeredConditionConsequences)
         {
             return new PublicationResult(
                 true,
@@ -119,10 +146,14 @@ namespace ProjectTruth.Gameplay
                 baseLoyaltyDelta,
                 narrativeTrustModifier,
                 narrativeLoyaltyModifier,
+                conditionTrustModifier,
+                conditionLoyaltyModifier,
                 finalTrustDelta,
                 finalLoyaltyDelta,
                 narrativeChanges,
-                narrativeEvaluations);
+                narrativeEvaluations,
+                collectedConditions,
+                triggeredConditionConsequences);
         }
     }
 }

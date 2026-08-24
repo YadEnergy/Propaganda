@@ -37,6 +37,10 @@ namespace ProjectTruth.Core
         [Header("Progress Flags (Runtime Read-Only)")]
         [SerializeField] private bool canEndDay;
         [SerializeField] private bool isCampaignComplete;
+        [SerializeField] private bool isGameOver;
+        [SerializeField] private GameFailureReason failureReason;
+        [SerializeField] private bool trustLowWarningSent;
+        [SerializeField] private bool loyaltyLowWarningSent;
 
         private readonly HashSet<int> directiveReceivedDayIndexes = new HashSet<int>();
 
@@ -48,11 +52,13 @@ namespace ProjectTruth.Core
         public event Action<NarrativeDefinition, int, int> NarrativeChanged;
         public event Action<ReceivedMailEntry> MailReceived;
         public event Action<ReceivedMailEntry> MailReadStateChanged;
+        public event Action<ReceivedMailEntry> MailRemoved;
         public event Action<int> UnreadMailCountChanged;
         public event Action<bool> CanEndDayChanged;
         public event Action CampaignCompleted;
         public event Action<PublishedPost> PublishedPostAdded;
         public event Action<PublicationResult> PublicationApplied;
+        public event Action<GameFailureReason> GameOver;
 
         public CampaignDefinition Campaign => campaign;
         public DayDefinition CurrentDay => currentDay;
@@ -90,6 +96,10 @@ namespace ProjectTruth.Core
             currentReportIndex < currentDay.Reports.Count;
         public bool CanEndDay => canEndDay;
         public bool IsCampaignComplete => isCampaignComplete;
+        public bool IsGameOver => isGameOver;
+        public GameFailureReason FailureReason => failureReason;
+        public bool TrustLowWarningSent => trustLowWarningSent;
+        public bool LoyaltyLowWarningSent => loyaltyLowWarningSent;
 
         private void Start()
         {
@@ -134,7 +144,7 @@ namespace ProjectTruth.Core
 
         public bool StartDay()
         {
-            if (campaign == null || isCampaignComplete || currentDay == null)
+            if (campaign == null || isCampaignComplete || isGameOver || currentDay == null)
             {
                 return false;
             }
@@ -154,7 +164,7 @@ namespace ProjectTruth.Core
 
         public bool AdvanceReport()
         {
-            if (isCampaignComplete || currentDay == null || !HasMoreReports)
+            if (isCampaignComplete || isGameOver || currentDay == null || !HasMoreReports)
             {
                 return false;
             }
@@ -170,7 +180,7 @@ namespace ProjectTruth.Core
 
         public bool EndDay()
         {
-            if (campaign == null || isCampaignComplete || !canEndDay)
+            if (campaign == null || isCampaignComplete || isGameOver || !canEndDay)
             {
                 return false;
             }
@@ -278,6 +288,45 @@ namespace ProjectTruth.Core
             return true;
         }
 
+        public bool MarkMailAsViewed(ReceivedMailEntry entry)
+        {
+            if (entry == null || !receivedMail.Contains(entry))
+            {
+                return false;
+            }
+
+            entry.MarkAsViewed();
+            return true;
+        }
+
+        public int RemoveViewedTemporaryMail()
+        {
+            int removedCount = 0;
+            for (int index = receivedMail.Count - 1; index >= 0; index--)
+            {
+                ReceivedMailEntry entry = receivedMail[index];
+                if (
+                    entry == null ||
+                    entry.Message == null ||
+                    entry.Message.KeepInArchive ||
+                    !entry.HasBeenViewed)
+                {
+                    continue;
+                }
+
+                receivedMail.RemoveAt(index);
+                removedCount++;
+                MailRemoved?.Invoke(entry);
+            }
+
+            if (removedCount > 0)
+            {
+                UnreadMailCountChanged?.Invoke(UnreadMailCount);
+            }
+
+            return removedCount;
+        }
+
         public bool MarkCurrentReportSeen()
         {
             if (currentReport == null || currentReportSeen)
@@ -321,11 +370,18 @@ namespace ProjectTruth.Core
                 currentDay,
                 result.SourceReport,
                 result.FinalTrustDelta,
-                result.FinalLoyaltyDelta);
+                result.FinalLoyaltyDelta,
+                result.TriggeredConditionConsequences);
             allPublishedPosts.Add(post);
             PublishedPostAdded?.Invoke(post);
 
-            AdvanceReport();
+            EvaluateFailureState();
+            if (!isGameOver)
+            {
+                EvaluateLowStatWarnings();
+                AdvanceReport();
+            }
+
             PublicationApplied?.Invoke(result);
             return true;
         }
@@ -384,6 +440,57 @@ namespace ProjectTruth.Core
             directiveReceivedDayIndexes.Clear();
             canEndDay = false;
             isCampaignComplete = false;
+            isGameOver = false;
+            failureReason = GameFailureReason.None;
+            trustLowWarningSent = false;
+            loyaltyLowWarningSent = false;
+        }
+
+        private void EvaluateFailureState()
+        {
+            GameFailureReason nextReason = GameFailureReason.None;
+            if (publicTrust == 0 && ministryLoyalty == 0)
+            {
+                nextReason = GameFailureReason.BothZero;
+            }
+            else if (publicTrust == 0)
+            {
+                nextReason = GameFailureReason.PublicTrustZero;
+            }
+            else if (ministryLoyalty == 0)
+            {
+                nextReason = GameFailureReason.MinistryLoyaltyZero;
+            }
+
+            if (nextReason == GameFailureReason.None)
+            {
+                return;
+            }
+
+            isGameOver = true;
+            failureReason = nextReason;
+            if (canEndDay)
+            {
+                canEndDay = false;
+                CanEndDayChanged?.Invoke(false);
+            }
+
+            GameOver?.Invoke(failureReason);
+        }
+
+        private void EvaluateLowStatWarnings()
+        {
+            if (publicTrust < 20 && !trustLowWarningSent)
+            {
+                trustLowWarningSent = true;
+                ReceiveMail(campaign.LowPublicTrustWarning);
+            }
+
+            if (ministryLoyalty < 20 && !loyaltyLowWarningSent)
+            {
+                loyaltyLowWarningSent = true;
+                ReceiveMail(campaign.LowMinistryLoyaltyWarning);
+            }
         }
 
         private string ValidatePublicationApplication(PublicationResult result)
@@ -398,7 +505,7 @@ namespace ProjectTruth.Core
                 return $"PublicationResult is not successful: {result.FailureMessage}";
             }
 
-            if (isCampaignComplete || currentDay == null || !HasMoreReports)
+            if (isCampaignComplete || isGameOver || currentDay == null || !HasMoreReports)
             {
                 return "The session has no active Report to publish.";
             }
