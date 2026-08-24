@@ -1,0 +1,201 @@
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace ProjectTruth.UI
+{
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(CanvasGroup))]
+    public sealed class AppWindow : MonoBehaviour, IPointerDownHandler
+    {
+        [Header("Authored References")]
+        [SerializeField] private RectTransform windowTransform;
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private RectTransform contentRoot;
+
+        [Header("Initial State")]
+        [SerializeField] private bool openOnStart;
+
+        [Header("Open Presentation")]
+        [SerializeField, Min(0f)] private float openDuration = 0.2f;
+        [SerializeField] private Ease openEase = Ease.OutCubic;
+
+        [Header("Close Presentation")]
+        [SerializeField, Min(0f)] private float closeDuration = 0.15f;
+        [SerializeField] private Ease closeEase = Ease.InCubic;
+
+        [Header("Shared Presentation")]
+        [SerializeField] private Vector3 closedScale = new Vector3(0.96f, 0.96f, 1f);
+        [SerializeField] private Vector2 closedOffset = new Vector2(0f, -12f);
+
+        private Sequence presentationTween;
+        private Vector2 openAnchoredPosition;
+        private bool initialized;
+
+        public RectTransform ContentRoot => contentRoot;
+        public bool IsOpen => gameObject.activeSelf && canvasGroup != null && canvasGroup.alpha > 0f;
+
+        private void Awake()
+        {
+            InitializeIfNeeded();
+            closeButton.onClick.AddListener(Close);
+
+            if (!openOnStart)
+            {
+                ApplyClosedVisuals();
+                gameObject.SetActive(false);
+            }
+        }
+
+        private void Start()
+        {
+            if (openOnStart)
+            {
+                ApplyClosedVisuals();
+                Open();
+            }
+        }
+
+        private void OnDisable()
+        {
+            KillPresentationTween();
+        }
+
+        private void OnDestroy()
+        {
+            KillPresentationTween();
+
+            if (closeButton != null)
+            {
+                closeButton.onClick.RemoveListener(Close);
+            }
+        }
+
+        private void OnValidate()
+        {
+            openDuration = Mathf.Max(0f, openDuration);
+            closeDuration = Mathf.Max(0f, closeDuration);
+            closedScale.x = Mathf.Max(0.01f, closedScale.x);
+            closedScale.y = Mathf.Max(0.01f, closedScale.y);
+            closedScale.z = Mathf.Max(0.01f, closedScale.z);
+        }
+
+        public void Open()
+        {
+            InitializeIfNeeded();
+            KillPresentationTween();
+
+            bool wasActive = gameObject.activeSelf;
+            gameObject.SetActive(true);
+            BringToFront();
+
+            if (!wasActive)
+            {
+                ApplyClosedVisuals();
+            }
+
+            canvasGroup.interactable = false;
+            canvasGroup.blocksRaycasts = true;
+
+            presentationTween = DOTween.Sequence()
+                .SetUpdate(true)
+                .Join(canvasGroup.DOFade(1f, openDuration).SetEase(openEase))
+                .Join(windowTransform.DOScale(Vector3.one, openDuration).SetEase(openEase))
+                .Join(windowTransform.DOAnchorPos(openAnchoredPosition, openDuration).SetEase(openEase))
+                .OnComplete(() =>
+                {
+                    canvasGroup.interactable = true;
+                    presentationTween = null;
+                });
+        }
+
+        public void Close()
+        {
+            if (!gameObject.activeSelf)
+            {
+                return;
+            }
+
+            InitializeIfNeeded();
+            KillPresentationTween();
+            canvasGroup.interactable = false;
+            canvasGroup.blocksRaycasts = false;
+
+            presentationTween = DOTween.Sequence()
+                .SetUpdate(true)
+                .Join(canvasGroup.DOFade(0f, closeDuration).SetEase(closeEase))
+                .Join(windowTransform.DOScale(closedScale, closeDuration).SetEase(closeEase))
+                .Join(windowTransform.DOAnchorPos(openAnchoredPosition + closedOffset, closeDuration).SetEase(closeEase))
+                .OnComplete(() =>
+                {
+                    presentationTween = null;
+                    ApplyOpenVisuals();
+                    gameObject.SetActive(false);
+                });
+        }
+
+        public void BringToFront()
+        {
+            transform.SetAsLastSibling();
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            BringToFront();
+        }
+
+        private void InitializeIfNeeded()
+        {
+            if (initialized)
+            {
+                return;
+            }
+
+            if (windowTransform == null)
+            {
+                windowTransform = (RectTransform)transform;
+            }
+
+            if (canvasGroup == null)
+            {
+                canvasGroup = GetComponent<CanvasGroup>();
+            }
+
+            openAnchoredPosition = windowTransform.anchoredPosition;
+            initialized = true;
+        }
+
+        private void ApplyClosedVisuals()
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.interactable = false;
+            canvasGroup.blocksRaycasts = false;
+            windowTransform.localScale = closedScale;
+            windowTransform.anchoredPosition = openAnchoredPosition + closedOffset;
+        }
+
+        private void ApplyOpenVisuals()
+        {
+            canvasGroup.alpha = 1f;
+            canvasGroup.interactable = true;
+            canvasGroup.blocksRaycasts = true;
+            windowTransform.localScale = Vector3.one;
+            windowTransform.anchoredPosition = openAnchoredPosition;
+        }
+
+        private void KillPresentationTween()
+        {
+            if (presentationTween == null)
+            {
+                return;
+            }
+
+            presentationTween.Kill();
+            presentationTween = null;
+        }
+    }
+}
