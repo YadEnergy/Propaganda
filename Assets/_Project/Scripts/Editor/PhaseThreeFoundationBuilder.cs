@@ -29,6 +29,11 @@ namespace ProjectTruth.Editor
         [MenuItem("Tools/Project Truth/Create Missing Phase 3 Foundation")]
         public static void CreateMissingPhaseThreeFoundation()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+
             DayDefinition firstDay = AssetDatabase.LoadAssetAtPath<DayDefinition>(TestDayPath);
             MailMessageData directive = AssetDatabase.LoadAssetAtPath<MailMessageData>(TestDirectivePath);
             ReportData report = AssetDatabase.LoadAssetAtPath<ReportData>(TestReportPath);
@@ -105,6 +110,11 @@ namespace ProjectTruth.Editor
 
         private static void WireGameSession(CampaignDefinition campaign)
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+
             Scene scene = SceneManager.GetSceneByPath(MainScenePath);
             bool openedForSetup = !scene.IsValid() || !scene.isLoaded;
 
@@ -133,19 +143,30 @@ namespace ProjectTruth.Editor
             }
 
             GameSession session = systems.GetComponentInChildren<GameSession>(true);
+            bool sceneChanged = false;
             if (session == null)
             {
                 GameObject sessionObject = new GameObject("GameSession", typeof(GameSession));
                 sessionObject.transform.SetParent(systems, false);
                 session = sessionObject.GetComponent<GameSession>();
+                sceneChanged = true;
             }
 
             SerializedObject serializedSession = new SerializedObject(session);
-            serializedSession.FindProperty("campaign").objectReferenceValue = campaign;
-            serializedSession.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(session);
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            SerializedProperty campaignProperty = serializedSession.FindProperty("campaign");
+            if (campaignProperty.objectReferenceValue != campaign)
+            {
+                campaignProperty.objectReferenceValue = campaign;
+                serializedSession.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(session);
+                sceneChanged = true;
+            }
+
+            if (sceneChanged)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
 
             if (openedForSetup)
             {
