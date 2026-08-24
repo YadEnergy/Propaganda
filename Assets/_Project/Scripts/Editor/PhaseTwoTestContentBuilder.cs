@@ -27,6 +27,11 @@ namespace ProjectTruth.Editor
         [MenuItem("Tools/Project Truth/Create Missing Phase 2 Test Content")]
         public static void CreateMissingTestContent()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                return;
+            }
+
             Directory.CreateDirectory(TestDataRoot);
             AssetDatabase.Refresh();
 
