@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using ProjectTruth.Core;
 using TMPro;
@@ -19,6 +20,7 @@ namespace ProjectTruth.UI
         [Header("Day Label")]
         [SerializeField] private bool useDayDisplayName;
         [SerializeField] private string numericDayFormat = "DAY {0}";
+        [SerializeField] private string campaignCompleteText = "CAMPAIGN COMPLETE";
 
         [Header("Intro Timing")]
         [SerializeField, Min(0f)] private float initialBlackHold = 0.35f;
@@ -28,7 +30,16 @@ namespace ProjectTruth.UI
         [SerializeField, Min(0f)] private float desktopRevealDuration = 0.45f;
         [SerializeField] private Ease revealEase = Ease.OutCubic;
 
-        private Sequence introSequence;
+        [Header("End Day Timing")]
+        [SerializeField, Min(0f)] private float fadeToBlackDuration = 0.45f;
+        [SerializeField] private Ease fadeToBlackEase = Ease.InCubic;
+        [SerializeField, Min(0f)] private float completionFadeInDuration = 0.4f;
+        [SerializeField] private Ease completionFadeEase = Ease.OutCubic;
+
+        private Sequence transitionSequence;
+        private bool terminal;
+
+        public bool IsTransitioning => transitionSequence != null || terminal;
 
         private void Start()
         {
@@ -37,22 +48,15 @@ namespace ProjectTruth.UI
 
         private void OnDestroy()
         {
-            KillIntro();
+            KillTransition();
         }
 
         public void PlayInitialIntro()
         {
-            KillIntro();
-            fadeOverlayObject.SetActive(true);
-            fadeOverlayCanvasGroup.alpha = 1f;
-            fadeOverlayCanvasGroup.blocksRaycasts = true;
-            fadeOverlayCanvasGroup.interactable = true;
-            dayLabelCanvasGroup.alpha = 0f;
-            desktopCanvasGroup.alpha = 0f;
-            desktopCanvasGroup.blocksRaycasts = false;
-            desktopCanvasGroup.interactable = false;
+            terminal = false;
+            PrepareBlackScreen();
 
-            introSequence = DOTween.Sequence()
+            transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .AppendInterval(initialBlackHold)
                 .AppendCallback(UpdateDayLabel)
@@ -61,16 +65,84 @@ namespace ProjectTruth.UI
                 .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
                 .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration).SetEase(revealEase))
+                .OnComplete(RestoreDesktopInteraction);
+        }
+
+        public bool PlayEndDayTransition(Action advanceAtBlack, Action desktopRestored)
+        {
+            if (IsTransitioning || advanceAtBlack == null)
+            {
+                return false;
+            }
+
+            fadeOverlayObject.SetActive(true);
+            fadeOverlayCanvasGroup.blocksRaycasts = true;
+            fadeOverlayCanvasGroup.interactable = true;
+            dayLabelCanvasGroup.alpha = 0f;
+
+            transitionSequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .Append(fadeOverlayCanvasGroup.DOFade(1f, fadeToBlackDuration).SetEase(fadeToBlackEase))
+                .Join(desktopCanvasGroup.DOFade(0f, fadeToBlackDuration).SetEase(fadeToBlackEase))
                 .OnComplete(() =>
                 {
-                    desktopCanvasGroup.alpha = 1f;
-                    desktopCanvasGroup.blocksRaycasts = true;
-                    desktopCanvasGroup.interactable = true;
-                    fadeOverlayCanvasGroup.blocksRaycasts = false;
-                    fadeOverlayCanvasGroup.interactable = false;
-                    fadeOverlayObject.SetActive(false);
-                    introSequence = null;
+                    advanceAtBlack();
+                    PlayReveal(desktopRestored);
                 });
+            return true;
+        }
+
+        private void PlayReveal(Action desktopRestored)
+        {
+            terminal = gameSession != null && gameSession.IsCampaignComplete;
+            if (terminal)
+            {
+                dayLabel.text = campaignCompleteText;
+                transitionSequence = DOTween.Sequence()
+                    .SetUpdate(true)
+                    .Append(dayLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
+                        .SetEase(completionFadeEase))
+                    .OnComplete(() => transitionSequence = null);
+                return;
+            }
+
+            UpdateDayLabel();
+            transitionSequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
+                .AppendInterval(labelHoldDuration)
+                .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
+                .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
+                .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration).SetEase(revealEase))
+                .OnComplete(() =>
+                {
+                    RestoreDesktopInteraction();
+                    desktopRestored?.Invoke();
+                });
+        }
+
+        private void PrepareBlackScreen()
+        {
+            KillTransition();
+            fadeOverlayObject.SetActive(true);
+            fadeOverlayCanvasGroup.alpha = 1f;
+            fadeOverlayCanvasGroup.blocksRaycasts = true;
+            fadeOverlayCanvasGroup.interactable = true;
+            dayLabelCanvasGroup.alpha = 0f;
+            desktopCanvasGroup.alpha = 0f;
+            desktopCanvasGroup.blocksRaycasts = false;
+            desktopCanvasGroup.interactable = false;
+        }
+
+        private void RestoreDesktopInteraction()
+        {
+            desktopCanvasGroup.alpha = 1f;
+            desktopCanvasGroup.blocksRaycasts = true;
+            desktopCanvasGroup.interactable = true;
+            fadeOverlayCanvasGroup.blocksRaycasts = false;
+            fadeOverlayCanvasGroup.interactable = false;
+            fadeOverlayObject.SetActive(false);
+            transitionSequence = null;
         }
 
         private void UpdateDayLabel()
@@ -91,15 +163,10 @@ namespace ProjectTruth.UI
             dayLabel.text = string.Format(numericDayFormat, dayNumber);
         }
 
-        private void KillIntro()
+        private void KillTransition()
         {
-            if (introSequence == null)
-            {
-                return;
-            }
-
-            introSequence.Kill();
-            introSequence = null;
+            transitionSequence?.Kill();
+            transitionSequence = null;
         }
 
         private void OnValidate()
@@ -109,6 +176,8 @@ namespace ProjectTruth.UI
             labelHoldDuration = Mathf.Max(0f, labelHoldDuration);
             labelFadeOutDuration = Mathf.Max(0f, labelFadeOutDuration);
             desktopRevealDuration = Mathf.Max(0f, desktopRevealDuration);
+            fadeToBlackDuration = Mathf.Max(0f, fadeToBlackDuration);
+            completionFadeInDuration = Mathf.Max(0f, completionFadeInDuration);
         }
     }
 }

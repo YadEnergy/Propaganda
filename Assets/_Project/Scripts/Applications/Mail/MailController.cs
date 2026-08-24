@@ -146,6 +146,17 @@ namespace ProjectTruth.Applications.Mail
             gameSession.MarkMailAsRead(entry);
         }
 
+        public void ResetPresentationForNewDay()
+        {
+            KillDetailTween();
+            foreach (MailMessageListItemView row in rows.Values)
+            {
+                row.SetSelected(false);
+            }
+
+            ShowNoSelection();
+        }
+
         private void ShowNoSelection()
         {
             selectedEntry = null;

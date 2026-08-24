@@ -118,7 +118,7 @@ namespace ProjectTruth.Applications.Browser
                 return;
             }
 
-            unreadWebsitePosts = visible ? 0 : CountCurrentDayPosts();
+            unreadWebsitePosts = 0;
             websiteView.RefreshAll();
             RefreshBadge();
         }

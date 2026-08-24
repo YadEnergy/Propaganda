@@ -1,0 +1,80 @@
+using ProjectTruth.Applications.Browser;
+using ProjectTruth.Applications.Mail;
+using ProjectTruth.Core;
+using UnityEngine;
+
+namespace ProjectTruth.UI
+{
+    [DisallowMultipleComponent]
+    public sealed class DayFlowController : MonoBehaviour
+    {
+        [Header("Authoritative State")]
+        [SerializeField] private GameSession gameSession;
+
+        [Header("System Presentation")]
+        [SerializeField] private BottomSystemBarView bottomSystemBar;
+        [SerializeField] private DayTransitionView dayTransition;
+
+        [Header("Cross-Day Reset")]
+        [SerializeField] private AppWindow[] applicationWindows;
+        [SerializeField] private BrowserController browserController;
+        [SerializeField] private MailController mailController;
+
+        private bool endDayRequested;
+
+        private void Awake()
+        {
+            bottomSystemBar.BindEndDayRequest(RequestEndDay);
+        }
+
+        private void RequestEndDay()
+        {
+            if (
+                endDayRequested ||
+                gameSession == null ||
+                !gameSession.CanEndDay ||
+                gameSession.IsCampaignComplete ||
+                dayTransition.IsTransitioning)
+            {
+                return;
+            }
+
+            endDayRequested = true;
+            bottomSystemBar.SetTransitioning(true);
+            if (!dayTransition.PlayEndDayTransition(AdvanceDayUnderBlack, RestoreInteraction))
+            {
+                RestoreInteraction();
+            }
+        }
+
+        private void AdvanceDayUnderBlack()
+        {
+            foreach (AppWindow applicationWindow in applicationWindows)
+            {
+                if (applicationWindow != null)
+                {
+                    applicationWindow.ForceCloseAndReset();
+                }
+            }
+
+            mailController.ResetPresentationForNewDay();
+
+            if (!gameSession.EndDay())
+            {
+                Debug.LogWarning("The End Day transition reached black, but GameSession rejected EndDay().", this);
+                return;
+            }
+
+            if (!gameSession.IsCampaignComplete)
+            {
+                browserController.ResetPresentationForNewDay();
+            }
+        }
+
+        private void RestoreInteraction()
+        {
+            endDayRequested = false;
+            bottomSystemBar.SetTransitioning(false);
+        }
+    }
+}

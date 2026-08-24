@@ -102,6 +102,20 @@ namespace ProjectTruth.Applications.Browser
             ApplyTab(tab, true);
         }
 
+        public void ResetPresentationForNewDay()
+        {
+            if (!initialized)
+            {
+                activeTab = BrowserTab.IncomingReport;
+                return;
+            }
+
+            editorView.SetReport(gameSession == null ? null : gameSession.CurrentReport);
+            incomingReportView.Refresh(gameSession);
+            ApplyTab(BrowserTab.IncomingReport, false);
+            RefreshNotifications();
+        }
+
         private void ApplyTab(BrowserTab tab, bool animate)
         {
             activeTab = tab;

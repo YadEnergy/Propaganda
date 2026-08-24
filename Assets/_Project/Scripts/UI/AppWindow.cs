@@ -35,6 +35,7 @@ namespace ProjectTruth.UI
 
         private Sequence presentationTween;
         private Vector2 openAnchoredPosition;
+        private Vector2 defaultAnchoredPosition;
         private bool initialized;
 
         public event Action Opened;
@@ -170,6 +171,29 @@ namespace ProjectTruth.UI
             windowTransform.anchoredPosition = anchoredPosition;
         }
 
+        public void ResetToDefaultPosition()
+        {
+            InitializeIfNeeded();
+            KillPresentationTween();
+            openAnchoredPosition = defaultAnchoredPosition;
+            windowTransform.anchoredPosition = defaultAnchoredPosition;
+        }
+
+        public void ForceCloseAndReset()
+        {
+            InitializeIfNeeded();
+            bool wasOpen = gameObject.activeSelf;
+            KillPresentationTween();
+            openAnchoredPosition = defaultAnchoredPosition;
+            ApplyOpenVisuals();
+            gameObject.SetActive(false);
+
+            if (wasOpen)
+            {
+                Closed?.Invoke();
+            }
+        }
+
         public void OnPointerDown(PointerEventData eventData)
         {
             BringToFront();
@@ -193,6 +217,7 @@ namespace ProjectTruth.UI
             }
 
             openAnchoredPosition = windowTransform.anchoredPosition;
+            defaultAnchoredPosition = openAnchoredPosition;
             initialized = true;
         }
 
