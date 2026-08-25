@@ -14,6 +14,7 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private NotificationBadge websiteTabBadge;
 
         private int unreadWebsitePosts;
+        private int knownCurrentDayPostCount;
         private bool visible;
         private bool initialized;
 
@@ -71,7 +72,8 @@ namespace ProjectTruth.Applications.Browser
 
             initialized = true;
             websiteView.Initialize(gameSession);
-            unreadWebsitePosts = CountCurrentDayPosts();
+            knownCurrentDayPostCount = CountCurrentDayPosts();
+            unreadWebsitePosts = knownCurrentDayPostCount;
             RefreshBadge();
         }
 
@@ -90,16 +92,19 @@ namespace ProjectTruth.Applications.Browser
             }
 
             websiteView.RefreshAll();
-            if (post != null && post.DayIndex == gameSession.CurrentDayIndex && !visible)
+            ReconcileCurrentDayPosts();
+        }
+
+        public void RefreshAfterPublication()
+        {
+            InitializeIfNeeded();
+            if (!initialized)
             {
-                unreadWebsitePosts++;
-            }
-            else if (visible)
-            {
-                unreadWebsitePosts = 0;
+                return;
             }
 
-            RefreshBadge();
+            websiteView.RefreshAll();
+            ReconcileCurrentDayPosts();
         }
 
         private void HandleStatChanged(int previousValue, int currentValue)
@@ -119,7 +124,26 @@ namespace ProjectTruth.Applications.Browser
             }
 
             unreadWebsitePosts = 0;
+            knownCurrentDayPostCount = CountCurrentDayPosts();
             websiteView.RefreshAll();
+            RefreshBadge();
+        }
+
+        private void ReconcileCurrentDayPosts()
+        {
+            int currentCount = CountCurrentDayPosts();
+            int addedCount = Mathf.Max(0, currentCount - knownCurrentDayPostCount);
+            knownCurrentDayPostCount = currentCount;
+
+            if (visible)
+            {
+                unreadWebsitePosts = 0;
+            }
+            else
+            {
+                unreadWebsitePosts += addedCount;
+            }
+
             RefreshBadge();
         }
 

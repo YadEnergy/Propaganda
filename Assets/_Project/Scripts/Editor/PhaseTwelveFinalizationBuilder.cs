@@ -111,6 +111,23 @@ namespace ProjectTruth.Editor
                         text.textWrappingMode = TextWrappingModes.Normal;
                     }
 
+                    if (path.EndsWith("MailMessageListItem.prefab", StringComparison.Ordinal))
+                    {
+                        TMP_Text sender = root.transform.Find("SenderText")?.GetComponent<TMP_Text>();
+                        TMP_Text subject = root.transform.Find("SubjectText")?.GetComponent<TMP_Text>();
+                        if (sender != null)
+                        {
+                            sender.textWrappingMode = TextWrappingModes.NoWrap;
+                            sender.overflowMode = TextOverflowModes.Ellipsis;
+                        }
+
+                        if (subject != null)
+                        {
+                            subject.textWrappingMode = TextWrappingModes.Normal;
+                            subject.overflowMode = TextOverflowModes.Ellipsis;
+                        }
+                    }
+
                     foreach (ScrollRect scroll in root.GetComponentsInChildren<ScrollRect>(true))
                     {
                         scroll.horizontal = false;

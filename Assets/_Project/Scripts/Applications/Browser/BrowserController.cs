@@ -192,6 +192,7 @@ namespace ProjectTruth.Applications.Browser
 
         private void HandlePublicationSucceeded()
         {
+            publicWebsiteController.RefreshAfterPublication();
             ApplyTab(BrowserTab.IncomingReport, true);
         }
 
