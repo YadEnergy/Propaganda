@@ -8,9 +8,11 @@ namespace ProjectTruth.Data
     {
         [SerializeField] private string designerName;
         [SerializeField] private MailMessageData mailMessage;
+        [SerializeField, TextArea(3, 8)] private string notebookSummary;
         [SerializeField] private List<DirectiveRuleData> rules = new List<DirectiveRuleData>();
         public string DesignerName => designerName;
         public MailMessageData MailMessage => mailMessage;
+        public string NotebookSummary => notebookSummary;
         public IReadOnlyList<DirectiveRuleData> Rules => rules;
 
         protected override void OnValidate()

@@ -18,12 +18,18 @@ namespace ProjectTruth.Data
         [SerializeField, Min(0)] private int reportsToDraw;
         [SerializeField] private List<MailMessageData> startOfDayMail = new List<MailMessageData>();
 
+        [Header("Notebook Flavor")]
+        [SerializeField, TextArea(3, 8)] private string personalNotebookEntry;
+        [SerializeField, TextArea(2, 6)] private string shoppingList;
+
         public string DisplayName => displayName;
         public MailMessageData Directive => directive;
         public IReadOnlyList<ReportData> Reports => reports;
         public ReportPoolDefinition ReportPool => reportPool;
         public int ReportsToDraw => reportsToDraw;
         public IReadOnlyList<MailMessageData> StartOfDayMail => startOfDayMail;
+        public string PersonalNotebookEntry => personalNotebookEntry;
+        public string ShoppingList => shoppingList;
 
         protected override void OnValidate()
         {

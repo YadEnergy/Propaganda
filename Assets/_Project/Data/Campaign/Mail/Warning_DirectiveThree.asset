@@ -16,10 +16,14 @@ MonoBehaviour:
   messageType: 1
   sender: Office of Editorial Oversight
   subject: DIRECTIVE COMPLIANCE WARNING
+  openingText: Editorial Officer,
   body: 'Your recent publications have repeatedly departed from Ministry guidance.
 
 
     Correct
     your editorial judgment immediately. Continued noncompliance will be recorded
     and may result in disciplinary action.'
+  closingText: Immediate correction is expected. Further noncompliance will be entered
+    into your personnel record.
+  footerText: "COMPLIANCE REVIEW BOARD\nOfficial warning \u2014 retained in archive"
   keepInArchive: 1

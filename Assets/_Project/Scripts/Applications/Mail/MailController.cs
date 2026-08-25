@@ -30,7 +30,12 @@ namespace ProjectTruth.Applications.Mail
         [SerializeField] private GameObject detailContent;
         [SerializeField] private TMP_Text senderText;
         [SerializeField] private TMP_Text subjectText;
+        [SerializeField] private TMP_Text openingText;
         [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private TMP_Text closingText;
+        [SerializeField] private GameObject footerRoot;
+        [SerializeField] private TMP_Text footerText;
+        [SerializeField] private ScrollRect detailScroll;
         [SerializeField] private CanvasGroup detailCanvasGroup;
 
         [Header("Desktop Notification")]
@@ -203,9 +208,21 @@ namespace ProjectTruth.Applications.Mail
 
             senderText.text = entry.Message.Sender;
             subjectText.text = entry.Message.Subject;
+            SetOptionalText(openingText, entry.Message.OpeningText);
             bodyText.text = entry.Message.Body;
+            SetOptionalText(closingText, entry.Message.ClosingText);
+            SetOptionalText(footerText, entry.Message.FooterText);
+            if (footerRoot != null)
+            {
+                footerRoot.SetActive(!string.IsNullOrWhiteSpace(entry.Message.FooterText));
+            }
             emptyState.SetActive(false);
             detailContent.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            if (detailScroll != null)
+            {
+                detailScroll.verticalNormalizedPosition = 1f;
+            }
             PlayDetailFade();
             gameSession.MarkMailAsViewed(entry);
             gameSession.MarkMailAsRead(entry);
@@ -283,7 +300,14 @@ namespace ProjectTruth.Applications.Mail
             selectedEntry = null;
             senderText.text = string.Empty;
             subjectText.text = string.Empty;
+            SetOptionalText(openingText, string.Empty);
             bodyText.text = string.Empty;
+            SetOptionalText(closingText, string.Empty);
+            SetOptionalText(footerText, string.Empty);
+            if (footerRoot != null)
+            {
+                footerRoot.SetActive(false);
+            }
             emptyState.SetActive(true);
             detailContent.SetActive(false);
         }
@@ -325,6 +349,18 @@ namespace ProjectTruth.Applications.Mail
         private void OnValidate()
         {
             detailFadeDuration = Mathf.Max(0f, detailFadeDuration);
+        }
+
+        private static void SetOptionalText(TMP_Text target, string value)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            bool hasValue = !string.IsNullOrWhiteSpace(value);
+            target.gameObject.SetActive(hasValue);
+            target.text = hasValue ? value.Trim() : string.Empty;
         }
     }
 }

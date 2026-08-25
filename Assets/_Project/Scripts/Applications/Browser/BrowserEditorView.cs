@@ -5,6 +5,8 @@ using ProjectTruth.Data;
 using ProjectTruth.Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+using DG.Tweening;
 
 namespace ProjectTruth.Applications.Browser
 {
@@ -18,6 +20,9 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private EditorSectionView sectionPrefab;
         [SerializeField] private ChoiceOptionView choicePrefab;
         [SerializeField] private PublishButtonView publishButton;
+        [SerializeField] private ScrollRect editorScroll;
+        [SerializeField, Min(0f)] private float guidanceScrollDuration = 0.3f;
+        [SerializeField] private Ease guidanceScrollEase = Ease.OutQuad;
 
         private readonly Dictionary<EditorSectionData, ChoiceData> selections =
             new Dictionary<EditorSectionData, ChoiceData>();
@@ -29,6 +34,7 @@ namespace ProjectTruth.Applications.Browser
         private int boundReportIndex = -1;
         private bool hasBoundReportState;
         private bool initialized;
+        private Tween guidanceScrollTween;
 
         public event Action PublicationSucceeded;
 
@@ -100,6 +106,7 @@ namespace ProjectTruth.Applications.Browser
         {
             if (!IsComplete())
             {
+                GuideToFirstIncompleteSection();
                 return;
             }
 
@@ -167,6 +174,8 @@ namespace ProjectTruth.Applications.Browser
 
         private void ClearSections()
         {
+            guidanceScrollTween?.Kill();
+            guidanceScrollTween = null;
             foreach (EditorSectionView view in sectionViews)
             {
                 if (view != null)
@@ -177,6 +186,72 @@ namespace ProjectTruth.Applications.Browser
             }
 
             sectionViews.Clear();
+        }
+
+        private void GuideToFirstIncompleteSection()
+        {
+            if (boundReport == null)
+            {
+                return;
+            }
+
+            for (int index = 0; index < boundReport.Sections.Count; index++)
+            {
+                EditorSectionData section = boundReport.Sections[index];
+                if (section != null && selections.ContainsKey(section))
+                {
+                    continue;
+                }
+
+                if (index < sectionViews.Count)
+                {
+                    EditorSectionView targetView = sectionViews[index];
+                    ScrollToSection(targetView, targetView.PlayGuidanceHighlight);
+                }
+                return;
+            }
+        }
+
+        private void ScrollToSection(EditorSectionView sectionView, Action onArrived)
+        {
+            if (
+                editorScroll == null ||
+                editorScroll.content == null ||
+                editorScroll.viewport == null ||
+                sectionView == null)
+            {
+                onArrived?.Invoke();
+                return;
+            }
+
+            Canvas.ForceUpdateCanvases();
+            float scrollableHeight = editorScroll.content.rect.height - editorScroll.viewport.rect.height;
+            if (scrollableHeight <= 0f)
+            {
+                onArrived?.Invoke();
+                return;
+            }
+
+            Bounds targetBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                editorScroll.content,
+                sectionView.RectTransform);
+            float targetFromTop = Mathf.Max(0f, -targetBounds.max.y);
+            float normalized = 1f - Mathf.Clamp01(targetFromTop / scrollableHeight);
+            guidanceScrollTween?.Kill();
+            guidanceScrollTween = editorScroll
+                .DOVerticalNormalizedPos(normalized, guidanceScrollDuration)
+                .SetEase(guidanceScrollEase)
+                .OnComplete(() =>
+                {
+                    guidanceScrollTween = null;
+                    onArrived?.Invoke();
+                });
+        }
+
+        private void OnDisable()
+        {
+            guidanceScrollTween?.Kill();
+            guidanceScrollTween = null;
         }
     }
 }

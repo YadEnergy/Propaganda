@@ -38,7 +38,7 @@ namespace ProjectTruth.Applications.Browser
         {
             bool becameAvailable = !available && isAvailable;
             available = isAvailable;
-            button.interactable = available;
+            button.interactable = true;
             enabledVisual.SetActive(available);
             disabledVisual.SetActive(!available);
 
@@ -57,10 +57,7 @@ namespace ProjectTruth.Applications.Browser
 
         private void Publish()
         {
-            if (available)
-            {
-                publishCallback?.Invoke();
-            }
+            publishCallback?.Invoke();
         }
 
         private void OnDisable()

@@ -23,6 +23,7 @@ namespace ProjectTruth.Core
         [SerializeField] private int reportsCompletedToday;
         [SerializeField] private bool currentReportSeen;
         [SerializeField] private List<ReportData> currentDayReports = new List<ReportData>();
+        [SerializeField] private List<int> currentDayReportPresentationMinutes = new List<int>();
         [SerializeField] private DirectiveDefinition currentDirective;
 
         [Header("Primary State (Runtime Read-Only)")]
@@ -35,6 +36,8 @@ namespace ProjectTruth.Core
         [SerializeField] private List<ReceivedMailEntry> receivedMail = new List<ReceivedMailEntry>();
         [SerializeField] private List<NarrativeRuntimeState> narrativeStates = new List<NarrativeRuntimeState>();
         [SerializeField] private List<PublishedPost> allPublishedPosts = new List<PublishedPost>();
+        [SerializeField] private List<DirectiveDefinition> recordedDirectiveNotes =
+            new List<DirectiveDefinition>();
 
         [Header("Progress Flags (Runtime Read-Only)")]
         [SerializeField] private bool canEndDay;
@@ -53,6 +56,7 @@ namespace ProjectTruth.Core
         private readonly HashSet<int> startMailReceivedDayIndexes = new HashSet<int>();
         private readonly List<List<ReportData>> resolvedDayReports = new List<List<ReportData>>();
         private readonly List<DirectiveDefinition> resolvedDirectives = new List<DirectiveDefinition>();
+        private readonly List<List<int>> resolvedReportPresentationMinutes = new List<List<int>>();
 
         public event Action<int, int> PublicTrustChanged;
         public event Action<int, int> MinistryLoyaltyChanged;
@@ -68,6 +72,7 @@ namespace ProjectTruth.Core
         public event Action CampaignCompleted;
         public event Action<PublishedPost> PublishedPostAdded;
         public event Action<PublicationResult> PublicationApplied;
+        public event Action<DirectiveDefinition> DirectiveNotebookEntryRecorded;
         public event Action<GameFailureReason> GameOver;
 
         public CampaignDefinition Campaign => campaign;
@@ -76,6 +81,7 @@ namespace ProjectTruth.Core
         public int CurrentDayIndex => currentDayIndex;
         public int CurrentReportIndex => currentReportIndex;
         public IReadOnlyList<ReportData> CurrentDayReports => currentDayReports;
+        public IReadOnlyList<DirectiveDefinition> RecordedDirectiveNotes => recordedDirectiveNotes;
         public DirectiveDefinition CurrentDirective => currentDirective;
         public int ReportsCompletedToday => reportsCompletedToday;
         public bool CurrentReportSeen => currentReportSeen;
@@ -168,9 +174,15 @@ namespace ProjectTruth.Core
             currentReportIndex = 0;
             reportsCompletedToday = 0;
             currentDayReports.Clear();
+            currentDayReportPresentationMinutes.Clear();
             if (currentDayIndex >= 0 && currentDayIndex < resolvedDayReports.Count)
             {
                 currentDayReports.AddRange(resolvedDayReports[currentDayIndex]);
+            }
+            if (currentDayIndex >= 0 && currentDayIndex < resolvedReportPresentationMinutes.Count)
+            {
+                currentDayReportPresentationMinutes.AddRange(
+                    resolvedReportPresentationMinutes[currentDayIndex]);
             }
 
             currentDirective = currentDayIndex >= 0 && currentDayIndex < resolvedDirectives.Count
@@ -190,7 +202,7 @@ namespace ProjectTruth.Core
                 : currentDirective.MailMessage;
             if (directiveReceivedDayIndexes.Add(currentDayIndex) && directiveMail != null)
             {
-                ReceiveMail(directiveMail);
+                ReceiveMail(directiveMail, currentDirective);
             }
 
             UpdateCurrentReport();
@@ -298,14 +310,19 @@ namespace ProjectTruth.Core
             return null;
         }
 
-        public bool ReceiveMail(MailMessageData message)
+        public bool ReceiveMail(
+            MailMessageData message,
+            DirectiveDefinition sourceDirective = null)
         {
             if (message == null)
             {
                 return false;
             }
 
-            ReceivedMailEntry entry = new ReceivedMailEntry(message, currentDayIndex);
+            ReceivedMailEntry entry = new ReceivedMailEntry(
+                message,
+                currentDayIndex,
+                sourceDirective);
             receivedMail.Add(entry);
             MailReceived?.Invoke(entry);
             UnreadMailCountChanged?.Invoke(UnreadMailCount);
@@ -321,7 +338,16 @@ namespace ProjectTruth.Core
 
             MailReadStateChanged?.Invoke(entry);
             UnreadMailCountChanged?.Invoke(UnreadMailCount);
+            RecordDirectiveNotebookEntry(entry.SourceDirective);
             return true;
+        }
+
+        public int GetCurrentReportPresentationMinutes()
+        {
+            return currentReportIndex >= 0 &&
+                currentReportIndex < currentDayReportPresentationMinutes.Count
+                    ? currentDayReportPresentationMinutes[currentReportIndex]
+                    : 8 * 60;
         }
 
         public bool MarkMailAsViewed(ReceivedMailEntry entry)
@@ -474,6 +500,7 @@ namespace ProjectTruth.Core
             reportsCompletedToday = 0;
             currentReportSeen = false;
             currentDayReports.Clear();
+            currentDayReportPresentationMinutes.Clear();
             currentDirective = null;
             publicTrust = 0;
             previousPublicTrust = 0;
@@ -482,10 +509,12 @@ namespace ProjectTruth.Core
             receivedMail.Clear();
             narrativeStates.Clear();
             allPublishedPosts.Clear();
+            recordedDirectiveNotes.Clear();
             directiveReceivedDayIndexes.Clear();
             startMailReceivedDayIndexes.Clear();
             resolvedDayReports.Clear();
             resolvedDirectives.Clear();
+            resolvedReportPresentationMinutes.Clear();
             canEndDay = false;
             isCampaignComplete = false;
             isGameOver = false;
@@ -632,6 +661,9 @@ namespace ProjectTruth.Core
                 }
 
                 resolvedDayReports.Add(scheduled);
+
+                resolvedReportPresentationMinutes.Add(
+                    BuildReportPresentationSchedule(scheduled.Count));
             }
 
             List<DirectiveDefinition> directives = new List<DirectiveDefinition>();
@@ -660,6 +692,25 @@ namespace ProjectTruth.Core
                 items[index] = items[swapIndex];
                 items[swapIndex] = temporary;
             }
+        }
+
+        private static List<int> BuildReportPresentationSchedule(int reportCount)
+        {
+            List<int> minutes = new List<int>(Mathf.Max(0, reportCount));
+            if (reportCount <= 0)
+            {
+                return minutes;
+            }
+
+            int firstArrival = 8 * 60 + 20;
+            int lastArrival = reportCount == 1 ? firstArrival : 16 * 60 + 25;
+            for (int index = 0; index < reportCount; index++)
+            {
+                float progress = reportCount == 1 ? 0f : index / (float)(reportCount - 1);
+                minutes.Add(Mathf.RoundToInt(Mathf.Lerp(firstArrival, lastArrival, progress)));
+            }
+
+            return minutes;
         }
 
         private string ValidatePublicationApplication(PublicationResult result)
@@ -721,6 +772,17 @@ namespace ProjectTruth.Core
             return (int)Math.Max(
                 PrimaryStateMinimum,
                 Math.Min(PrimaryStateMaximum, changedValue));
+        }
+
+        private void RecordDirectiveNotebookEntry(DirectiveDefinition directive)
+        {
+            if (directive == null || recordedDirectiveNotes.Contains(directive))
+            {
+                return;
+            }
+
+            recordedDirectiveNotes.Add(directive);
+            DirectiveNotebookEntryRecorded?.Invoke(directive);
         }
 
         private void SetCurrentReportSeen(bool seen)

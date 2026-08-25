@@ -45,6 +45,8 @@ namespace ProjectTruth.UI
         [Header("End Day Timing")]
         [SerializeField, Min(0f)] private float fadeToBlackDuration = 0.45f;
         [SerializeField] private Ease fadeToBlackEase = Ease.InCubic;
+        [SerializeField, Min(0f), Tooltip("Total time the next-Day label remains on the black screen, including its fade in and out.")]
+        private float interDayBlackDuration = 7f;
         [SerializeField, Min(0f)] private float completionFadeInDuration = 0.4f;
         [SerializeField] private Ease completionFadeEase = Ease.OutCubic;
 
@@ -171,11 +173,14 @@ namespace ProjectTruth.UI
             }
 
             UpdateDayPresentation();
+            float interDayLabelHold = Mathf.Max(
+                0f,
+                interDayBlackDuration - labelFadeInDuration - labelFadeOutDuration);
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
                 .Join(warningLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
-                .AppendInterval(labelHoldDuration)
+                .AppendInterval(interDayLabelHold)
                 .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
                 .Join(warningLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
@@ -284,6 +289,7 @@ namespace ProjectTruth.UI
             labelFadeOutDuration = Mathf.Max(0f, labelFadeOutDuration);
             desktopRevealDuration = Mathf.Max(0f, desktopRevealDuration);
             fadeToBlackDuration = Mathf.Max(0f, fadeToBlackDuration);
+            interDayBlackDuration = Mathf.Max(0f, interDayBlackDuration);
             completionFadeInDuration = Mathf.Max(0f, completionFadeInDuration);
         }
     }

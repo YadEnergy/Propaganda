@@ -10,12 +10,24 @@ namespace ProjectTruth.Data
         [SerializeField] private string internalTitle;
         [SerializeField, TextArea(8, 24)] private string internalBody;
 
+        [Header("Document Metadata")]
+        [SerializeField] private string source;
+        [SerializeField] private string department;
+        [SerializeField] private string location;
+        [SerializeField] private string classification;
+        [SerializeField] private string referenceCode;
+
         [Header("Ordered Mandatory Sections")]
         [SerializeField] private List<EditorSectionData> sections = new List<EditorSectionData>();
         [SerializeField] private bool enforceCampaignStructure;
 
         public string InternalTitle => internalTitle;
         public string InternalBody => internalBody;
+        public string Source => source;
+        public string Department => department;
+        public string Location => location;
+        public string Classification => classification;
+        public string ReferenceCode => referenceCode;
         public IReadOnlyList<EditorSectionData> Sections => sections;
 
         protected override void OnValidate()

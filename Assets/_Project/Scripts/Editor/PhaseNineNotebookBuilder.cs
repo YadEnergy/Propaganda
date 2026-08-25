@@ -287,6 +287,13 @@ namespace ProjectTruth.Editor
                     return;
                 }
 
+                // Phase 12.5 owns the expanded Notebook hierarchy. Do not recreate the
+                // original full-window scroll once its Narrative page is present.
+                if (contentRoot.Find("NotebookPages") != null)
+                {
+                    return;
+                }
+
                 if (contentRoot.Find("NarrativeScroll") != null)
                 {
                     return;
@@ -384,7 +391,12 @@ namespace ProjectTruth.Editor
                 ? null
                 : notebookWindowTransform.GetComponent<AppWindow>();
             Transform narrativeContent = notebookWindowTransform?.Find(
-                "ContentRoot/NarrativeScroll/Viewport/NarrativeContent");
+                "ContentRoot/NotebookPages/StatePage/NarrativeScroll/Viewport/NarrativeContent");
+            if (narrativeContent == null)
+            {
+                narrativeContent = notebookWindowTransform?.Find(
+                    "ContentRoot/NarrativeScroll/Viewport/NarrativeContent");
+            }
             GameObject narrativeItemPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(NarrativeItemPath);
 
             if (

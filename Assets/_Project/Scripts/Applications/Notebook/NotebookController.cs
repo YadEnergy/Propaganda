@@ -3,6 +3,7 @@ using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.Gameplay;
 using ProjectTruth.UI;
+using TMPro;
 using UnityEngine;
 
 namespace ProjectTruth.Applications.Notebook
@@ -19,6 +20,24 @@ namespace ProjectTruth.Applications.Notebook
         [SerializeField] private NarrativeItemView narrativeItemPrefab;
         [SerializeField] private string neutralPlaceholder = "—";
 
+        [Header("Authored Pages")]
+        [SerializeField] private NotebookPageButton directivesButton;
+        [SerializeField] private NotebookPageButton stateButton;
+        [SerializeField] private NotebookPageButton personalButton;
+        [SerializeField] private NotebookPageButton shoppingListButton;
+        [SerializeField] private GameObject directivesPage;
+        [SerializeField] private GameObject statePage;
+        [SerializeField] private GameObject personalPage;
+        [SerializeField] private GameObject shoppingListPage;
+        [SerializeField] private TMP_Text directivesText;
+        [SerializeField] private TMP_Text personalText;
+        [SerializeField] private TMP_Text shoppingListText;
+        [SerializeField] private string emptyDirectivesText = "No directives recorded.";
+
+        [Header("Notebook Tab Notifications")]
+        [SerializeField] private NotificationBadge directivesTabBadge;
+        [SerializeField] private NotificationBadge narrativeTabBadge;
+
         [Header("Desktop Notification")]
         [SerializeField] private NotificationBadge notificationBadge;
 
@@ -26,7 +45,12 @@ namespace ProjectTruth.Applications.Notebook
             new Dictionary<NarrativeDefinition, NarrativeItemView>();
         private readonly Dictionary<NarrativeDefinition, int> acknowledgedDisplayStates =
             new Dictionary<NarrativeDefinition, int>();
+        private readonly HashSet<NarrativeDefinition> pendingNarrativeTabChanges =
+            new HashSet<NarrativeDefinition>();
         private bool baselineInitialized;
+        private int acknowledgedDirectiveCount;
+        private int acknowledgedDirectiveTabCount;
+        private NotebookPage selectedPage = NotebookPage.State;
 
         private void OnEnable()
         {
@@ -34,6 +58,7 @@ namespace ProjectTruth.Applications.Notebook
             {
                 gameSession.NarrativeChanged += HandleNarrativeChanged;
                 gameSession.DayChanged += HandleDayChanged;
+                gameSession.DirectiveNotebookEntryRecorded += HandleDirectiveRecorded;
             }
 
             if (notebookWindow != null)
@@ -44,6 +69,8 @@ namespace ProjectTruth.Applications.Notebook
 
         private void Start()
         {
+            InitializePageButtons();
+            SelectPage(NotebookPage.State, false);
             InitializeNotebook(false);
         }
 
@@ -53,6 +80,7 @@ namespace ProjectTruth.Applications.Notebook
             {
                 gameSession.NarrativeChanged -= HandleNarrativeChanged;
                 gameSession.DayChanged -= HandleDayChanged;
+                gameSession.DirectiveNotebookEntryRecorded -= HandleDirectiveRecorded;
             }
 
             if (notebookWindow != null)
@@ -67,8 +95,13 @@ namespace ProjectTruth.Applications.Notebook
             {
                 baselineInitialized = false;
                 acknowledgedDisplayStates.Clear();
+                acknowledgedDirectiveCount = 0;
+                acknowledgedDirectiveTabCount = 0;
+                pendingNarrativeTabChanges.Clear();
             }
 
+            SelectPage(NotebookPage.State, false);
+            RefreshTextPages();
             InitializeNotebook(dayIndex == 0);
         }
 
@@ -83,13 +116,21 @@ namespace ProjectTruth.Applications.Notebook
             }
 
             List<NarrativeDefinition> changedNarratives = RefreshRowsAndFindChanges();
+            foreach (NarrativeDefinition changedNarrative in changedNarratives)
+            {
+                if (changedNarrative != null)
+                {
+                    pendingNarrativeTabChanges.Add(changedNarrative);
+                }
+            }
+            RefreshTabBadges();
             if (notebookWindow != null && notebookWindow.IsFrontMost)
             {
                 HighlightAndAcknowledge(changedNarratives);
             }
             else
             {
-                UpdateBadge(changedNarratives.Count);
+                UpdateCombinedBadge(changedNarratives.Count);
             }
         }
 
@@ -101,6 +142,18 @@ namespace ProjectTruth.Applications.Notebook
             }
 
             HighlightAndAcknowledge(RefreshRowsAndFindChanges());
+        }
+
+        private void HandleDirectiveRecorded(DirectiveDefinition directive)
+        {
+            RefreshDirectivePage();
+            RefreshTabBadges();
+            if (notebookWindow != null && notebookWindow.IsFrontMost)
+            {
+                acknowledgedDirectiveCount = gameSession.RecordedDirectiveNotes.Count;
+            }
+
+            UpdateCombinedBadge(RefreshRowsAndFindChanges().Count);
         }
 
         private bool InitializeNotebook(bool resetBaseline)
@@ -119,13 +172,19 @@ namespace ProjectTruth.Applications.Notebook
             if (!baselineInitialized || resetBaseline)
             {
                 SnapshotAcknowledgedStates();
+                acknowledgedDirectiveCount = gameSession.RecordedDirectiveNotes.Count;
+                acknowledgedDirectiveTabCount = gameSession.RecordedDirectiveNotes.Count;
+                pendingNarrativeTabChanges.Clear();
                 baselineInitialized = true;
                 UpdateBadge(0);
             }
             else
             {
-                UpdateBadge(RefreshRowsAndFindChanges().Count);
+                UpdateCombinedBadge(RefreshRowsAndFindChanges().Count);
             }
+
+            RefreshTextPages();
+            RefreshTabBadges();
 
             return true;
         }
@@ -215,6 +274,7 @@ namespace ProjectTruth.Applications.Notebook
             }
 
             SnapshotAcknowledgedStates();
+            acknowledgedDirectiveCount = gameSession.RecordedDirectiveNotes.Count;
             UpdateBadge(0);
         }
 
@@ -271,6 +331,155 @@ namespace ProjectTruth.Applications.Notebook
             {
                 notificationBadge.Hide();
             }
+        }
+
+        private void UpdateCombinedBadge(int changedCategoryCount)
+        {
+            int newDirectiveCount = gameSession == null
+                ? 0
+                : Mathf.Max(
+                    0,
+                    gameSession.RecordedDirectiveNotes.Count - acknowledgedDirectiveCount);
+            UpdateBadge(changedCategoryCount + newDirectiveCount);
+        }
+
+        private void InitializePageButtons()
+        {
+            directivesButton?.Initialize(() => SelectPage(NotebookPage.Directives, true));
+            stateButton?.Initialize(() => SelectPage(NotebookPage.State, true));
+            personalButton?.Initialize(() => SelectPage(NotebookPage.Personal, true));
+            shoppingListButton?.Initialize(() => SelectPage(NotebookPage.ShoppingList, true));
+        }
+
+        private void SelectPage(NotebookPage page, bool acknowledgeTab)
+        {
+            selectedPage = page;
+            directivesPage?.SetActive(page == NotebookPage.Directives);
+            statePage?.SetActive(page == NotebookPage.State);
+            personalPage?.SetActive(page == NotebookPage.Personal);
+            shoppingListPage?.SetActive(page == NotebookPage.ShoppingList);
+            directivesButton?.SetSelected(page == NotebookPage.Directives);
+            stateButton?.SetSelected(page == NotebookPage.State);
+            personalButton?.SetSelected(page == NotebookPage.Personal);
+            shoppingListButton?.SetSelected(page == NotebookPage.ShoppingList);
+
+            if (acknowledgeTab)
+            {
+                if (page == NotebookPage.Directives)
+                {
+                    acknowledgedDirectiveTabCount = gameSession == null
+                        ? 0
+                        : gameSession.RecordedDirectiveNotes.Count;
+                }
+                else if (page == NotebookPage.State)
+                {
+                    pendingNarrativeTabChanges.Clear();
+                }
+
+                RefreshTabBadges();
+            }
+        }
+
+        private void RefreshTabBadges()
+        {
+            int directiveCount = gameSession == null
+                ? 0
+                : Mathf.Max(
+                    0,
+                    gameSession.RecordedDirectiveNotes.Count - acknowledgedDirectiveTabCount);
+            SetBadge(directivesTabBadge, directiveCount);
+            SetBadge(narrativeTabBadge, pendingNarrativeTabChanges.Count);
+        }
+
+        private static void SetBadge(NotificationBadge badge, int count)
+        {
+            if (badge == null)
+            {
+                return;
+            }
+
+            badge.SetCount(count);
+            if (count > 0)
+            {
+                badge.Show();
+            }
+            else
+            {
+                badge.Hide();
+            }
+        }
+
+        private void RefreshTextPages()
+        {
+            RefreshDirectivePage();
+            RefreshPersonalPage();
+            RefreshShoppingListPage();
+        }
+
+        private void RefreshDirectivePage()
+        {
+            if (directivesText == null || gameSession == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<DirectiveDefinition> notes = gameSession.RecordedDirectiveNotes;
+            if (notes.Count == 0)
+            {
+                directivesText.text = emptyDirectivesText;
+                return;
+            }
+
+            List<string> entries = new List<string>();
+            for (int index = 0; index < notes.Count; index++)
+            {
+                DirectiveDefinition directive = notes[index];
+                if (directive == null)
+                {
+                    continue;
+                }
+
+                string summary = string.IsNullOrWhiteSpace(directive.NotebookSummary)
+                    ? directive.DesignerName
+                    : directive.NotebookSummary.Trim();
+                entries.Add($"{index + 1}. {summary}");
+            }
+            directivesText.text = string.Join("\n\n", entries);
+        }
+
+        private void RefreshPersonalPage()
+        {
+            if (personalText == null || gameSession == null || gameSession.Campaign == null)
+            {
+                return;
+            }
+
+            List<string> entries = new List<string>();
+            int finalDay = Mathf.Min(
+                gameSession.CurrentDayIndex,
+                gameSession.Campaign.Days.Count - 1);
+            for (int dayIndex = 0; dayIndex <= finalDay; dayIndex++)
+            {
+                DayDefinition day = gameSession.Campaign.Days[dayIndex];
+                if (day != null && !string.IsNullOrWhiteSpace(day.PersonalNotebookEntry))
+                {
+                    entries.Add($"DAY {dayIndex + 1}\n{day.PersonalNotebookEntry.Trim()}");
+                }
+            }
+            personalText.text = entries.Count == 0 ? "—" : string.Join("\n\n", entries);
+        }
+
+        private void RefreshShoppingListPage()
+        {
+            if (shoppingListText == null || gameSession == null)
+            {
+                return;
+            }
+
+            DayDefinition day = gameSession.CurrentDay;
+            shoppingListText.text = day == null || string.IsNullOrWhiteSpace(day.ShoppingList)
+                ? "—"
+                : day.ShoppingList.Trim();
         }
     }
 }
