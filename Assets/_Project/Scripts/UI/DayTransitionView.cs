@@ -74,6 +74,11 @@ namespace ProjectTruth.UI
             KillTransition();
         }
 
+        private void OnDisable()
+        {
+            KillTransition();
+        }
+
         public void PlayInitialIntro()
         {
             terminal = false;

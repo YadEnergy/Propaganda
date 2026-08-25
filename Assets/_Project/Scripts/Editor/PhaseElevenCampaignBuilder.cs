@@ -14,7 +14,6 @@ using UnityEngine.UI;
 
 namespace ProjectTruth.Editor
 {
-    [InitializeOnLoad]
     internal static class PhaseElevenCampaignBuilder
     {
         private const string Root = "Assets/_Project/Data/Campaign";
@@ -25,11 +24,6 @@ namespace ProjectTruth.Editor
 
         private static readonly string[] SectionNames =
             { "HEADLINE", "FRAMING", "CAUSE", "RESPONSE", "CONCLUSION" };
-
-        static PhaseElevenCampaignBuilder()
-        {
-            EditorApplication.delayCall += BuildCampaign;
-        }
 
         [MenuItem("Tools/Project Truth/Build Phase 11 Full Campaign")]
         public static void BuildCampaign()

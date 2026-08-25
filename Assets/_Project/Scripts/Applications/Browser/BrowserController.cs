@@ -54,6 +54,11 @@ namespace ProjectTruth.Applications.Browser
                 browserWindow.Opened += HandleBrowserOpened;
                 browserWindow.Closed += HandleBrowserClosed;
             }
+
+            if (initialized && editorView != null)
+            {
+                editorView.PublicationSucceeded += HandlePublicationSucceeded;
+            }
         }
 
         private void Start()

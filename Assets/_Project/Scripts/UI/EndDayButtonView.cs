@@ -45,6 +45,21 @@ namespace ProjectTruth.UI
             }
         }
 
+        private void OnDisable()
+        {
+            presentationSequence?.Kill();
+            presentationSequence = null;
+            if (animatedRoot != null)
+            {
+                animatedRoot.localScale = Vector3.one;
+            }
+
+            if (glowVisual != null)
+            {
+                glowVisual.alpha = 0f;
+            }
+        }
+
         public void Bind(Action clickHandler)
         {
             clicked = clickHandler;

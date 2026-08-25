@@ -20,6 +20,29 @@ namespace ProjectTruth.UI
         private Vector2 dragStartWindowPosition;
         private bool isDragging;
 
+        public bool WindowIsOpen => window != null && window.IsOpen;
+
+        private void OnEnable()
+        {
+            if (window == null)
+            {
+                return;
+            }
+
+            window.BroughtToFront += RevalidateWindowPosition;
+        }
+
+        private void OnDisable()
+        {
+            isDragging = false;
+            if (window == null)
+            {
+                return;
+            }
+
+            window.BroughtToFront -= RevalidateWindowPosition;
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (!InitializeReferences())
@@ -62,6 +85,17 @@ namespace ProjectTruth.UI
             isDragging = false;
         }
 
+        public void RevalidateWindowPosition()
+        {
+            if (!InitializeReferences())
+            {
+                return;
+            }
+
+            ClampToRecoverableArea();
+            window.SetRestingPosition(windowTransform.anchoredPosition);
+        }
+
         private bool InitializeReferences()
         {
             if (window == null)
@@ -101,10 +135,15 @@ namespace ProjectTruth.UI
             Vector3[] titleCorners = new Vector3[4];
             titleBar.GetWorldCorners(titleCorners);
 
+            Vector3[] windowCorners = new Vector3[4];
+            windowTransform.GetWorldCorners(windowCorners);
+
             float titleLeft = dragBoundary.InverseTransformPoint(titleCorners[0]).x;
             float titleBottom = dragBoundary.InverseTransformPoint(titleCorners[0]).y;
             float titleRight = dragBoundary.InverseTransformPoint(titleCorners[2]).x;
             float titleTop = dragBoundary.InverseTransformPoint(titleCorners[2]).y;
+            float windowBottom = dragBoundary.InverseTransformPoint(windowCorners[0]).y;
+            float windowTop = dragBoundary.InverseTransformPoint(windowCorners[2]).y;
             Rect boundary = dragBoundary.rect;
             float visibleWidth = Mathf.Min(minimumVisibleTitleWidth, titleRight - titleLeft);
             Vector2 correction = Vector2.zero;
@@ -118,7 +157,18 @@ namespace ProjectTruth.UI
                 correction.x = boundary.xMax - visibleWidth - titleLeft;
             }
 
-            if (titleTop > boundary.yMax)
+            if (windowTop - windowBottom <= boundary.height)
+            {
+                if (windowTop > boundary.yMax)
+                {
+                    correction.y = boundary.yMax - windowTop;
+                }
+                else if (windowBottom < boundary.yMin)
+                {
+                    correction.y = boundary.yMin - windowBottom;
+                }
+            }
+            else if (titleTop > boundary.yMax)
             {
                 correction.y = boundary.yMax - titleTop;
             }

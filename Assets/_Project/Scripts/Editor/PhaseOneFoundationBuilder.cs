@@ -308,7 +308,7 @@ namespace ProjectTruth.Editor
             text.fontSize = fontSize;
             text.alignment = alignment;
             text.color = color;
-            text.enableWordWrapping = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
             return textObject;
         }
 

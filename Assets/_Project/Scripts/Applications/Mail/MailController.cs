@@ -279,6 +279,7 @@ namespace ProjectTruth.Applications.Mail
 
         private void ShowNoSelection()
         {
+            KillDetailTween();
             selectedEntry = null;
             senderText.text = string.Empty;
             subjectText.text = string.Empty;

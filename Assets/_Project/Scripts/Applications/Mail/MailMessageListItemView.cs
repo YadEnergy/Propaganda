@@ -43,6 +43,16 @@ namespace ProjectTruth.Applications.Mail
             appearTween?.Kill();
         }
 
+        private void OnDisable()
+        {
+            appearTween?.Kill();
+            appearTween = null;
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 1f;
+            }
+        }
+
         public void Bind(ReceivedMailEntry mailEntry, Action<ReceivedMailEntry> callback)
         {
             entry = mailEntry;
