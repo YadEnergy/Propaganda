@@ -1096,6 +1096,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_ActionId: 9caa3d8a-6b2f-4e8e-8bad-6ede561bd9be
+--- !u!114 &159837570 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2190044466745180984, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 541cbc5bf9ab63d4392b35d7ca9f6e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.NotificationBadge
+--- !u!114 &159837571 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6134620576848673725, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+  m_PrefabInstance: {fileID: 1256109060}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 541cbc5bf9ab63d4392b35d7ca9f6e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.NotificationBadge
 --- !u!1 &188258775
 GameObject:
   m_ObjectHideFlags: 0
@@ -1320,6 +1342,10 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 3226718208969271300, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3451253690201362681, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -2132,6 +2158,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8235412460741955685, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
       insertIndex: -1
       addedObject: {fileID: 669797875}
+    - targetCorrespondingSourceObject: {fileID: 8235412460741955685, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 669797878}
   m_SourcePrefab: {fileID: 100100000, guid: 70c0587c04b8f3342845d3144f1d8b5d, type: 3}
 --- !u!224 &669797871 stripped
 RectTransform:
@@ -2215,11 +2244,15 @@ MonoBehaviour:
   titleText: {fileID: 264278071}
   metadataText: {fileID: 264278070}
   documentTextView: {fileID: 264278069}
+  cursorRegion: {fileID: 837207427}
+  cursorController: {fileID: 669797878}
   documentScroll: {fileID: 264278073}
   pencilButton: {fileID: 264278078}
   redactionButton: {fileID: 264278076}
+  revertButton: {fileID: 1299326466}
   pencilSelectedVisual: {fileID: 264278079}
   redactionSelectedVisual: {fileID: 264278077}
+  revertSelectedVisual: {fileID: 1299326467}
   printButton: {fileID: 264278075}
   backButton: {fileID: 264278074}
   desktopBadge: {fileID: 669797872}
@@ -2227,6 +2260,27 @@ MonoBehaviour:
   toolUnselectedColor: {r: 0.5921569, g: 0.61960787, b: 0.5921569, a: 1}
   toolFadeDuration: 0.12
   editFeedbackDuration: 0.12
+--- !u!114 &669797878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669797873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c0f5d9e8aab4a2db8d65c57fb02437a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.CursorController
+  defaultCursor: {fileID: 0}
+  defaultHotspot: {x: 0, y: 0}
+  pencilCursor: {fileID: 2800000, guid: 5bad437a1c89cfe4191796e7772a84ee, type: 3}
+  pencilHotspot: {x: 0, y: 0}
+  redactionCursor: {fileID: 2800000, guid: 95f32acb9a96ff645807475b591b6cd1, type: 3}
+  redactionHotspot: {x: 0, y: 0}
+  revertCursor: {fileID: 2800000, guid: cf26d6ab5ed9973419910829a10f5106, type: 3}
+  revertHotspot: {x: 0, y: 0}
+  cursorMode: 0
 --- !u!114 &785658076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2273,6 +2327,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &837207427 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8318032553144419517, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
+  m_PrefabInstance: {fileID: 264278065}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49477b0dfa18487ca61c7d46c816797e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Applications.Documents.DocumentCursorRegion
 --- !u!1 &874804371
 GameObject:
   m_ObjectHideFlags: 0
@@ -2516,6 +2581,10 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 3429009591301424213, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3583553688452463266, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -3081,6 +3150,17 @@ MonoBehaviour:
   finalDirectiveWarningSent: 0
   highTrustMailSent: 0
   highLoyaltyMailSent: 0
+--- !u!114 &1249813322 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1971691259414805775, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}
+  m_PrefabInstance: {fileID: 891487524}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 541cbc5bf9ab63d4392b35d7ca9f6e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.NotificationBadge
 --- !u!1001 &1256109060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3254,6 +3334,10 @@ PrefabInstance:
       value: 4283519819
       objectReference: {fileID: 0}
     - target: {fileID: 3602814595062674430, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3783890102409659541, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
@@ -3617,6 +3701,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9206766386130156560, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3691,6 +3779,28 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8702916446169083684, guid: c390cc4a1b4e04c47918d566249f7f63, type: 3}
   m_PrefabInstance: {fileID: 1256109060}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1299326466 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7593790260048583222, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
+  m_PrefabInstance: {fileID: 264278065}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &1299326467 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7971389475171894987, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
+  m_PrefabInstance: {fileID: 264278065}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &1308674334
 GameObject:
   m_ObjectHideFlags: 0
@@ -4281,6 +4391,7 @@ MonoBehaviour:
     Read the
     current Ministry directive.'
   directivesTabBadge: {fileID: 88206813}
+  restrictedWordsTabBadge: {fileID: 1249813322}
   narrativeTabBadge: {fileID: 88206812}
   notificationBadge: {fileID: 1406417610}
 --- !u!1 &1436272603 stripped
@@ -4496,6 +4607,8 @@ MonoBehaviour:
   detailScroll: {fileID: 370404700}
   detailCanvasGroup: {fileID: 1256109067}
   notificationBadge: {fileID: 2025977042}
+  generalCategoryBadge: {fileID: 159837571}
+  importantCategoryBadge: {fileID: 159837570}
   detailFadeDuration: 0.14
   detailFadeEase: 6
 --- !u!1 &1460365222 stripped

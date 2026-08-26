@@ -75,7 +75,6 @@ namespace ProjectTruth.Core
         public event Action<NarrativeDefinition, int, int> NarrativeChanged;
         public event Action<ReceivedMailEntry> MailReceived;
         public event Action<ReceivedMailEntry> MailReadStateChanged;
-        public event Action<ReceivedMailEntry> MailRemoved;
         public event Action<int> UnreadMailCountChanged;
         public event Action<bool> CanEndDayChanged;
         public event Action CampaignCompleted;
@@ -122,6 +121,9 @@ namespace ProjectTruth.Core
                 return count;
             }
         }
+        public int RemainingReportsToday => Mathf.Max(
+            0,
+            currentDayReports.Count - reportsCompletedToday);
         public IReadOnlyList<NarrativeRuntimeState> NarrativeStates => narrativeStates;
         public IReadOnlyList<PublishedPost> AllPublishedPosts => allPublishedPosts;
         public bool HasMoreReports =>
@@ -340,6 +342,16 @@ namespace ProjectTruth.Core
             return true;
         }
 
+        public bool TryRevertDocument(DocumentRuntimeState document, int segmentIndex)
+        {
+            if (!IsCurrentDocument(document) || document.Printed || isGameOver || isCampaignComplete)
+                return false;
+            if (!document.TryRevert(segmentIndex))
+                return false;
+            DocumentStateChanged?.Invoke(document);
+            return true;
+        }
+
         public bool TryPrintDocument(
             DocumentRuntimeState document,
             out DocumentEvaluationResult result,
@@ -482,34 +494,6 @@ namespace ProjectTruth.Core
 
             entry.MarkAsViewed();
             return true;
-        }
-
-        public int RemoveViewedTemporaryMail()
-        {
-            int removedCount = 0;
-            for (int index = receivedMail.Count - 1; index >= 0; index--)
-            {
-                ReceivedMailEntry entry = receivedMail[index];
-                if (
-                    entry == null ||
-                    entry.Message == null ||
-                    entry.Message.KeepInArchive ||
-                    !entry.HasBeenViewed)
-                {
-                    continue;
-                }
-
-                receivedMail.RemoveAt(index);
-                removedCount++;
-                MailRemoved?.Invoke(entry);
-            }
-
-            if (removedCount > 0)
-            {
-                UnreadMailCountChanged?.Invoke(UnreadMailCount);
-            }
-
-            return removedCount;
         }
 
         public bool MarkCurrentReportSeen()

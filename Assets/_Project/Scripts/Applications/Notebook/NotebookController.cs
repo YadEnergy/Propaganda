@@ -40,6 +40,7 @@ namespace ProjectTruth.Applications.Notebook
 
         [Header("Notebook Tab Notifications")]
         [SerializeField] private NotificationBadge directivesTabBadge;
+        [SerializeField] private NotificationBadge restrictedWordsTabBadge;
         [SerializeField] private NotificationBadge narrativeTabBadge;
 
         [Header("Desktop Notification")]
@@ -54,6 +55,7 @@ namespace ProjectTruth.Applications.Notebook
         private bool baselineInitialized;
         private int acknowledgedDirectiveCount;
         private int acknowledgedDirectiveTabCount;
+        private int acknowledgedRestrictedWordsDayIndex = -1;
         private NotebookPage selectedPage = NotebookPage.State;
 
         private void OnEnable()
@@ -68,6 +70,13 @@ namespace ProjectTruth.Applications.Notebook
             if (notebookWindow != null)
             {
                 notebookWindow.BroughtToFront += HandleNotebookBroughtToFront;
+            }
+
+            if (baselineInitialized)
+            {
+                RefreshTextPages();
+                RefreshTabBadges();
+                UpdateCombinedBadge(RefreshRowsAndFindChanges().Count);
             }
         }
 
@@ -101,6 +110,7 @@ namespace ProjectTruth.Applications.Notebook
                 acknowledgedDisplayStates.Clear();
                 acknowledgedDirectiveCount = 0;
                 acknowledgedDirectiveTabCount = 0;
+                acknowledgedRestrictedWordsDayIndex = -1;
                 pendingNarrativeTabChanges.Clear();
             }
 
@@ -181,7 +191,7 @@ namespace ProjectTruth.Applications.Notebook
                 acknowledgedDirectiveTabCount = gameSession.RecordedDirectiveNotes.Count;
                 pendingNarrativeTabChanges.Clear();
                 baselineInitialized = true;
-                UpdateBadge(0);
+                UpdateCombinedBadge(0);
             }
             else
             {
@@ -280,7 +290,7 @@ namespace ProjectTruth.Applications.Notebook
 
             SnapshotAcknowledgedStates();
             acknowledgedDirectiveCount = gameSession.RecordedDirectiveNotes.Count;
-            UpdateBadge(0);
+            UpdateCombinedBadge(0);
         }
 
         private void SnapshotAcknowledgedStates()
@@ -345,7 +355,10 @@ namespace ProjectTruth.Applications.Notebook
                 : Mathf.Max(
                     0,
                     gameSession.RecordedDirectiveNotes.Count - acknowledgedDirectiveCount);
-            UpdateBadge(changedCategoryCount + newDirectiveCount);
+            UpdateBadge(
+                changedCategoryCount +
+                newDirectiveCount +
+                GetRestrictedWordsUnreadCount());
         }
 
         private void InitializePageButtons()
@@ -380,8 +393,13 @@ namespace ProjectTruth.Applications.Notebook
                 {
                     pendingNarrativeTabChanges.Clear();
                 }
+                else if (page == NotebookPage.RestrictedWords && gameSession != null)
+                {
+                    acknowledgedRestrictedWordsDayIndex = gameSession.CurrentDayIndex;
+                }
 
                 RefreshTabBadges();
+                UpdateCombinedBadge(RefreshRowsAndFindChanges().Count);
             }
         }
 
@@ -393,7 +411,29 @@ namespace ProjectTruth.Applications.Notebook
                     0,
                     gameSession.RecordedDirectiveNotes.Count - acknowledgedDirectiveTabCount);
             SetBadge(directivesTabBadge, directiveCount);
+            SetBadge(restrictedWordsTabBadge, GetRestrictedWordsUnreadCount());
             SetBadge(narrativeTabBadge, pendingNarrativeTabChanges.Count);
+        }
+
+        private int GetRestrictedWordsUnreadCount()
+        {
+            if (
+                gameSession == null ||
+                !gameSession.DocumentsWorkUnlocked ||
+                gameSession.CurrentDirective == null ||
+                gameSession.CurrentDirective.LanguageRules.Count == 0 ||
+                acknowledgedRestrictedWordsDayIndex == gameSession.CurrentDayIndex)
+            {
+                return 0;
+            }
+
+            foreach (DirectiveDefinition directive in gameSession.RecordedDirectiveNotes)
+            {
+                if (directive == gameSession.CurrentDirective)
+                    return 1;
+            }
+
+            return 0;
         }
 
         private static void SetBadge(NotificationBadge badge, int count)

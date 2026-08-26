@@ -12,7 +12,12 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private Button button;
         [SerializeField] private GameObject enabledVisual;
         [SerializeField] private GameObject disabledVisual;
+        [SerializeField] private Image incompleteVisualImage;
         [SerializeField] private RectTransform animatedRoot;
+
+        [Header("Selection Progress Presentation")]
+        [SerializeField] private Color noSelectionColor = new Color32(132, 137, 132, 255);
+        [SerializeField] private Color partialSelectionColor = new Color32(210, 169, 67, 255);
 
         [Header("Availability Presentation")]
         [SerializeField, Min(0f)] private float emphasisDuration = 0.16f;
@@ -36,11 +41,24 @@ namespace ProjectTruth.Applications.Browser
 
         public void SetAvailable(bool isAvailable)
         {
-            bool becameAvailable = !available && isAvailable;
-            available = isAvailable;
+            SetSelectionState(isAvailable, isAvailable);
+        }
+
+        public void SetSelectionState(bool hasAnySelection, bool isComplete)
+        {
+            bool becameAvailable = !available && isComplete;
+            available = isComplete;
             button.interactable = true;
             enabledVisual.SetActive(available);
             disabledVisual.SetActive(!available);
+            if (incompleteVisualImage == null && disabledVisual != null)
+            {
+                incompleteVisualImage = disabledVisual.GetComponent<Image>();
+            }
+            if (incompleteVisualImage != null)
+                incompleteVisualImage.color = hasAnySelection
+                    ? partialSelectionColor
+                    : noSelectionColor;
 
             emphasisTween?.Kill();
             animatedRoot.localScale = Vector3.one;

@@ -41,6 +41,8 @@ namespace ProjectTruth.Applications.Mail
 
         [Header("Desktop Notification")]
         [SerializeField] private NotificationBadge notificationBadge;
+        [SerializeField] private NotificationBadge generalCategoryBadge;
+        [SerializeField] private NotificationBadge importantCategoryBadge;
 
         [Header("Presentation")]
         [SerializeField, Min(0f)] private float detailFadeDuration = 0.14f;
@@ -74,12 +76,10 @@ namespace ProjectTruth.Applications.Mail
 
             gameSession.MailReceived += HandleMailReceived;
             gameSession.MailReadStateChanged += HandleReadStateChanged;
-            gameSession.MailRemoved += HandleMailRemoved;
             gameSession.UnreadMailCountChanged += HandleUnreadCountChanged;
-            if (mailWindow != null)
-            {
-                mailWindow.Closed += HandleMailWindowClosed;
-            }
+            SynchronizeInbox();
+            RefreshCategoryPresentation();
+            RefreshNotificationBadges();
         }
 
         private void Start()
@@ -87,7 +87,7 @@ namespace ProjectTruth.Applications.Mail
             SynchronizeInbox();
             ShowNoSelection();
             RefreshCategoryPresentation();
-            UpdateNotificationBadge(gameSession == null ? 0 : gameSession.UnreadMailCount);
+            RefreshNotificationBadges();
         }
 
         private void OnDisable()
@@ -96,13 +96,7 @@ namespace ProjectTruth.Applications.Mail
             {
                 gameSession.MailReceived -= HandleMailReceived;
                 gameSession.MailReadStateChanged -= HandleReadStateChanged;
-                gameSession.MailRemoved -= HandleMailRemoved;
                 gameSession.UnreadMailCountChanged -= HandleUnreadCountChanged;
-            }
-
-            if (mailWindow != null)
-            {
-                mailWindow.Closed -= HandleMailWindowClosed;
             }
 
             KillDetailTween();
@@ -126,15 +120,20 @@ namespace ProjectTruth.Applications.Mail
             }
 
             IReadOnlyList<ReceivedMailEntry> receivedMail = gameSession.ReceivedMail;
+            int siblingIndex = 0;
             for (int index = receivedMail.Count - 1; index >= 0; index--)
             {
-                EnsureRow(receivedMail[index], false);
+                ReceivedMailEntry entry = receivedMail[index];
+                EnsureRow(entry, false);
+                if (entry != null && rows.TryGetValue(entry, out MailMessageListItemView row))
+                    row.transform.SetSiblingIndex(siblingIndex++);
             }
         }
 
         private void HandleMailReceived(ReceivedMailEntry entry)
         {
             EnsureRow(entry, true);
+            RefreshNotificationBadges();
         }
 
         private void HandleReadStateChanged(ReceivedMailEntry entry)
@@ -147,32 +146,7 @@ namespace ProjectTruth.Applications.Mail
 
         private void HandleUnreadCountChanged(int count)
         {
-            UpdateNotificationBadge(count);
-        }
-
-        private void HandleMailRemoved(ReceivedMailEntry entry)
-        {
-            if (entry == null || !rows.TryGetValue(entry, out MailMessageListItemView row))
-            {
-                return;
-            }
-
-            rows.Remove(entry);
-            if (row != null)
-            {
-                row.gameObject.SetActive(false);
-                Destroy(row.gameObject);
-            }
-
-            if (selectedEntry == entry)
-            {
-                ShowNoSelection();
-            }
-        }
-
-        private void HandleMailWindowClosed()
-        {
-            gameSession.RemoveViewedTemporaryMail();
+            RefreshNotificationBadges();
         }
 
         private void EnsureRow(ReceivedMailEntry entry, bool placeFirst)
@@ -313,22 +287,34 @@ namespace ProjectTruth.Applications.Mail
             detailContent.SetActive(false);
         }
 
-        private void UpdateNotificationBadge(int unreadCount)
+        private void RefreshNotificationBadges()
         {
-            if (notificationBadge == null)
+            int generalUnread = 0;
+            int importantUnread = 0;
+            if (gameSession != null)
             {
-                return;
+                foreach (ReceivedMailEntry entry in gameSession.ReceivedMail)
+                {
+                    if (entry == null || entry.Message == null || entry.IsRead)
+                        continue;
+                    if (BelongsToCategory(entry, MailInboxCategory.Important))
+                        importantUnread++;
+                    else
+                        generalUnread++;
+                }
             }
 
-            notificationBadge.SetCount(unreadCount);
-            if (unreadCount > 0)
-            {
-                notificationBadge.Show();
-            }
-            else
-            {
-                notificationBadge.Hide();
-            }
+            SetBadge(generalCategoryBadge, generalUnread);
+            SetBadge(importantCategoryBadge, importantUnread);
+            SetBadge(notificationBadge, generalUnread + importantUnread);
+        }
+
+        private static void SetBadge(NotificationBadge badge, int count)
+        {
+            if (badge == null)
+                return;
+            badge.SetCount(count);
+            if (count > 0) badge.Show(); else badge.Hide();
         }
 
         private void PlayDetailFade()

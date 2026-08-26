@@ -478,6 +478,8 @@ namespace ProjectTruth.Editor
             serializedView.FindProperty("button").objectReferenceValue = button;
             serializedView.FindProperty("enabledVisual").objectReferenceValue = enabled;
             serializedView.FindProperty("disabledVisual").objectReferenceValue = disabled;
+            serializedView.FindProperty("incompleteVisualImage").objectReferenceValue =
+                disabled.GetComponent<Image>();
             serializedView.FindProperty("animatedRoot").objectReferenceValue = rootRect;
             serializedView.ApplyModifiedPropertiesWithoutUndo();
         }

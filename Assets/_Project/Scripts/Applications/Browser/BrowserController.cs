@@ -46,7 +46,7 @@ namespace ProjectTruth.Applications.Browser
             if (gameSession != null)
             {
                 gameSession.ReportChanged += HandleReportChanged;
-                gameSession.CurrentReportSeenChanged += HandleReportSeenChanged;
+                RefreshNotifications();
             }
 
             if (browserWindow != null)
@@ -80,7 +80,6 @@ namespace ProjectTruth.Applications.Browser
             if (gameSession != null)
             {
                 gameSession.ReportChanged -= HandleReportChanged;
-                gameSession.CurrentReportSeenChanged -= HandleReportSeenChanged;
             }
 
             if (browserWindow != null)
@@ -182,14 +181,6 @@ namespace ProjectTruth.Applications.Browser
             MarkVisibleReportSeen();
         }
 
-        private void HandleReportSeenChanged(bool seen)
-        {
-            if (initialized)
-            {
-                RefreshNotifications();
-            }
-        }
-
         private void HandlePublicationSucceeded()
         {
             publicWebsiteController.RefreshAfterPublication();
@@ -211,14 +202,11 @@ namespace ProjectTruth.Applications.Browser
 
         private void RefreshNotifications()
         {
-            bool incomingReportNotification =
-                gameSession != null &&
-                gameSession.CurrentReport != null &&
-                !gameSession.CurrentReportSeen;
-
-            SetBadge(incomingTabBadge, incomingReportNotification ? 1 : 0);
-
-            SetBadge(desktopBadge, incomingReportNotification ? 1 : 0);
+            int remainingReports = gameSession == null
+                ? 0
+                : gameSession.RemainingReportsToday;
+            SetBadge(incomingTabBadge, remainingReports);
+            SetBadge(desktopBadge, remainingReports);
         }
 
         private CanvasGroup GetCanvasGroup(BrowserTab tab)

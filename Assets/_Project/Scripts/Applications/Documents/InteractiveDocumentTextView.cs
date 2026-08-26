@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using DG.Tweening;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using TMPro;
@@ -13,9 +14,13 @@ namespace ProjectTruth.Applications.Documents
     public sealed class InteractiveDocumentTextView : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private TMP_Text documentText;
+        [SerializeField] private Color editedBackgroundTint = new Color32(176, 62, 57, 82);
+        [SerializeField] private Color editedRedactionAccent = new Color32(176, 62, 57, 220);
+        [SerializeField, Min(0f)] private float editedTransitionDuration = 0.12f;
 
         private DocumentRuntimeState runtimeState;
         private Action<int> segmentClicked;
+        private Tween editedTransitionTween;
 
         public TMP_Text DocumentText => documentText;
 
@@ -27,6 +32,18 @@ namespace ProjectTruth.Applications.Documents
                 return;
             documentText.richText = true;
             documentText.text = BuildDisplayText(state);
+            editedTransitionTween?.Kill();
+            if (editedTransitionDuration > 0f && gameObject.activeInHierarchy)
+            {
+                Color color = documentText.color;
+                const float targetAlpha = 1f;
+                color.a = targetAlpha * 0.86f;
+                documentText.color = color;
+                editedTransitionTween = documentText
+                    .DOFade(targetAlpha, editedTransitionDuration)
+                    .SetUpdate(true)
+                    .OnComplete(() => editedTransitionTween = null);
+            }
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -50,7 +67,7 @@ namespace ProjectTruth.Applications.Documents
             }
         }
 
-        private static string BuildDisplayText(DocumentRuntimeState state)
+        private string BuildDisplayText(DocumentRuntimeState state)
         {
             if (state?.Definition == null)
                 return string.Empty;
@@ -70,6 +87,9 @@ namespace ProjectTruth.Applications.Documents
                     continue;
                 }
 
+                builder.Append("<link=\"segment:");
+                builder.Append(index);
+                builder.Append("\">");
                 switch (state.GetSegmentState(index))
                 {
                     case DocumentSegmentEditState.Replaced:
@@ -80,25 +100,39 @@ namespace ProjectTruth.Applications.Documents
                         {
                             replacement = segment.RequiredLanguageRule.ReplacementText;
                         }
+                        builder.Append("<mark=#");
+                        builder.Append(ColorUtility.ToHtmlStringRGBA(editedBackgroundTint));
+                        builder.Append(">");
                         builder.Append(Escape(string.IsNullOrWhiteSpace(replacement)
                             ? segment.Text
                             : replacement));
+                        builder.Append("</mark>");
                         break;
                     case DocumentSegmentEditState.Redacted:
-                        builder.Append("<mark=#000000FF><color=#00000000>");
+                        builder.Append("<u color=#");
+                        builder.Append(ColorUtility.ToHtmlStringRGBA(editedRedactionAccent));
+                        builder.Append("><mark=#000000FF><color=#00000000>");
                         builder.Append(escapedOriginal);
-                        builder.Append("</color></mark>");
+                        builder.Append("</color></mark></u>");
                         break;
                     default:
-                        builder.Append("<link=\"segment:");
-                        builder.Append(index);
-                        builder.Append("\">");
                         builder.Append(escapedOriginal);
-                        builder.Append("</link>");
                         break;
                 }
+                builder.Append("</link>");
             }
             return builder.ToString();
+        }
+
+        private void OnValidate()
+        {
+            editedTransitionDuration = Mathf.Max(0f, editedTransitionDuration);
+        }
+
+        private void OnDisable()
+        {
+            editedTransitionTween?.Kill();
+            editedTransitionTween = null;
         }
 
         private static string Escape(string value)

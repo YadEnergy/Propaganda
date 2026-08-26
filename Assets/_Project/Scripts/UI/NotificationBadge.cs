@@ -27,6 +27,9 @@ namespace ProjectTruth.UI
 
         private Sequence presentationTween;
         private bool initialized;
+        private bool hasVisibilityRequest;
+        private bool requestedVisible;
+        private bool countAssigned;
         private int count;
 
         public bool IsVisible => gameObject.activeSelf && canvasGroup != null && canvasGroup.alpha > 0f;
@@ -35,9 +38,17 @@ namespace ProjectTruth.UI
         private void Awake()
         {
             InitializeIfNeeded();
-            SetCount(initialCount);
+            if (!countAssigned)
+            {
+                SetCount(initialCount);
+            }
 
-            if (visibleOnStart)
+            if (!hasVisibilityRequest)
+            {
+                requestedVisible = visibleOnStart;
+            }
+
+            if (requestedVisible)
             {
                 ApplyVisibleVisuals();
             }
@@ -61,6 +72,8 @@ namespace ProjectTruth.UI
         public void Show()
         {
             InitializeIfNeeded();
+            hasVisibilityRequest = true;
+            requestedVisible = true;
             if (IsVisible && presentationTween == null)
             {
                 return;
@@ -74,6 +87,12 @@ namespace ProjectTruth.UI
                 ApplyHiddenVisuals();
             }
 
+            if (!gameObject.activeInHierarchy)
+            {
+                ApplyVisibleVisuals();
+                return;
+            }
+
             presentationTween = DOTween.Sequence()
                 .SetUpdate(true)
                 .Join(canvasGroup.DOFade(1f, showDuration).SetEase(showEase))
@@ -83,13 +102,22 @@ namespace ProjectTruth.UI
 
         public void Hide()
         {
+            InitializeIfNeeded();
+            hasVisibilityRequest = true;
+            requestedVisible = false;
             if (!gameObject.activeSelf)
             {
+                ApplyHiddenVisuals();
                 return;
             }
 
-            InitializeIfNeeded();
             KillPresentationTween();
+            if (!gameObject.activeInHierarchy)
+            {
+                ApplyHiddenVisuals();
+                gameObject.SetActive(false);
+                return;
+            }
             presentationTween = DOTween.Sequence()
                 .SetUpdate(true)
                 .Join(canvasGroup.DOFade(0f, hideDuration).SetEase(hideEase))
@@ -105,6 +133,7 @@ namespace ProjectTruth.UI
         public void SetCount(int value)
         {
             InitializeIfNeeded();
+            countAssigned = true;
             count = Mathf.Max(0, value);
             countText.text = showNumericCount ? count.ToString() : string.Empty;
         }

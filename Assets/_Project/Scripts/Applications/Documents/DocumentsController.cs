@@ -13,8 +13,10 @@ namespace ProjectTruth.Applications.Documents
     {
         private enum EditingTool
         {
+            None,
             Pencil,
-            Redaction
+            Redaction,
+            Revert
         }
 
         [Header("Runtime State")]
@@ -33,11 +35,15 @@ namespace ProjectTruth.Applications.Documents
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text metadataText;
         [SerializeField] private InteractiveDocumentTextView documentTextView;
+        [SerializeField] private DocumentCursorRegion cursorRegion;
+        [SerializeField] private CursorController cursorController;
         [SerializeField] private ScrollRect documentScroll;
         [SerializeField] private Button pencilButton;
         [SerializeField] private Button redactionButton;
+        [SerializeField] private Button revertButton;
         [SerializeField] private Image pencilSelectedVisual;
         [SerializeField] private Image redactionSelectedVisual;
+        [SerializeField] private Image revertSelectedVisual;
         [SerializeField] private Button printButton;
         [SerializeField] private Button backButton;
 
@@ -53,17 +59,21 @@ namespace ProjectTruth.Applications.Documents
         private readonly Dictionary<DocumentRuntimeState, DocumentSheetCardView> cards =
             new Dictionary<DocumentRuntimeState, DocumentSheetCardView>();
         private DocumentRuntimeState activeDocument;
-        private EditingTool activeTool = EditingTool.Pencil;
+        private EditingTool activeTool = EditingTool.None;
+        private bool pointerInsideEditableArea;
         private Tween pencilTween;
         private Tween redactionTween;
+        private Tween revertTween;
         private Tween editFeedbackTween;
 
         private void Awake()
         {
             pencilButton?.onClick.AddListener(SelectPencil);
             redactionButton?.onClick.AddListener(SelectRedaction);
+            revertButton?.onClick.AddListener(SelectRevert);
             printButton?.onClick.AddListener(PrintActiveDocument);
             backButton?.onClick.AddListener(ShowList);
+            cursorRegion?.Bind(HandleCursorRegionChanged);
         }
 
         private void OnEnable()
@@ -72,9 +82,14 @@ namespace ProjectTruth.Applications.Documents
             {
                 gameSession.CurrentDocumentsChanged += HandleCurrentDocumentsChanged;
                 gameSession.DocumentStateChanged += HandleDocumentStateChanged;
+                gameSession.GameOver += HandleGameOver;
+                gameSession.CampaignCompleted += HandleCampaignCompleted;
             }
             if (documentsWindow != null)
+            {
                 documentsWindow.Opened += HandleWindowOpened;
+                documentsWindow.Closed += HandleWindowClosed;
+            }
         }
 
         private void Start()
@@ -90,9 +105,15 @@ namespace ProjectTruth.Applications.Documents
             {
                 gameSession.CurrentDocumentsChanged -= HandleCurrentDocumentsChanged;
                 gameSession.DocumentStateChanged -= HandleDocumentStateChanged;
+                gameSession.GameOver -= HandleGameOver;
+                gameSession.CampaignCompleted -= HandleCampaignCompleted;
             }
             if (documentsWindow != null)
+            {
                 documentsWindow.Opened -= HandleWindowOpened;
+                documentsWindow.Closed -= HandleWindowClosed;
+            }
+            ResetToolSelection(false);
             KillTweens();
         }
 
@@ -101,15 +122,17 @@ namespace ProjectTruth.Applications.Documents
             KillTweens();
             pencilButton?.onClick.RemoveListener(SelectPencil);
             redactionButton?.onClick.RemoveListener(SelectRedaction);
+            revertButton?.onClick.RemoveListener(SelectRevert);
             printButton?.onClick.RemoveListener(PrintActiveDocument);
             backButton?.onClick.RemoveListener(ShowList);
+            cursorRegion?.Bind(null);
+            cursorController?.RestoreDefault();
         }
 
         public void ResetPresentationForNewDay()
         {
             activeDocument = null;
-            activeTool = EditingTool.Pencil;
-            ApplyToolPresentation(false);
+            ResetToolSelection(false);
             RebuildCards();
             ShowList();
         }
@@ -118,6 +141,21 @@ namespace ProjectTruth.Applications.Documents
         {
             RebuildCards();
             ShowList();
+        }
+
+        private void HandleWindowClosed()
+        {
+            ResetToolSelection(false);
+        }
+
+        private void HandleGameOver(GameFailureReason reason)
+        {
+            ResetToolSelection(false);
+        }
+
+        private void HandleCampaignCompleted()
+        {
+            ResetToolSelection(false);
         }
 
         private void HandleCurrentDocumentsChanged()
@@ -175,8 +213,7 @@ namespace ProjectTruth.Applications.Documents
                 return;
             activeDocument = state;
             gameSession.MarkDocumentOpened(state);
-            activeTool = EditingTool.Pencil;
-            ApplyToolPresentation(false);
+            ResetToolSelection(false);
             listRoot?.SetActive(false);
             editorRoot?.SetActive(true);
             RefreshEditor();
@@ -184,6 +221,7 @@ namespace ProjectTruth.Applications.Documents
 
         private void ShowList()
         {
+            ResetToolSelection(false);
             activeDocument = null;
             editorRoot?.SetActive(false);
             listRoot?.SetActive(true);
@@ -210,10 +248,28 @@ namespace ProjectTruth.Applications.Documents
         {
             if (activeDocument == null || gameSession == null)
                 return;
-            DocumentSegmentEditState state = activeTool == EditingTool.Pencil
-                ? DocumentSegmentEditState.Replaced
-                : DocumentSegmentEditState.Redacted;
-            if (!gameSession.TryEditDocument(activeDocument, segmentIndex, state))
+            bool changed;
+            switch (activeTool)
+            {
+                case EditingTool.Pencil:
+                    changed = gameSession.TryEditDocument(
+                        activeDocument,
+                        segmentIndex,
+                        DocumentSegmentEditState.Replaced);
+                    break;
+                case EditingTool.Redaction:
+                    changed = gameSession.TryEditDocument(
+                        activeDocument,
+                        segmentIndex,
+                        DocumentSegmentEditState.Redacted);
+                    break;
+                case EditingTool.Revert:
+                    changed = gameSession.TryRevertDocument(activeDocument, segmentIndex);
+                    break;
+                default:
+                    return;
+            }
+            if (!changed)
                 return;
             RefreshEditor();
             PlayEditFeedback();
@@ -236,22 +292,35 @@ namespace ProjectTruth.Applications.Documents
         {
             activeTool = EditingTool.Pencil;
             ApplyToolPresentation(true);
+            RefreshCursor();
         }
 
         private void SelectRedaction()
         {
             activeTool = EditingTool.Redaction;
             ApplyToolPresentation(true);
+            RefreshCursor();
+        }
+
+        private void SelectRevert()
+        {
+            activeTool = EditingTool.Revert;
+            ApplyToolPresentation(true);
+            RefreshCursor();
         }
 
         private void ApplyToolPresentation(bool animate)
         {
             pencilTween?.Kill();
             redactionTween?.Kill();
+            revertTween?.Kill();
             Color pencilColor = activeTool == EditingTool.Pencil
                 ? toolSelectedColor
                 : toolUnselectedColor;
             Color redactionColor = activeTool == EditingTool.Redaction
+                ? toolSelectedColor
+                : toolUnselectedColor;
+            Color revertColor = activeTool == EditingTool.Revert
                 ? toolSelectedColor
                 : toolUnselectedColor;
             if (animate && toolFadeDuration > 0f)
@@ -260,11 +329,55 @@ namespace ProjectTruth.Applications.Documents
                     .SetUpdate(true).OnComplete(() => pencilTween = null);
                 redactionTween = redactionSelectedVisual?.DOColor(redactionColor, toolFadeDuration)
                     .SetUpdate(true).OnComplete(() => redactionTween = null);
+                revertTween = revertSelectedVisual?.DOColor(revertColor, toolFadeDuration)
+                    .SetUpdate(true).OnComplete(() => revertTween = null);
             }
             else
             {
                 if (pencilSelectedVisual != null) pencilSelectedVisual.color = pencilColor;
                 if (redactionSelectedVisual != null) redactionSelectedVisual.color = redactionColor;
+                if (revertSelectedVisual != null) revertSelectedVisual.color = revertColor;
+            }
+        }
+
+        private void HandleCursorRegionChanged(bool inside)
+        {
+            pointerInsideEditableArea = inside && editorRoot != null && editorRoot.activeInHierarchy;
+            RefreshCursor();
+        }
+
+        private void ResetToolSelection(bool animate)
+        {
+            activeTool = EditingTool.None;
+            pointerInsideEditableArea = false;
+            ApplyToolPresentation(animate);
+            cursorController?.RestoreDefault();
+        }
+
+        private void RefreshCursor()
+        {
+            if (cursorController == null)
+                return;
+            if (!pointerInsideEditableArea || activeTool == EditingTool.None)
+            {
+                cursorController.RestoreDefault();
+                return;
+            }
+
+            switch (activeTool)
+            {
+                case EditingTool.Pencil:
+                    cursorController.Apply(ContextCursorType.Pencil);
+                    break;
+                case EditingTool.Redaction:
+                    cursorController.Apply(ContextCursorType.Redaction);
+                    break;
+                case EditingTool.Revert:
+                    cursorController.Apply(ContextCursorType.Revert);
+                    break;
+                default:
+                    cursorController.RestoreDefault();
+                    break;
             }
         }
 
@@ -299,9 +412,11 @@ namespace ProjectTruth.Applications.Documents
         {
             pencilTween?.Kill();
             redactionTween?.Kill();
+            revertTween?.Kill();
             editFeedbackTween?.Kill();
             pencilTween = null;
             redactionTween = null;
+            revertTween = null;
             editFeedbackTween = null;
         }
 

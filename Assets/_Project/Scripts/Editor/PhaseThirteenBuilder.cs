@@ -15,7 +15,7 @@ namespace ProjectTruth.Editor
             EditorApplication.delayCall += Build;
         }
 
-        [MenuItem("Tools/Project Truth/Build Phase 13 Documents & Language Compliance")]
+        [MenuItem("Tools/Project Truth/Build Phase 13.1 Document & Notification Polish")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -30,8 +30,8 @@ namespace ProjectTruth.Editor
                 if (errors == 0)
                 {
                     Debug.Log(
-                        "[ProjectTruth] Phase 13 Documents application, language policy content, " +
-                        "runtime scheduling, and Notebook integration are present and validated.");
+                        "[ProjectTruth] Phase 13.1 document tools, contextual cursor, permanent Mail, " +
+                        "and notification semantics are present; Phase 13 content remains validated.");
                 }
                 else
                 {

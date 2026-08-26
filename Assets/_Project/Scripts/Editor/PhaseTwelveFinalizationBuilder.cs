@@ -507,9 +507,8 @@ namespace ProjectTruth.Editor
                 session.MarkMailAsViewed(temporaryWarning);
                 errors += Require(session.ReceivedMail.Contains(temporaryWarning),
                     "Viewing temporary warning Mail must not remove it immediately.");
-                errors += Require(session.RemoveViewedTemporaryMail() == 1 &&
-                    !session.ReceivedMail.Contains(temporaryWarning),
-                    "Viewed temporary warning Mail must be removed on close cleanup.");
+                errors += Require(session.ReceivedMail.Contains(temporaryWarning),
+                    "Viewed Mail must remain permanently archived after close cleanup.");
 
                 session.StartNewGame();
                 initialMail = session.ReceivedMail.Count;

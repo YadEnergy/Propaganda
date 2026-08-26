@@ -81,6 +81,28 @@ namespace ProjectTruth.Core
             return true;
         }
 
+        public bool TryRevert(int segmentIndex)
+        {
+            if (
+                printed ||
+                definition == null ||
+                segmentIndex < 0 ||
+                segmentIndex >= definition.ContentSegments.Count ||
+                segmentIndex >= segmentStates.Count ||
+                segmentStates[segmentIndex] == DocumentSegmentEditState.Original)
+            {
+                return false;
+            }
+
+            DocumentTextSegmentData segment = definition.ContentSegments[segmentIndex];
+            if (segment == null || !segment.Interactive)
+                return false;
+
+            opened = true;
+            segmentStates[segmentIndex] = DocumentSegmentEditState.Original;
+            return true;
+        }
+
         internal bool MarkPrinted()
         {
             if (printed)

@@ -169,7 +169,7 @@ namespace ProjectTruth.Applications.Browser
 
         private void RefreshPublishAvailability()
         {
-            publishButton.SetAvailable(IsComplete());
+            publishButton.SetSelectionState(selections.Count > 0, IsComplete());
         }
 
         private void ClearSections()

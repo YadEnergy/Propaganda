@@ -377,7 +377,8 @@ namespace ProjectTruth.Editor
                 "We trust that you will treat these expanded responsibilities as evidence of the Ministry's " +
                 "confidence in your judgment.";
             so.FindProperty("footerText").stringValue =
-                "PERSONNEL AND WORKFORCE ALLOCATION OFFICE\nMinistry Internal Communication\n" +
+                "PERSONNEL AND WORKFORCE ALLOCATION OFFICE\nMinistry of Truth\n" +
+                "Ministry Internal Communication\n" +
                 "Unauthorized disclosure is prohibited.";
             so.FindProperty("keepInArchive").boolValue = true;
             so.ApplyModifiedPropertiesWithoutUndo();

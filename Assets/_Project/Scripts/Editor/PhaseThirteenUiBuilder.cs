@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
+using ProjectTruth.Applications.Browser;
 using ProjectTruth.Applications.Documents;
+using ProjectTruth.Applications.Mail;
 using ProjectTruth.Applications.Notebook;
 using ProjectTruth.Core;
 using ProjectTruth.UI;
@@ -23,6 +25,12 @@ namespace ProjectTruth.Editor
         private const string DesktopIconPath = "Assets/_Project/Prefabs/UI/DesktopAppIcon.prefab";
         private const string NotebookWindowPath =
             "Assets/_Project/Prefabs/Applications/NotebookWindow.prefab";
+        private const string MailWindowPath =
+            "Assets/_Project/Prefabs/Applications/MailWindow.prefab";
+        private const string BrowserWindowPath =
+            "Assets/_Project/Prefabs/Applications/BrowserWindow.prefab";
+        private const string NotificationBadgePath =
+            "Assets/_Project/Prefabs/UI/NotificationBadge.prefab";
         private const string MainScenePath = "Assets/_Project/Scenes/MainGame.unity";
 
         private static readonly Color Paper = new Color32(225, 224, 207, 255);
@@ -38,6 +46,8 @@ namespace ProjectTruth.Editor
         {
             BuildDocumentCardPrefab();
             BuildDocumentsWindowPrefab();
+            UpgradeBrowserPrefab();
+            UpgradeMailPrefab();
             UpgradeNotebookPrefab();
             AssetDatabase.SaveAssets();
             WireScene();
@@ -252,8 +262,9 @@ namespace ProjectTruth.Editor
                 Ink,
                 FontStyles.Bold);
             SetTopStretch(tools.rectTransform, 12f, 13f, 12f, 28f);
-            CreateToolButton(toolbar.transform, "PencilButton", "PENCIL\nREPLACE", 58f);
-            CreateToolButton(toolbar.transform, "RedactionButton", "REDACT\nCENSOR", 150f);
+            CreateToolButton(toolbar.transform, "PencilButton", "PENCIL", 58f);
+            CreateToolButton(toolbar.transform, "RedactionButton", "REDACT", 150f);
+            CreateToolButton(toolbar.transform, "RevertButton", "REVERT", 242f);
 
             TMP_Text editorTitle = CreateText(
                 editor.transform,
@@ -278,6 +289,7 @@ namespace ProjectTruth.Editor
             Stretch(viewport.GetComponent<RectTransform>());
             viewport.GetComponent<Image>().color = Color.white;
             viewport.GetComponent<Mask>().showMaskGraphic = false;
+            viewport.AddComponent<DocumentCursorRegion>();
             GameObject content = CreateUiObject(
                 "PaperContent",
                 typeof(VerticalLayoutGroup),
@@ -375,6 +387,13 @@ namespace ProjectTruth.Editor
                 Transform restricted = tabs.Find("RestrictedWordsButton");
                 if (restricted == null)
                     restricted = CreateNotebookTab(tabs, "RestrictedWordsButton", "RESTRICTED WORDS").transform;
+                EnsureNotificationBadge(
+                    tabs.Find("DirectivesButton"),
+                    "DirectivesNotificationBadge");
+                EnsureNotificationBadge(restricted, "RestrictedWordsNotificationBadge");
+                EnsureNotificationBadge(
+                    tabs.Find("StateButton"),
+                    "NarrativeNotificationBadge");
                 Transform restrictedPage = pages.Find("RestrictedWordsPage");
                 if (restrictedPage == null)
                     restrictedPage = CreateTextPage(
@@ -396,6 +415,62 @@ namespace ProjectTruth.Editor
                 SetSibling(pages.Find("StatePage"), 2);
                 SetSibling(pages.Find("PersonalPage"), 3);
                 PrefabUtility.SaveAsPrefabAsset(root, NotebookWindowPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void UpgradeMailPrefab()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(MailWindowPath);
+            try
+            {
+                Transform categoryBar = root.transform.Find(
+                    "ContentRoot/MailLayout/InboxPanel/CategoryBar");
+                if (categoryBar == null)
+                {
+                    Debug.LogError("Phase 13.1 requires the existing Mail category bar.");
+                    return;
+                }
+
+                EnsureNotificationBadge(
+                    categoryBar.Find("GeneralButton"),
+                    "GeneralNotificationBadge");
+                EnsureNotificationBadge(
+                    categoryBar.Find("ImportantButton"),
+                    "ImportantNotificationBadge");
+                PrefabUtility.SaveAsPrefabAsset(root, MailWindowPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void UpgradeBrowserPrefab()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(BrowserWindowPath);
+            try
+            {
+                Transform publish = root.transform.Find(
+                    "ContentRoot/BrowserContent/TabContent/EditorRoot/" +
+                    "EditorScroll/Viewport/Content/PublishButton");
+                PublishButtonView view = publish?.GetComponent<PublishButtonView>();
+                if (publish == null || view == null)
+                {
+                    Debug.LogError("Phase 13.1 requires the existing Browser Publish button.");
+                    return;
+                }
+
+                SerializedObject so = new SerializedObject(view);
+                SetObject(
+                    so,
+                    "incompleteVisualImage",
+                    publish.Find("DisabledVisual")?.GetComponent<Image>());
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.SaveAsPrefabAsset(root, BrowserWindowPath);
             }
             finally
             {
@@ -434,6 +509,7 @@ namespace ProjectTruth.Editor
             ConfigureIconPosition(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
             ConfigureIconPosition(desktop.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
             WireDocumentsController(icon, documentWindow, session);
+            WireMailController(desktop, windows);
             WireNotebookController(desktop, windows, session);
             WireDayFlow(systems, windows, icon);
             WireWorkArea(windows);
@@ -506,14 +582,20 @@ namespace ProjectTruth.Editor
             SetObject(so, "titleText", paper.Find("Viewport/PaperContent/TitleText").GetComponent<TMP_Text>());
             SetObject(so, "metadataText", paper.Find("Viewport/PaperContent/MetadataText").GetComponent<TMP_Text>());
             SetObject(so, "documentTextView", paper.Find("Viewport/PaperContent/DocumentBodyText").GetComponent<InteractiveDocumentTextView>());
+            SetObject(so, "cursorRegion", paper.Find("Viewport").GetComponent<DocumentCursorRegion>());
             SetObject(so, "documentScroll", paper.GetComponent<ScrollRect>());
             SetObject(so, "pencilButton", editor.Find("ToolsPanel/PencilButton").GetComponent<Button>());
             SetObject(so, "redactionButton", editor.Find("ToolsPanel/RedactionButton").GetComponent<Button>());
+            SetObject(so, "revertButton", editor.Find("ToolsPanel/RevertButton").GetComponent<Button>());
             SetObject(so, "pencilSelectedVisual", editor.Find("ToolsPanel/PencilButton").GetComponent<Image>());
             SetObject(so, "redactionSelectedVisual", editor.Find("ToolsPanel/RedactionButton").GetComponent<Image>());
+            SetObject(so, "revertSelectedVisual", editor.Find("ToolsPanel/RevertButton").GetComponent<Image>());
             SetObject(so, "printButton", editor.Find("PrintButton").GetComponent<Button>());
             SetObject(so, "backButton", editor.Find("BackButton").GetComponent<Button>());
             SetObject(so, "desktopBadge", icon.NotificationBadge);
+            CursorController cursor = icon.GetComponent<CursorController>();
+            if (cursor == null) cursor = icon.gameObject.AddComponent<CursorController>();
+            SetObject(so, "cursorController", cursor);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             CanvasGroup group = icon.GetComponent<CanvasGroup>();
@@ -525,6 +607,26 @@ namespace ProjectTruth.Editor
             SetObject(unlockSo, "iconCanvasGroup", group);
             SetObject(unlockSo, "desktopIcon", icon);
             unlockSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireMailController(RectTransform desktop, RectTransform windows)
+        {
+            MailController controller = desktop.Find("MailIcon")?.GetComponent<MailController>();
+            Transform categories = windows.Find(
+                "MailWindow/ContentRoot/MailLayout/InboxPanel/CategoryBar");
+            if (controller == null || categories == null) return;
+            SerializedObject so = new SerializedObject(controller);
+            SetObject(
+                so,
+                "generalCategoryBadge",
+                categories.Find("GeneralButton/GeneralNotificationBadge")
+                    ?.GetComponent<NotificationBadge>());
+            SetObject(
+                so,
+                "importantCategoryBadge",
+                categories.Find("ImportantButton/ImportantNotificationBadge")
+                    ?.GetComponent<NotificationBadge>());
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void WireNotebookController(
@@ -550,6 +652,9 @@ namespace ProjectTruth.Editor
             SetObject(so, "directivesText", pages.Find("DirectivesPage/Scroll/Viewport/Content/DirectivesText")?.GetComponent<TMP_Text>());
             SetObject(so, "restrictedWordsText", pages.Find("RestrictedWordsPage/Scroll/Viewport/Content/RestrictedWordsText")?.GetComponent<TMP_Text>());
             SetObject(so, "personalText", pages.Find("PersonalPage/Scroll/Viewport/Content/PersonalText")?.GetComponent<TMP_Text>());
+            SetObject(so, "directivesTabBadge", tabs.Find("DirectivesButton/DirectivesNotificationBadge")?.GetComponent<NotificationBadge>());
+            SetObject(so, "restrictedWordsTabBadge", tabs.Find("RestrictedWordsButton/RestrictedWordsNotificationBadge")?.GetComponent<NotificationBadge>());
+            SetObject(so, "narrativeTabBadge", tabs.Find("StateButton/NarrativeNotificationBadge")?.GetComponent<NotificationBadge>());
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -612,6 +717,29 @@ namespace ProjectTruth.Editor
             SetObject(so, "unselectedVisual", unselected);
             so.ApplyModifiedPropertiesWithoutUndo();
             return root;
+        }
+
+        private static void EnsureNotificationBadge(Transform parent, string badgeName)
+        {
+            if (parent == null || parent.Find(badgeName) != null)
+                return;
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(NotificationBadgePath);
+            if (prefab == null)
+            {
+                Debug.LogError("Phase 13.1 requires the NotificationBadge prefab.");
+                return;
+            }
+
+            GameObject badge = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            badge.name = badgeName;
+            RectTransform rect = badge.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.one;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(-8f, -7f);
+            rect.sizeDelta = new Vector2(24f, 24f);
+            rect.localScale = Vector3.one;
+            badge.transform.SetAsLastSibling();
         }
 
         private static GameObject CreateTextPage(
