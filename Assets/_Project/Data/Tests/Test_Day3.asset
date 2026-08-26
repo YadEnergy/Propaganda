@@ -18,7 +18,9 @@ MonoBehaviour:
   reports: []
   reportPool: {fileID: 11400000, guid: f9e2a3cfe909476429d5c23ae6eb60ab, type: 2}
   reportsToDraw: 5
-  startOfDayMail: []
+  documentsToProcess: 3
+  startOfDayMail:
+  - {fileID: 11400000, guid: 9d433333ccd1c254a8c9aa161d0c0686, type: 2}
   personalNotebookEntry: The reports contradict one another more often now. I wonder
     which version survives after it leaves this office.
   shoppingList: 'Potatoes

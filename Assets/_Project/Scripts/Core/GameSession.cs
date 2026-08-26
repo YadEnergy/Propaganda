@@ -26,6 +26,13 @@ namespace ProjectTruth.Core
         [SerializeField] private List<int> currentDayReportPresentationMinutes = new List<int>();
         [SerializeField] private DirectiveDefinition currentDirective;
 
+        [Header("Documents Gameplay (Runtime Read-Only)")]
+        [SerializeField] private List<DocumentRuntimeState> currentDayDocuments =
+            new List<DocumentRuntimeState>();
+        [SerializeField] private int documentsPrintedToday;
+        [SerializeField] private DocumentScoringTuning documentScoring =
+            new DocumentScoringTuning();
+
         [Header("Primary State (Runtime Read-Only)")]
         [SerializeField] private int publicTrust;
         [SerializeField] private int previousPublicTrust;
@@ -57,6 +64,8 @@ namespace ProjectTruth.Core
         private readonly List<List<ReportData>> resolvedDayReports = new List<List<ReportData>>();
         private readonly List<DirectiveDefinition> resolvedDirectives = new List<DirectiveDefinition>();
         private readonly List<List<int>> resolvedReportPresentationMinutes = new List<List<int>>();
+        private readonly List<List<DocumentRuntimeState>> resolvedDayDocuments =
+            new List<List<DocumentRuntimeState>>();
 
         public event Action<int, int> PublicTrustChanged;
         public event Action<int, int> MinistryLoyaltyChanged;
@@ -73,6 +82,10 @@ namespace ProjectTruth.Core
         public event Action<PublishedPost> PublishedPostAdded;
         public event Action<PublicationResult> PublicationApplied;
         public event Action<DirectiveDefinition> DirectiveNotebookEntryRecorded;
+        public event Action CurrentDocumentsChanged;
+        public event Action<DocumentRuntimeState> DocumentStateChanged;
+        public event Action<DocumentRuntimeState, DocumentEvaluationResult> DocumentPrinted;
+        public event Action<DocumentEvaluationResult> DocumentEvaluationApplied;
         public event Action<GameFailureReason> GameOver;
 
         public CampaignDefinition Campaign => campaign;
@@ -83,6 +96,9 @@ namespace ProjectTruth.Core
         public IReadOnlyList<ReportData> CurrentDayReports => currentDayReports;
         public IReadOnlyList<DirectiveDefinition> RecordedDirectiveNotes => recordedDirectiveNotes;
         public DirectiveDefinition CurrentDirective => currentDirective;
+        public IReadOnlyList<DocumentRuntimeState> CurrentDayDocuments => currentDayDocuments;
+        public int DocumentsPrintedToday => documentsPrintedToday;
+        public bool DocumentsWorkUnlocked => currentDay != null && currentDay.DocumentsToProcess > 0;
         public int ReportsCompletedToday => reportsCompletedToday;
         public bool CurrentReportSeen => currentReportSeen;
         public int PublicTrust => publicTrust;
@@ -121,6 +137,16 @@ namespace ProjectTruth.Core
         public int DirectiveViolationCount => directiveViolationCount;
         public bool HighTrustMailSent => highTrustMailSent;
         public bool HighLoyaltyMailSent => highLoyaltyMailSent;
+
+        public bool IsDocumentWorkActiveForDay(int dayIndex)
+        {
+            return
+                campaign != null &&
+                dayIndex >= 0 &&
+                dayIndex < campaign.Days.Count &&
+                campaign.Days[dayIndex] != null &&
+                campaign.Days[dayIndex].DocumentsToProcess > 0;
+        }
 
         private void Start()
         {
@@ -173,8 +199,10 @@ namespace ProjectTruth.Core
 
             currentReportIndex = 0;
             reportsCompletedToday = 0;
+            documentsPrintedToday = 0;
             currentDayReports.Clear();
             currentDayReportPresentationMinutes.Clear();
+            currentDayDocuments.Clear();
             if (currentDayIndex >= 0 && currentDayIndex < resolvedDayReports.Count)
             {
                 currentDayReports.AddRange(resolvedDayReports[currentDayIndex]);
@@ -188,6 +216,12 @@ namespace ProjectTruth.Core
             currentDirective = currentDayIndex >= 0 && currentDayIndex < resolvedDirectives.Count
                 ? resolvedDirectives[currentDayIndex]
                 : null;
+            if (currentDayIndex >= 0 && currentDayIndex < resolvedDayDocuments.Count)
+            {
+                currentDayDocuments.AddRange(resolvedDayDocuments[currentDayIndex]);
+                foreach (DocumentRuntimeState document in currentDayDocuments)
+                    if (document != null && document.Printed) documentsPrintedToday++;
+            }
 
             if (startMailReceivedDayIndexes.Add(currentDayIndex))
             {
@@ -206,6 +240,7 @@ namespace ProjectTruth.Core
             }
 
             UpdateCurrentReport();
+            CurrentDocumentsChanged?.Invoke();
             UpdateCanEndDay();
             return true;
         }
@@ -238,6 +273,8 @@ namespace ProjectTruth.Core
             {
                 isCampaignComplete = true;
                 currentReport = null;
+                currentDayDocuments.Clear();
+                CurrentDocumentsChanged?.Invoke();
                 SetCurrentReportSeen(false);
                 ReportChanged?.Invoke(currentReport, currentReportIndex);
                 CampaignCompleted?.Invoke();
@@ -277,6 +314,92 @@ namespace ProjectTruth.Core
 
             ministryLoyalty = nextValue;
             MinistryLoyaltyChanged?.Invoke(previousMinistryLoyalty, ministryLoyalty);
+            return true;
+        }
+
+        public bool MarkDocumentOpened(DocumentRuntimeState document)
+        {
+            if (!IsCurrentDocument(document) || document.Printed)
+                return false;
+            bool changed = document.MarkOpened();
+            if (changed)
+                DocumentStateChanged?.Invoke(document);
+            return true;
+        }
+
+        public bool TryEditDocument(
+            DocumentRuntimeState document,
+            int segmentIndex,
+            DocumentSegmentEditState editState)
+        {
+            if (!IsCurrentDocument(document) || document.Printed || isGameOver || isCampaignComplete)
+                return false;
+            if (!document.TryEdit(segmentIndex, editState))
+                return false;
+            DocumentStateChanged?.Invoke(document);
+            return true;
+        }
+
+        public bool TryPrintDocument(
+            DocumentRuntimeState document,
+            out DocumentEvaluationResult result,
+            out string failureMessage)
+        {
+            result = null;
+            failureMessage = string.Empty;
+            if (document == null)
+            {
+                failureMessage = "Document runtime state is missing.";
+                return false;
+            }
+            if (!IsCurrentDocument(document))
+            {
+                failureMessage = "The Document is not assigned to the current Day.";
+                return false;
+            }
+            if (document.Printed)
+            {
+                failureMessage = "The Document has already been printed.";
+                return false;
+            }
+            if (isGameOver || isCampaignComplete || currentDay == null || !DocumentsWorkUnlocked)
+            {
+                failureMessage = "The session cannot accept a Document now.";
+                return false;
+            }
+
+            result = new DocumentEvaluator().Calculate(
+                document,
+                currentDirective,
+                currentDayIndex,
+                documentScoring);
+            if (!document.MarkPrinted())
+            {
+                result = null;
+                failureMessage = "The Document could not be finalized.";
+                return false;
+            }
+
+            ApplyTrustChange(result.TrustModifier);
+            ApplyLoyaltyChange(result.LoyaltyModifier);
+            if (result.ViolatedDirective)
+                directiveViolationCount++;
+            documentsPrintedToday = Mathf.Min(
+                documentsPrintedToday + 1,
+                currentDayDocuments.Count);
+            DocumentStateChanged?.Invoke(document);
+            DocumentPrinted?.Invoke(document, result);
+
+            EvaluateFailureState();
+            if (!isGameOver)
+            {
+                EvaluateDirectiveWarnings();
+                EvaluateLowStatWarnings();
+                EvaluateHighStatMail();
+                UpdateCanEndDay();
+            }
+
+            DocumentEvaluationApplied?.Invoke(result);
             return true;
         }
 
@@ -480,7 +603,8 @@ namespace ProjectTruth.Core
         {
             bool nextCanEndDay =
                 currentDay != null &&
-                reportsCompletedToday >= currentDayReports.Count;
+                reportsCompletedToday >= currentDayReports.Count &&
+                documentsPrintedToday >= currentDayDocuments.Count;
 
             if (nextCanEndDay == canEndDay)
             {
@@ -502,6 +626,8 @@ namespace ProjectTruth.Core
             currentDayReports.Clear();
             currentDayReportPresentationMinutes.Clear();
             currentDirective = null;
+            currentDayDocuments.Clear();
+            documentsPrintedToday = 0;
             publicTrust = 0;
             previousPublicTrust = 0;
             ministryLoyalty = 0;
@@ -515,6 +641,7 @@ namespace ProjectTruth.Core
             resolvedDayReports.Clear();
             resolvedDirectives.Clear();
             resolvedReportPresentationMinutes.Clear();
+            resolvedDayDocuments.Clear();
             canEndDay = false;
             isCampaignComplete = false;
             isGameOver = false;
@@ -526,6 +653,11 @@ namespace ProjectTruth.Core
             finalDirectiveWarningSent = false;
             highTrustMailSent = false;
             highLoyaltyMailSent = false;
+        }
+
+        private bool IsCurrentDocument(DocumentRuntimeState document)
+        {
+            return document != null && currentDayDocuments.Contains(document);
         }
 
         private void EvaluateFailureState()
@@ -681,6 +813,189 @@ namespace ProjectTruth.Core
             {
                 resolvedDirectives.Add(dayIndex < directives.Count ? directives[dayIndex] : null);
             }
+
+            ResolveDocumentSchedule(random);
+        }
+
+        private void ResolveDocumentSchedule(System.Random random)
+        {
+            HashSet<DocumentDefinition> usedDocuments = new HashSet<DocumentDefinition>();
+            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+            {
+                DayDefinition day = campaign.Days[dayIndex];
+                int requested = day == null ? 0 : day.DocumentsToProcess;
+                List<DocumentRuntimeState> runtimeStates = new List<DocumentRuntimeState>();
+                if (requested <= 0)
+                {
+                    resolvedDayDocuments.Add(runtimeStates);
+                    continue;
+                }
+
+                DirectiveDefinition directive = dayIndex < resolvedDirectives.Count
+                    ? resolvedDirectives[dayIndex]
+                    : null;
+                HashSet<LanguageRuleDefinition> activeRules = new HashSet<LanguageRuleDefinition>();
+                if (directive != null)
+                {
+                    foreach (LanguageRuleDefinition rule in directive.LanguageRules)
+                        if (rule != null) activeRules.Add(rule);
+                }
+
+                List<DocumentDefinition> candidates = new List<DocumentDefinition>();
+                HashSet<DocumentDefinition> uniqueCandidates = new HashSet<DocumentDefinition>();
+                if (directive != null)
+                {
+                    foreach (DocumentDefinition document in directive.CompatibleDocuments)
+                    {
+                        if (
+                            document != null &&
+                            !usedDocuments.Contains(document) &&
+                            uniqueCandidates.Add(document))
+                        {
+                            candidates.Add(document);
+                        }
+                    }
+                }
+
+                Shuffle(candidates, random);
+                List<DocumentDefinition> selected = new List<DocumentDefinition>();
+                bool found = FindCoveringDocumentCombination(
+                    candidates,
+                    activeRules,
+                    requested,
+                    0,
+                    selected);
+                if (!found)
+                {
+                    Debug.LogError(
+                        $"Directive '{(directive == null ? "<missing>" : directive.name)}' cannot provide " +
+                        $"{requested} unique unused compatible Documents covering all active Language Rules " +
+                        $"for Day {dayIndex + 1}. Using the safest available fallback.",
+                        directive == null ? day : directive);
+                    selected = BuildBestDocumentFallback(
+                        candidates,
+                        activeRules,
+                        requested,
+                        usedDocuments);
+                }
+
+                foreach (DocumentDefinition document in selected)
+                {
+                    if (document == null || !usedDocuments.Add(document))
+                        continue;
+                    runtimeStates.Add(new DocumentRuntimeState(document));
+                }
+                if (runtimeStates.Count < requested)
+                {
+                    Debug.LogError(
+                        $"Day {dayIndex + 1} resolved only {runtimeStates.Count}/{requested} Documents.",
+                        day);
+                }
+                if (!CoversAllRules(selected, activeRules))
+                {
+                    Debug.LogError(
+                        $"Day {dayIndex + 1} Document fallback does not cover every active Language Rule.",
+                        directive == null ? day : directive);
+                }
+                resolvedDayDocuments.Add(runtimeStates);
+            }
+        }
+
+        private bool FindCoveringDocumentCombination(
+            IReadOnlyList<DocumentDefinition> candidates,
+            HashSet<LanguageRuleDefinition> activeRules,
+            int requested,
+            int startIndex,
+            List<DocumentDefinition> selected)
+        {
+            if (selected.Count == requested)
+                return CoversAllRules(selected, activeRules);
+            int remainingNeeded = requested - selected.Count;
+            if (candidates.Count - startIndex < remainingNeeded)
+                return false;
+
+            for (int index = startIndex; index < candidates.Count; index++)
+            {
+                selected.Add(candidates[index]);
+                if (FindCoveringDocumentCombination(
+                    candidates,
+                    activeRules,
+                    requested,
+                    index + 1,
+                    selected))
+                {
+                    return true;
+                }
+                selected.RemoveAt(selected.Count - 1);
+            }
+            return false;
+        }
+
+        private List<DocumentDefinition> BuildBestDocumentFallback(
+            List<DocumentDefinition> compatibleCandidates,
+            HashSet<LanguageRuleDefinition> activeRules,
+            int requested,
+            HashSet<DocumentDefinition> usedDocuments)
+        {
+            List<DocumentDefinition> available = new List<DocumentDefinition>(compatibleCandidates);
+            HashSet<DocumentDefinition> availableSet = new HashSet<DocumentDefinition>(available);
+            foreach (DocumentDefinition document in campaign.Documents)
+            {
+                if (
+                    document != null &&
+                    !usedDocuments.Contains(document) &&
+                    availableSet.Add(document))
+                {
+                    available.Add(document);
+                }
+            }
+
+            List<DocumentDefinition> selected = new List<DocumentDefinition>();
+            HashSet<LanguageRuleDefinition> covered = new HashSet<LanguageRuleDefinition>();
+            while (selected.Count < requested && available.Count > 0)
+            {
+                DocumentDefinition best = null;
+                int bestNewCoverage = -1;
+                foreach (DocumentDefinition candidate in available)
+                {
+                    int newCoverage = 0;
+                    foreach (LanguageRuleDefinition rule in activeRules)
+                        if (!covered.Contains(rule) && candidate.ContainsRule(rule)) newCoverage++;
+                    if (newCoverage > bestNewCoverage)
+                    {
+                        best = candidate;
+                        bestNewCoverage = newCoverage;
+                    }
+                }
+                if (best == null)
+                    break;
+                selected.Add(best);
+                available.Remove(best);
+                foreach (LanguageRuleDefinition rule in activeRules)
+                    if (best.ContainsRule(rule)) covered.Add(rule);
+            }
+            return selected;
+        }
+
+        private static bool CoversAllRules(
+            IReadOnlyList<DocumentDefinition> documents,
+            HashSet<LanguageRuleDefinition> activeRules)
+        {
+            foreach (LanguageRuleDefinition rule in activeRules)
+            {
+                bool covered = false;
+                foreach (DocumentDefinition document in documents)
+                {
+                    if (document != null && document.ContainsRule(rule))
+                    {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (!covered)
+                    return false;
+            }
+            return true;
         }
 
         private static void Shuffle<T>(List<T> items, System.Random random)
@@ -794,6 +1109,13 @@ namespace ProjectTruth.Core
 
             currentReportSeen = seen;
             CurrentReportSeenChanged?.Invoke(currentReportSeen);
+        }
+
+        private void OnValidate()
+        {
+            if (documentScoring == null)
+                documentScoring = new DocumentScoringTuning();
+            documentScoring.Validate();
         }
 
         [ContextMenu("Debug/Start New Game")]

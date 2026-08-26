@@ -7,9 +7,9 @@ namespace ProjectTruth.Applications.Notebook
     public enum NotebookPage
     {
         Directives,
+        RestrictedWords,
         State,
-        Personal,
-        ShoppingList
+        Personal
     }
 
     [DisallowMultipleComponent]

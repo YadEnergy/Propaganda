@@ -1,0 +1,844 @@
+#if UNITY_EDITOR
+using System;
+using ProjectTruth.Applications.Documents;
+using ProjectTruth.Applications.Notebook;
+using ProjectTruth.Core;
+using ProjectTruth.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace ProjectTruth.Editor
+{
+    internal static class PhaseThirteenUiBuilder
+    {
+        internal const string DocumentsWindowPath =
+            "Assets/_Project/Prefabs/Applications/DocumentsWindow.prefab";
+        internal const string DocumentCardPath =
+            "Assets/_Project/Prefabs/Applications/DocumentSheetCard.prefab";
+        private const string AppWindowPath = "Assets/_Project/Prefabs/UI/AppWindow.prefab";
+        private const string DesktopIconPath = "Assets/_Project/Prefabs/UI/DesktopAppIcon.prefab";
+        private const string NotebookWindowPath =
+            "Assets/_Project/Prefabs/Applications/NotebookWindow.prefab";
+        private const string MainScenePath = "Assets/_Project/Scenes/MainGame.unity";
+
+        private static readonly Color Paper = new Color32(225, 224, 207, 255);
+        private static readonly Color PaperLight = new Color32(238, 236, 218, 255);
+        private static readonly Color Panel = new Color32(198, 200, 187, 255);
+        private static readonly Color Ink = new Color32(31, 38, 39, 255);
+        private static readonly Color MutedInk = new Color32(77, 84, 82, 255);
+        private static readonly Color Active = new Color32(96, 133, 117, 255);
+        private static readonly Color Inactive = new Color32(151, 158, 151, 255);
+        private static readonly Color Stamp = new Color32(156, 55, 50, 255);
+
+        internal static void Build()
+        {
+            BuildDocumentCardPrefab();
+            BuildDocumentsWindowPrefab();
+            UpgradeNotebookPrefab();
+            AssetDatabase.SaveAssets();
+            WireScene();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void BuildDocumentCardPrefab()
+        {
+            GameObject root = CreateUiObject(
+                "DocumentSheetCard",
+                typeof(Image),
+                typeof(Button),
+                typeof(LayoutElement),
+                typeof(DocumentSheetCardView));
+            RectTransform rect = root.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(0f, 150f);
+            Image background = root.GetComponent<Image>();
+            background.color = PaperLight;
+            Button button = root.GetComponent<Button>();
+            button.targetGraphic = background;
+            LayoutElement layout = root.GetComponent<LayoutElement>();
+            layout.minHeight = 150f;
+            layout.preferredHeight = 150f;
+
+            GameObject accent = CreateUiObject("BindingAccent", typeof(Image));
+            accent.transform.SetParent(root.transform, false);
+            SetLeftStretch(accent.GetComponent<RectTransform>(), 0f, 8f);
+            accent.GetComponent<Image>().color = Active;
+            accent.GetComponent<Image>().raycastTarget = false;
+
+            TMP_Text publication = CreateText(
+                root.transform,
+                "PublicationText",
+                "REGIONAL DAILY",
+                17f,
+                TextAlignmentOptions.TopLeft,
+                MutedInk,
+                FontStyles.Bold);
+            SetTopStretch(publication.rectTransform, 24f, 15f, 160f, 25f);
+
+            TMP_Text title = CreateText(
+                root.transform,
+                "TitleText",
+                "Document title",
+                24f,
+                TextAlignmentOptions.TopLeft,
+                Ink,
+                FontStyles.Bold);
+            SetTopStretch(title.rectTransform, 24f, 45f, 170f, 55f);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 17f;
+            title.fontSizeMax = 24f;
+
+            TMP_Text metadata = CreateText(
+                root.transform,
+                "MetadataText",
+                "DESK / EDITION",
+                13f,
+                TextAlignmentOptions.BottomLeft,
+                MutedInk);
+            SetBottomStretch(metadata.rectTransform, 24f, 13f, 170f, 23f);
+
+            TMP_Text status = CreateText(
+                root.transform,
+                "StatusText",
+                "UNREVIEWED",
+                14f,
+                TextAlignmentOptions.Center,
+                Color.white,
+                FontStyles.Bold);
+            GameObject statusRoot = CreateUiObject("StatusRoot", typeof(Image));
+            statusRoot.transform.SetParent(root.transform, false);
+            SetRightCenter(statusRoot.GetComponent<RectTransform>(), 20f, 136f, 42f);
+            statusRoot.GetComponent<Image>().color = Inactive;
+            status.transform.SetParent(statusRoot.transform, false);
+            Stretch(status.rectTransform);
+
+            GameObject stampRoot = CreateUiObject("PrintedStamp", typeof(CanvasGroup), typeof(Image));
+            stampRoot.transform.SetParent(root.transform, false);
+            SetRightCenter(stampRoot.GetComponent<RectTransform>(), 22f, 132f, 56f);
+            stampRoot.GetComponent<Image>().color = new Color32(245, 226, 218, 245);
+            stampRoot.GetComponent<Image>().raycastTarget = false;
+            stampRoot.transform.localRotation = Quaternion.Euler(0f, 0f, -7f);
+            TMP_Text stampText = CreateText(
+                stampRoot.transform,
+                "Label",
+                "PRINTED",
+                20f,
+                TextAlignmentOptions.Center,
+                Stamp,
+                FontStyles.Bold);
+            Stretch(stampText.rectTransform);
+            stampRoot.GetComponent<CanvasGroup>().alpha = 0f;
+            stampRoot.SetActive(false);
+
+            SerializedObject so = new SerializedObject(root.GetComponent<DocumentSheetCardView>());
+            SetObject(so, "button", button);
+            SetObject(so, "publicationText", publication);
+            SetObject(so, "titleText", title);
+            SetObject(so, "metadataText", metadata);
+            SetObject(so, "statusText", status);
+            SetObject(so, "printedStamp", stampRoot.GetComponent<CanvasGroup>());
+            SetObject(so, "printedStampTransform", stampRoot.GetComponent<RectTransform>());
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, DocumentCardPath);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void BuildDocumentsWindowPrefab()
+        {
+            GameObject basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AppWindowPath);
+            if (basePrefab == null)
+            {
+                Debug.LogError("Phase 13 requires the existing AppWindow prefab.");
+                return;
+            }
+            GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+            root.name = "DocumentsWindow";
+            root.GetComponent<RectTransform>().sizeDelta = new Vector2(1180f, 780f);
+            Transform title = root.transform.Find("TitleBar/Title");
+            if (title != null) title.GetComponent<TMP_Text>().text = "DOCUMENTS";
+            Transform contentRoot = root.transform.Find("ContentRoot");
+            Transform placeholder = contentRoot?.Find("ContentPlaceholder");
+            if (placeholder != null) UnityEngine.Object.DestroyImmediate(placeholder.gameObject);
+
+            BuildListView(contentRoot);
+            BuildEditorView(contentRoot);
+            SerializedObject windowSo = new SerializedObject(root.GetComponent<AppWindow>());
+            windowSo.FindProperty("openOnStart").boolValue = false;
+            windowSo.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, DocumentsWindowPath);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static void BuildListView(Transform parent)
+        {
+            GameObject list = CreateUiObject("DocumentListRoot", typeof(Image));
+            list.transform.SetParent(parent, false);
+            Stretch(list.GetComponent<RectTransform>());
+            list.GetComponent<Image>().color = Panel;
+            list.GetComponent<Image>().raycastTarget = false;
+
+            TMP_Text heading = CreateText(
+                list.transform,
+                "SectionTitle",
+                "TODAY'S MATERIAL",
+                25f,
+                TextAlignmentOptions.MidlineLeft,
+                Ink,
+                FontStyles.Bold);
+            SetTopStretch(heading.rectTransform, 24f, 18f, 24f, 40f);
+
+            GameObject scrollRoot = CreateUiObject("CardsScroll", typeof(Image), typeof(ScrollRect));
+            scrollRoot.transform.SetParent(list.transform, false);
+            SetStretchInsets(scrollRoot.GetComponent<RectTransform>(), 22f, 72f, 22f, 20f);
+            scrollRoot.GetComponent<Image>().color = Paper;
+            GameObject viewport = CreateUiObject("Viewport", typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollRoot.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            GameObject content = CreateUiObject(
+                "CardsContent",
+                typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter));
+            content.transform.SetParent(viewport.transform, false);
+            ConfigureTopContent(content.GetComponent<RectTransform>());
+            VerticalLayoutGroup layout = content.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(16, 16, 16, 16);
+            layout.spacing = 14f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            ScrollRect scroll = scrollRoot.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = content.GetComponent<RectTransform>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
+            TMP_Text empty = CreateText(
+                list.transform,
+                "EmptyText",
+                "DOCUMENT REVIEW IS NOT ACTIVE TODAY.",
+                21f,
+                TextAlignmentOptions.Center,
+                MutedInk,
+                FontStyles.Italic);
+            SetStretchInsets(empty.rectTransform, 80f, 120f, 80f, 80f);
+        }
+
+        private static void BuildEditorView(Transform parent)
+        {
+            GameObject editor = CreateUiObject("DocumentEditorRoot", typeof(Image));
+            editor.transform.SetParent(parent, false);
+            Stretch(editor.GetComponent<RectTransform>());
+            editor.GetComponent<Image>().color = Panel;
+            editor.SetActive(false);
+
+            GameObject toolbar = CreateUiObject("ToolsPanel", typeof(Image));
+            toolbar.transform.SetParent(editor.transform, false);
+            SetStretchInsets(toolbar.GetComponent<RectTransform>(), 16f, 18f, 990f, 76f);
+            toolbar.GetComponent<Image>().color = new Color32(180, 184, 172, 255);
+            TMP_Text tools = CreateText(
+                toolbar.transform,
+                "ToolsTitle",
+                "TOOLS",
+                19f,
+                TextAlignmentOptions.Center,
+                Ink,
+                FontStyles.Bold);
+            SetTopStretch(tools.rectTransform, 12f, 13f, 12f, 28f);
+            CreateToolButton(toolbar.transform, "PencilButton", "PENCIL\nREPLACE", 58f);
+            CreateToolButton(toolbar.transform, "RedactionButton", "REDACT\nCENSOR", 150f);
+
+            TMP_Text editorTitle = CreateText(
+                editor.transform,
+                "EditorLabel",
+                "NEWSPAPER DRAFT",
+                19f,
+                TextAlignmentOptions.MidlineLeft,
+                Ink,
+                FontStyles.Bold);
+            SetTopStretch(editorTitle.rectTransform, 190f, 20f, 190f, 38f);
+            Button print = CreateButton(editor.transform, "PrintButton", "PRINT", Active, Color.white);
+            SetTopRight(print.GetComponent<RectTransform>(), 20f, 14f, 142f, 48f);
+            Button back = CreateButton(editor.transform, "BackButton", "BACK TO DOCUMENTS", Inactive, Color.white);
+            SetBottomLeft(back.GetComponent<RectTransform>(), 18f, 14f, 160f, 48f);
+
+            GameObject paperScroll = CreateUiObject("PaperScroll", typeof(Image), typeof(ScrollRect));
+            paperScroll.transform.SetParent(editor.transform, false);
+            SetStretchInsets(paperScroll.GetComponent<RectTransform>(), 190f, 72f, 20f, 74f);
+            paperScroll.GetComponent<Image>().color = PaperLight;
+            GameObject viewport = CreateUiObject("Viewport", typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(paperScroll.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            GameObject content = CreateUiObject(
+                "PaperContent",
+                typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter));
+            content.transform.SetParent(viewport.transform, false);
+            ConfigureTopContent(content.GetComponent<RectTransform>());
+            VerticalLayoutGroup layout = content.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(46, 46, 36, 46);
+            layout.spacing = 10f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            TMP_Text publication = CreateFlowingText(
+                content.transform,
+                "PublicationText",
+                "PUBLICATION",
+                16f,
+                TextAlignmentOptions.Center,
+                MutedInk,
+                FontStyles.Bold);
+            TMP_Text title = CreateFlowingText(
+                content.transform,
+                "TitleText",
+                "Document Title",
+                30f,
+                TextAlignmentOptions.Center,
+                Ink,
+                FontStyles.Bold);
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 21f;
+            title.fontSizeMax = 30f;
+            TMP_Text metadata = CreateFlowingText(
+                content.transform,
+                "MetadataText",
+                "DESK / EDITION",
+                13f,
+                TextAlignmentOptions.Center,
+                MutedInk);
+            GameObject divider = CreateUiObject("Divider", typeof(Image), typeof(LayoutElement));
+            divider.transform.SetParent(content.transform, false);
+            divider.GetComponent<Image>().color = MutedInk;
+            LayoutElement dividerLayout = divider.GetComponent<LayoutElement>();
+            dividerLayout.minHeight = 1f;
+            dividerLayout.preferredHeight = 1f;
+            TMP_Text body = CreateFlowingText(
+                content.transform,
+                "DocumentBodyText",
+                "Document body",
+                19f,
+                TextAlignmentOptions.TopLeft,
+                Ink);
+            body.lineSpacing = 9f;
+            body.raycastTarget = true;
+            InteractiveDocumentTextView textView = body.gameObject.AddComponent<InteractiveDocumentTextView>();
+            SerializedObject textSo = new SerializedObject(textView);
+            SetObject(textSo, "documentText", body);
+            textSo.ApplyModifiedPropertiesWithoutUndo();
+
+            ScrollRect scroll = paperScroll.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = content.GetComponent<RectTransform>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+        }
+
+        private static void CreateToolButton(Transform parent, string name, string label, float top)
+        {
+            Button button = CreateButton(parent, name, label, Inactive, Color.white);
+            RectTransform rect = button.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(12f, -top - 72f);
+            rect.offsetMax = new Vector2(-12f, -top);
+        }
+
+        private static void UpgradeNotebookPrefab()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(NotebookWindowPath);
+            try
+            {
+                Transform tabs = root.transform.Find("ContentRoot/NotebookTabBar");
+                Transform pages = root.transform.Find("ContentRoot/NotebookPages");
+                if (tabs == null || pages == null)
+                {
+                    Debug.LogError("Phase 13 requires the Phase 12.5 Notebook hierarchy.");
+                    return;
+                }
+                RemoveChild(tabs, "ShoppingListButton");
+                RemoveChild(pages, "ShoppingListPage");
+                Transform restricted = tabs.Find("RestrictedWordsButton");
+                if (restricted == null)
+                    restricted = CreateNotebookTab(tabs, "RestrictedWordsButton", "RESTRICTED WORDS").transform;
+                Transform restrictedPage = pages.Find("RestrictedWordsPage");
+                if (restrictedPage == null)
+                    restrictedPage = CreateTextPage(
+                        pages,
+                        "RestrictedWordsPage",
+                        "RestrictedWordsText",
+                        "TODAY'S LANGUAGE POLICY HAS NOT BEEN RECORDED.\n\nRead the current Ministry directive.").transform;
+
+                SetLabel(tabs.Find("DirectivesButton"), "DIRECTIVES");
+                SetLabel(restricted, "RESTRICTED WORDS");
+                SetLabel(tabs.Find("StateButton"), "STATE");
+                SetLabel(tabs.Find("PersonalButton"), "PERSONAL");
+                SetSibling(tabs.Find("DirectivesButton"), 0);
+                SetSibling(restricted, 1);
+                SetSibling(tabs.Find("StateButton"), 2);
+                SetSibling(tabs.Find("PersonalButton"), 3);
+                SetSibling(pages.Find("DirectivesPage"), 0);
+                SetSibling(restrictedPage, 1);
+                SetSibling(pages.Find("StatePage"), 2);
+                SetSibling(pages.Find("PersonalPage"), 3);
+                PrefabUtility.SaveAsPrefabAsset(root, NotebookWindowPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void WireScene()
+        {
+            Scene scene = SceneManager.GetSceneByPath(MainScenePath);
+            bool opened = !scene.IsValid() || !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            else if (scene.isDirty)
+            {
+                Debug.LogWarning("[ProjectTruth] Phase 13 scene wiring skipped because MainGame has unsaved changes.");
+                return;
+            }
+
+            Transform main = FindRoot(scene, "MainGame");
+            Transform systems = main?.Find("Systems");
+            Transform canvas = main?.Find("UI/Canvas");
+            RectTransform desktop = canvas?.Find("DesktopRoot") as RectTransform;
+            RectTransform windows = canvas?.Find("WindowRoot") as RectTransform;
+            GameSession session = systems?.GetComponentInChildren<GameSession>(true);
+            if (desktop == null || windows == null || session == null)
+            {
+                Debug.LogError("Phase 13 could not find the MainGame Desktop foundation.");
+                CloseIfNeeded(scene, opened);
+                return;
+            }
+
+            AppWindow documentWindow = EnsureWindow(windows);
+            DesktopAppIcon icon = EnsureDocumentsIcon(desktop, documentWindow);
+            ConfigureIconPosition(desktop.Find("MailIcon") as RectTransform, new Vector2(30f, -30f));
+            ConfigureIconPosition(desktop.Find("BrowserIcon") as RectTransform, new Vector2(30f, -184f));
+            ConfigureIconPosition(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
+            ConfigureIconPosition(desktop.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
+            WireDocumentsController(icon, documentWindow, session);
+            WireNotebookController(desktop, windows, session);
+            WireDayFlow(systems, windows, icon);
+            WireWorkArea(windows);
+
+            Transform bottomBar = canvas.Find("BottomSystemBar");
+            Transform transition = canvas.Find("TransitionRoot");
+            bottomBar?.SetAsLastSibling();
+            transition?.SetAsLastSibling();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            CloseIfNeeded(scene, opened);
+        }
+
+        private static AppWindow EnsureWindow(RectTransform parent)
+        {
+            Transform existing = parent.Find("DocumentsWindow");
+            GameObject instance = existing == null
+                ? (GameObject)PrefabUtility.InstantiatePrefab(
+                    AssetDatabase.LoadAssetAtPath<GameObject>(DocumentsWindowPath), parent)
+                : existing.gameObject;
+            instance.name = "DocumentsWindow";
+            RectTransform rect = instance.GetComponent<RectTransform>();
+            if (existing == null) rect.anchoredPosition = new Vector2(180f, -20f);
+            SerializedObject so = new SerializedObject(instance.GetComponent<AppWindow>());
+            so.FindProperty("openOnStart").boolValue = false;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return instance.GetComponent<AppWindow>();
+        }
+
+        private static DesktopAppIcon EnsureDocumentsIcon(RectTransform parent, AppWindow target)
+        {
+            Transform existing = parent.Find("DocumentsIcon");
+            GameObject instance = existing == null
+                ? (GameObject)PrefabUtility.InstantiatePrefab(
+                    AssetDatabase.LoadAssetAtPath<GameObject>(DesktopIconPath), parent)
+                : existing.gameObject;
+            instance.name = "DocumentsIcon";
+            DesktopAppIcon icon = instance.GetComponent<DesktopAppIcon>();
+            icon.Label.text = "DOCUMENTS";
+            icon.IconImage.color = new Color32(200, 195, 170, 255);
+            SerializedObject so = new SerializedObject(icon);
+            SetObject(so, "targetWindow", target);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return icon;
+        }
+
+        private static void WireDocumentsController(
+            DesktopAppIcon icon,
+            AppWindow window,
+            GameSession session)
+        {
+            DocumentsController controller = icon.GetComponent<DocumentsController>();
+            if (controller == null) controller = icon.gameObject.AddComponent<DocumentsController>();
+            Transform content = window.transform.Find("ContentRoot");
+            Transform list = content.Find("DocumentListRoot");
+            Transform editor = content.Find("DocumentEditorRoot");
+            Transform paper = editor.Find("PaperScroll");
+            SerializedObject so = new SerializedObject(controller);
+            SetObject(so, "gameSession", session);
+            SetObject(so, "documentsWindow", window);
+            SetObject(so, "listRoot", list.gameObject);
+            SetObject(so, "cardsContent", list.Find("CardsScroll/Viewport/CardsContent").GetComponent<RectTransform>());
+            GameObject cardPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DocumentCardPath);
+            SetObject(so, "cardPrefab", cardPrefab == null
+                ? null
+                : cardPrefab.GetComponent<DocumentSheetCardView>());
+            SetObject(so, "listEmptyText", list.Find("EmptyText").GetComponent<TMP_Text>());
+            SetObject(so, "editorRoot", editor.gameObject);
+            SetObject(so, "publicationText", paper.Find("Viewport/PaperContent/PublicationText").GetComponent<TMP_Text>());
+            SetObject(so, "titleText", paper.Find("Viewport/PaperContent/TitleText").GetComponent<TMP_Text>());
+            SetObject(so, "metadataText", paper.Find("Viewport/PaperContent/MetadataText").GetComponent<TMP_Text>());
+            SetObject(so, "documentTextView", paper.Find("Viewport/PaperContent/DocumentBodyText").GetComponent<InteractiveDocumentTextView>());
+            SetObject(so, "documentScroll", paper.GetComponent<ScrollRect>());
+            SetObject(so, "pencilButton", editor.Find("ToolsPanel/PencilButton").GetComponent<Button>());
+            SetObject(so, "redactionButton", editor.Find("ToolsPanel/RedactionButton").GetComponent<Button>());
+            SetObject(so, "pencilSelectedVisual", editor.Find("ToolsPanel/PencilButton").GetComponent<Image>());
+            SetObject(so, "redactionSelectedVisual", editor.Find("ToolsPanel/RedactionButton").GetComponent<Image>());
+            SetObject(so, "printButton", editor.Find("PrintButton").GetComponent<Button>());
+            SetObject(so, "backButton", editor.Find("BackButton").GetComponent<Button>());
+            SetObject(so, "desktopBadge", icon.NotificationBadge);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            CanvasGroup group = icon.GetComponent<CanvasGroup>();
+            if (group == null) group = icon.gameObject.AddComponent<CanvasGroup>();
+            DesktopAppUnlockView unlock = icon.GetComponent<DesktopAppUnlockView>();
+            if (unlock == null) unlock = icon.gameObject.AddComponent<DesktopAppUnlockView>();
+            SerializedObject unlockSo = new SerializedObject(unlock);
+            SetObject(unlockSo, "gameSession", session);
+            SetObject(unlockSo, "iconCanvasGroup", group);
+            SetObject(unlockSo, "desktopIcon", icon);
+            unlockSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireNotebookController(
+            RectTransform desktop,
+            RectTransform windows,
+            GameSession session)
+        {
+            NotebookController controller = desktop.Find("NotebookIcon")?.GetComponent<NotebookController>();
+            Transform notebook = windows.Find("NotebookWindow");
+            Transform tabs = notebook?.Find("ContentRoot/NotebookTabBar");
+            Transform pages = notebook?.Find("ContentRoot/NotebookPages");
+            if (controller == null || tabs == null || pages == null) return;
+            SerializedObject so = new SerializedObject(controller);
+            SetObject(so, "gameSession", session);
+            SetObject(so, "directivesButton", tabs.Find("DirectivesButton")?.GetComponent<NotebookPageButton>());
+            SetObject(so, "restrictedWordsButton", tabs.Find("RestrictedWordsButton")?.GetComponent<NotebookPageButton>());
+            SetObject(so, "stateButton", tabs.Find("StateButton")?.GetComponent<NotebookPageButton>());
+            SetObject(so, "personalButton", tabs.Find("PersonalButton")?.GetComponent<NotebookPageButton>());
+            SetObject(so, "directivesPage", pages.Find("DirectivesPage")?.gameObject);
+            SetObject(so, "restrictedWordsPage", pages.Find("RestrictedWordsPage")?.gameObject);
+            SetObject(so, "statePage", pages.Find("StatePage")?.gameObject);
+            SetObject(so, "personalPage", pages.Find("PersonalPage")?.gameObject);
+            SetObject(so, "directivesText", pages.Find("DirectivesPage/Scroll/Viewport/Content/DirectivesText")?.GetComponent<TMP_Text>());
+            SetObject(so, "restrictedWordsText", pages.Find("RestrictedWordsPage/Scroll/Viewport/Content/RestrictedWordsText")?.GetComponent<TMP_Text>());
+            SetObject(so, "personalText", pages.Find("PersonalPage/Scroll/Viewport/Content/PersonalText")?.GetComponent<TMP_Text>());
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireDayFlow(Transform systems, RectTransform windows, DesktopAppIcon icon)
+        {
+            DayFlowController flow = systems?.Find("DayFlow")?.GetComponent<DayFlowController>();
+            if (flow == null) return;
+            SerializedObject so = new SerializedObject(flow);
+            SetObject(so, "documentsController", icon.GetComponent<DocumentsController>());
+            AppWindow[] appWindows = windows.GetComponentsInChildren<AppWindow>(true);
+            SerializedProperty array = so.FindProperty("applicationWindows");
+            array.arraySize = appWindows.Length;
+            for (int index = 0; index < appWindows.Length; index++)
+                array.GetArrayElementAtIndex(index).objectReferenceValue = appWindows[index];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireWorkArea(RectTransform windows)
+        {
+            DesktopWorkArea area = windows.GetComponent<DesktopWorkArea>();
+            if (area == null) area = windows.gameObject.AddComponent<DesktopWorkArea>();
+            AppWindowDragHandle[] handles = windows.GetComponentsInChildren<AppWindowDragHandle>(true);
+            SerializedObject so = new SerializedObject(area);
+            SetObject(so, "workArea", windows);
+            SerializedProperty array = so.FindProperty("windowDragHandles");
+            array.arraySize = handles.Length;
+            for (int index = 0; index < handles.Length; index++)
+            {
+                array.GetArrayElementAtIndex(index).objectReferenceValue = handles[index];
+                SerializedObject handleSo = new SerializedObject(handles[index]);
+                SetObject(handleSo, "dragBoundary", windows);
+                handleSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static GameObject CreateNotebookTab(Transform parent, string name, string label)
+        {
+            GameObject root = CreateUiObject(
+                name,
+                typeof(Image),
+                typeof(Button),
+                typeof(LayoutElement),
+                typeof(NotebookPageButton));
+            root.transform.SetParent(parent, false);
+            root.GetComponent<Image>().color = Color.clear;
+            GameObject unselected = CreateUiObject("UnselectedVisual", typeof(Image));
+            unselected.transform.SetParent(root.transform, false);
+            Stretch(unselected.GetComponent<RectTransform>());
+            unselected.GetComponent<Image>().color = Inactive;
+            GameObject selected = CreateUiObject("SelectedVisual", typeof(Image));
+            selected.transform.SetParent(root.transform, false);
+            Stretch(selected.GetComponent<RectTransform>());
+            selected.GetComponent<Image>().color = Active;
+            TMP_Text text = CreateText(root.transform, "Label", label, 12f, TextAlignmentOptions.Center, Color.white, FontStyles.Bold);
+            Stretch(text.rectTransform);
+            SerializedObject so = new SerializedObject(root.GetComponent<NotebookPageButton>());
+            SetObject(so, "button", root.GetComponent<Button>());
+            SetObject(so, "selectedVisual", selected);
+            SetObject(so, "unselectedVisual", unselected);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return root;
+        }
+
+        private static GameObject CreateTextPage(
+            Transform parent,
+            string pageName,
+            string textName,
+            string placeholder)
+        {
+            GameObject page = CreateUiObject(pageName);
+            page.transform.SetParent(parent, false);
+            Stretch(page.GetComponent<RectTransform>());
+            GameObject scrollRoot = CreateUiObject("Scroll", typeof(Image), typeof(ScrollRect));
+            scrollRoot.transform.SetParent(page.transform, false);
+            Stretch(scrollRoot.GetComponent<RectTransform>());
+            scrollRoot.GetComponent<Image>().color = new Color32(219, 214, 190, 255);
+            GameObject viewport = CreateUiObject("Viewport", typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollRoot.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+            GameObject content = CreateUiObject("Content", typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+            content.transform.SetParent(viewport.transform, false);
+            ConfigureTopContent(content.GetComponent<RectTransform>());
+            VerticalLayoutGroup layout = content.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 18, 20);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            CreateFlowingText(content.transform, textName, placeholder, 19f, TextAlignmentOptions.TopLeft, Ink);
+            ScrollRect scroll = scrollRoot.GetComponent<ScrollRect>();
+            scroll.content = content.GetComponent<RectTransform>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            return page;
+        }
+
+        private static Button CreateButton(
+            Transform parent,
+            string name,
+            string label,
+            Color background,
+            Color foreground)
+        {
+            GameObject root = CreateUiObject(name, typeof(Image), typeof(Button));
+            root.transform.SetParent(parent, false);
+            Image image = root.GetComponent<Image>();
+            image.color = background;
+            Button button = root.GetComponent<Button>();
+            button.targetGraphic = image;
+            TMP_Text text = CreateText(root.transform, "Label", label, 15f, TextAlignmentOptions.Center, foreground, FontStyles.Bold);
+            Stretch(text.rectTransform);
+            return button;
+        }
+
+        private static TMP_Text CreateFlowingText(
+            Transform parent,
+            string name,
+            string value,
+            float size,
+            TextAlignmentOptions alignment,
+            Color color,
+            FontStyles style = FontStyles.Normal)
+        {
+            TMP_Text text = CreateText(parent, name, value, size, alignment, color, style);
+            ContentSizeFitter fitter = text.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            ConfigureTopContent(text.rectTransform);
+            return text;
+        }
+
+        private static TMP_Text CreateText(
+            Transform parent,
+            string name,
+            string value,
+            float size,
+            TextAlignmentOptions alignment,
+            Color color,
+            FontStyles style = FontStyles.Normal)
+        {
+            GameObject root = CreateUiObject(name, typeof(TextMeshProUGUI));
+            root.transform.SetParent(parent, false);
+            TextMeshProUGUI text = root.GetComponent<TextMeshProUGUI>();
+            text.text = value;
+            text.fontSize = size;
+            text.alignment = alignment;
+            text.color = color;
+            text.fontStyle = style;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static GameObject CreateUiObject(string name, params Type[] components)
+        {
+            Type[] all = new Type[components.Length + 1];
+            all[0] = typeof(RectTransform);
+            components.CopyTo(all, 1);
+            return new GameObject(name, all);
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        private static void ConfigureTopContent(RectTransform rect)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = Vector2.zero;
+        }
+
+        private static void SetStretchInsets(RectTransform rect, float left, float top, float right, float bottom)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(left, bottom);
+            rect.offsetMax = new Vector2(-right, -top);
+        }
+
+        private static void SetTopStretch(RectTransform rect, float left, float top, float right, float height)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.offsetMin = new Vector2(left, -top - height);
+            rect.offsetMax = new Vector2(-right, -top);
+        }
+
+        private static void SetBottomStretch(RectTransform rect, float left, float bottom, float right, float height)
+        {
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.offsetMin = new Vector2(left, bottom);
+            rect.offsetMax = new Vector2(-right, bottom + height);
+        }
+
+        private static void SetLeftStretch(RectTransform rect, float left, float width)
+        {
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.offsetMin = new Vector2(left, 0f);
+            rect.offsetMax = new Vector2(left + width, 0f);
+        }
+
+        private static void SetRightCenter(RectTransform rect, float right, float width, float height)
+        {
+            rect.anchorMin = new Vector2(1f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-right, 0f);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetTopRight(RectTransform rect, float right, float top, float width, float height)
+        {
+            rect.anchorMin = Vector2.one;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-right, -top);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetBottomLeft(RectTransform rect, float left, float bottom, float width, float height)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.zero;
+            rect.pivot = Vector2.zero;
+            rect.anchoredPosition = new Vector2(left, bottom);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void ConfigureIconPosition(RectTransform rect, Vector2 position)
+        {
+            if (rect == null) return;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = new Vector2(130f, 138f);
+        }
+
+        private static void RemoveChild(Transform parent, string name)
+        {
+            Transform child = parent?.Find(name);
+            if (child != null) UnityEngine.Object.DestroyImmediate(child.gameObject);
+        }
+
+        private static void SetLabel(Transform button, string value)
+        {
+            TMP_Text label = button?.Find("Label")?.GetComponent<TMP_Text>();
+            if (label != null) label.text = value;
+        }
+
+        private static void SetSibling(Transform target, int index)
+        {
+            target?.SetSiblingIndex(index);
+        }
+
+        private static void SetObject(SerializedObject so, string propertyName, UnityEngine.Object value)
+        {
+            SerializedProperty property = so.FindProperty(propertyName);
+            if (property != null) property.objectReferenceValue = value;
+        }
+
+        private static Transform FindRoot(Scene scene, string name)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+                if (root.name == name) return root.transform;
+            return null;
+        }
+
+        private static void CloseIfNeeded(Scene scene, bool opened)
+        {
+            if (opened && scene.IsValid() && scene.isLoaded)
+                EditorSceneManager.CloseScene(scene, true);
+        }
+    }
+}
+#endif

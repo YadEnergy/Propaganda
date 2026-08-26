@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using ProjectTruth.Core;
+using ProjectTruth.Data;
 using ProjectTruth.UI;
 using TMPro;
 using UnityEngine;
@@ -209,7 +210,7 @@ namespace ProjectTruth.Applications.Mail
             senderText.text = entry.Message.Sender;
             subjectText.text = entry.Message.Subject;
             SetOptionalText(openingText, entry.Message.OpeningText);
-            bodyText.text = entry.Message.Body;
+            bodyText.text = BuildDisplayedBody(entry);
             SetOptionalText(closingText, entry.Message.ClosingText);
             SetOptionalText(footerText, entry.Message.FooterText);
             if (footerRoot != null)
@@ -361,6 +362,35 @@ namespace ProjectTruth.Applications.Mail
             bool hasValue = !string.IsNullOrWhiteSpace(value);
             target.gameObject.SetActive(hasValue);
             target.text = hasValue ? value.Trim() : string.Empty;
+        }
+
+        private string BuildDisplayedBody(ReceivedMailEntry entry)
+        {
+            string authoredBody = entry?.Message == null ? string.Empty : entry.Message.Body;
+            DirectiveDefinition directive = entry?.SourceDirective;
+            if (
+                directive == null ||
+                gameSession == null ||
+                !gameSession.IsDocumentWorkActiveForDay(entry.ReceivedDayIndex) ||
+                directive.LanguageRules.Count == 0)
+            {
+                return authoredBody;
+            }
+
+            List<string> instructions = new List<string>();
+            foreach (LanguageRuleDefinition rule in directive.LanguageRules)
+            {
+                if (rule != null && !string.IsNullOrWhiteSpace(rule.DirectiveInstructionText))
+                    instructions.Add($"• {rule.DirectiveInstructionText.Trim()}");
+            }
+            if (instructions.Count == 0)
+                return authoredBody;
+
+            return
+                authoredBody.TrimEnd() +
+                "\n\nLANGUAGE RESTRICTIONS\n\n" +
+                string.Join("\n", instructions) +
+                "\n\nCompliance with current Ministry editorial policy is mandatory.";
         }
     }
 }

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5b2b15b3d7b7640aa4e63de4626dfb, type: 3}
+  m_Name: LanguageRule_EnemyAdvanceTerminology
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.LanguageRuleDefinition
+  stableId: phase13_language_enemy_advance
+  designerName: Enemy Movement Terminology
+  ruleType: 0
+  directiveInstructionText: Replace "enemy advance" with "localized enemy movement."
+  notebookSummaryText: Use "localized enemy movement" instead of "enemy advance".
+  replacementText: localized enemy movement
+  complianceLoyaltyReward: 1
+  violationLoyaltyPenalty: 2

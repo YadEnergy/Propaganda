@@ -202,7 +202,8 @@ namespace ProjectTruth.Editor
             Stretch(background);
             ConfigureDesktopIcon(desktopRoot?.Find("MailIcon") as RectTransform, new Vector2(30f, -30f));
             ConfigureDesktopIcon(desktopRoot?.Find("BrowserIcon") as RectTransform, new Vector2(30f, -184f));
-            ConfigureDesktopIcon(desktopRoot?.Find("NotebookIcon") as RectTransform, new Vector2(30f, -338f));
+            ConfigureDesktopIcon(desktopRoot?.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
+            ConfigureDesktopIcon(desktopRoot?.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
 
             RectTransform fadeOverlay = transitionRoot?.Find("FadeOverlay") as RectTransform;
             Stretch(fadeOverlay);

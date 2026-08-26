@@ -374,7 +374,7 @@ namespace ProjectTruth.Editor
                             : narrativeLabel.GetComponent<TMP_Text>();
                         if (narrativeLabelText != null)
                         {
-                            narrativeLabelText.text = "NARRATIVE";
+                            narrativeLabelText.text = "STATE";
                         }
 
                         EnsureNotebookTabBadge(
@@ -409,9 +409,9 @@ namespace ProjectTruth.Editor
                 tabs.childForceExpandWidth = true;
                 tabs.childForceExpandHeight = true;
                 CreateNotebookTab(tabBar.transform, "DirectivesButton", "DIRECTIVES");
-                CreateNotebookTab(tabBar.transform, "StateButton", "NARRATIVE");
+                CreateNotebookTab(tabBar.transform, "RestrictedWordsButton", "RESTRICTED WORDS");
+                CreateNotebookTab(tabBar.transform, "StateButton", "STATE");
                 CreateNotebookTab(tabBar.transform, "PersonalButton", "PERSONAL");
-                CreateNotebookTab(tabBar.transform, "ShoppingListButton", "SHOPPING LIST");
                 EnsureNotebookTabBadge(
                     tabBar.transform.Find("DirectivesButton"),
                     "DirectivesNotificationBadge");
@@ -433,7 +433,11 @@ namespace ProjectTruth.Editor
                     Stretch(narrativeScroll.GetComponent<RectTransform>());
                 }
                 CreateTextPage(pages.transform, "PersonalPage", "PersonalText", "—");
-                CreateTextPage(pages.transform, "ShoppingListPage", "ShoppingListText", "—");
+                CreateTextPage(
+                    pages.transform,
+                    "RestrictedWordsPage",
+                    "RestrictedWordsText",
+                    "TODAY'S LANGUAGE POLICY HAS NOT BEEN RECORDED.\n\nRead the current Ministry directive.");
                 PrefabUtility.SaveAsPrefabAsset(root, NotebookWindowPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }

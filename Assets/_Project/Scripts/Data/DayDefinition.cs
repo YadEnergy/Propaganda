@@ -16,6 +16,8 @@ namespace ProjectTruth.Data
         private List<ReportData> reports = new List<ReportData>();
         [SerializeField] private ReportPoolDefinition reportPool;
         [SerializeField, Min(0)] private int reportsToDraw;
+        [SerializeField, Min(0), Tooltip("Required newspaper drafts for Documents gameplay on this Day.")]
+        private int documentsToProcess;
         [SerializeField] private List<MailMessageData> startOfDayMail = new List<MailMessageData>();
 
         [Header("Notebook Flavor")]
@@ -27,6 +29,7 @@ namespace ProjectTruth.Data
         public IReadOnlyList<ReportData> Reports => reports;
         public ReportPoolDefinition ReportPool => reportPool;
         public int ReportsToDraw => reportsToDraw;
+        public int DocumentsToProcess => documentsToProcess;
         public IReadOnlyList<MailMessageData> StartOfDayMail => startOfDayMail;
         public string PersonalNotebookEntry => personalNotebookEntry;
         public string ShoppingList => shoppingList;
@@ -35,6 +38,7 @@ namespace ProjectTruth.Data
         {
             base.OnValidate();
             reportsToDraw = Mathf.Max(0, reportsToDraw);
+            documentsToProcess = Mathf.Max(0, documentsToProcess);
 
             if (directive != null && directive.MessageType != MailMessageType.Directive)
             {

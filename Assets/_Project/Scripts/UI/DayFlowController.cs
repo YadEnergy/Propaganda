@@ -1,4 +1,5 @@
 using ProjectTruth.Applications.Browser;
+using ProjectTruth.Applications.Documents;
 using ProjectTruth.Applications.Mail;
 using ProjectTruth.Core;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace ProjectTruth.UI
         [SerializeField] private AppWindow[] applicationWindows;
         [SerializeField] private BrowserController browserController;
         [SerializeField] private MailController mailController;
+        [SerializeField] private DocumentsController documentsController;
 
         private bool endDayRequested;
 
@@ -106,6 +108,7 @@ namespace ProjectTruth.UI
             if (!gameSession.IsCampaignComplete)
             {
                 browserController.ResetPresentationForNewDay();
+                documentsController?.ResetPresentationForNewDay();
             }
         }
 

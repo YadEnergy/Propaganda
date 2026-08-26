@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.Gameplay;
@@ -22,17 +24,19 @@ namespace ProjectTruth.Applications.Notebook
 
         [Header("Authored Pages")]
         [SerializeField] private NotebookPageButton directivesButton;
+        [SerializeField] private NotebookPageButton restrictedWordsButton;
         [SerializeField] private NotebookPageButton stateButton;
         [SerializeField] private NotebookPageButton personalButton;
-        [SerializeField] private NotebookPageButton shoppingListButton;
         [SerializeField] private GameObject directivesPage;
+        [SerializeField] private GameObject restrictedWordsPage;
         [SerializeField] private GameObject statePage;
         [SerializeField] private GameObject personalPage;
-        [SerializeField] private GameObject shoppingListPage;
         [SerializeField] private TMP_Text directivesText;
+        [SerializeField] private TMP_Text restrictedWordsText;
         [SerializeField] private TMP_Text personalText;
-        [SerializeField] private TMP_Text shoppingListText;
         [SerializeField] private string emptyDirectivesText = "No directives recorded.";
+        [SerializeField, TextArea(2, 5)] private string unreadPolicyText =
+            "TODAY'S LANGUAGE POLICY HAS NOT BEEN RECORDED.\n\nRead the current Ministry directive.";
 
         [Header("Notebook Tab Notifications")]
         [SerializeField] private NotificationBadge directivesTabBadge;
@@ -147,6 +151,7 @@ namespace ProjectTruth.Applications.Notebook
         private void HandleDirectiveRecorded(DirectiveDefinition directive)
         {
             RefreshDirectivePage();
+            RefreshRestrictedWordsPage();
             RefreshTabBadges();
             if (notebookWindow != null && notebookWindow.IsFrontMost)
             {
@@ -346,22 +351,22 @@ namespace ProjectTruth.Applications.Notebook
         private void InitializePageButtons()
         {
             directivesButton?.Initialize(() => SelectPage(NotebookPage.Directives, true));
+            restrictedWordsButton?.Initialize(() => SelectPage(NotebookPage.RestrictedWords, true));
             stateButton?.Initialize(() => SelectPage(NotebookPage.State, true));
             personalButton?.Initialize(() => SelectPage(NotebookPage.Personal, true));
-            shoppingListButton?.Initialize(() => SelectPage(NotebookPage.ShoppingList, true));
         }
 
         private void SelectPage(NotebookPage page, bool acknowledgeTab)
         {
             selectedPage = page;
             directivesPage?.SetActive(page == NotebookPage.Directives);
+            restrictedWordsPage?.SetActive(page == NotebookPage.RestrictedWords);
             statePage?.SetActive(page == NotebookPage.State);
             personalPage?.SetActive(page == NotebookPage.Personal);
-            shoppingListPage?.SetActive(page == NotebookPage.ShoppingList);
             directivesButton?.SetSelected(page == NotebookPage.Directives);
+            restrictedWordsButton?.SetSelected(page == NotebookPage.RestrictedWords);
             stateButton?.SetSelected(page == NotebookPage.State);
             personalButton?.SetSelected(page == NotebookPage.Personal);
-            shoppingListButton?.SetSelected(page == NotebookPage.ShoppingList);
 
             if (acknowledgeTab)
             {
@@ -412,8 +417,8 @@ namespace ProjectTruth.Applications.Notebook
         private void RefreshTextPages()
         {
             RefreshDirectivePage();
+            RefreshRestrictedWordsPage();
             RefreshPersonalPage();
-            RefreshShoppingListPage();
         }
 
         private void RefreshDirectivePage()
@@ -469,17 +474,50 @@ namespace ProjectTruth.Applications.Notebook
             personalText.text = entries.Count == 0 ? "—" : string.Join("\n\n", entries);
         }
 
-        private void RefreshShoppingListPage()
+        private void RefreshRestrictedWordsPage()
         {
-            if (shoppingListText == null || gameSession == null)
+            if (restrictedWordsText == null || gameSession == null || gameSession.Campaign == null)
             {
                 return;
             }
 
-            DayDefinition day = gameSession.CurrentDay;
-            shoppingListText.text = day == null || string.IsNullOrWhiteSpace(day.ShoppingList)
-                ? "—"
-                : day.ShoppingList.Trim();
+            if (!gameSession.DocumentsWorkUnlocked)
+            {
+                restrictedWordsText.text = "DOCUMENT REVIEW IS NOT ACTIVE TODAY.";
+                return;
+            }
+
+            DirectiveDefinition current = gameSession.CurrentDirective;
+            bool recorded = false;
+            foreach (DirectiveDefinition directive in gameSession.RecordedDirectiveNotes)
+            {
+                if (directive == current)
+                {
+                    recorded = true;
+                    break;
+                }
+            }
+            if (current == null || !recorded)
+            {
+                restrictedWordsText.text = unreadPolicyText;
+                return;
+            }
+
+            DateTime date = gameSession.Campaign
+                .GetStartDateOrFallback()
+                .AddDays(gameSession.CurrentDayIndex);
+            List<string> summaries = new List<string>();
+            for (int index = 0; index < current.LanguageRules.Count; index++)
+            {
+                LanguageRuleDefinition rule = current.LanguageRules[index];
+                if (rule == null || string.IsNullOrWhiteSpace(rule.NotebookSummaryText))
+                    continue;
+                summaries.Add($"{summaries.Count + 1}. {rule.NotebookSummaryText.Trim()}");
+            }
+
+            restrictedWordsText.text =
+                $"RESTRICTED LANGUAGE\n{date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}\n\n" +
+                (summaries.Count == 0 ? "—" : string.Join("\n\n", summaries));
         }
     }
 }

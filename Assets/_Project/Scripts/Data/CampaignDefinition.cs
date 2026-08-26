@@ -34,6 +34,9 @@ namespace ProjectTruth.Data
         [Header("Random Directive Pool")]
         [SerializeField] private List<DirectiveDefinition> directives = new List<DirectiveDefinition>();
 
+        [Header("Documents Content Library")]
+        [SerializeField] private List<DocumentDefinition> documents = new List<DocumentDefinition>();
+
         [Header("Directive Discipline Mail")]
         [SerializeField] private MailMessageData firstDirectiveWarning;
         [SerializeField] private MailMessageData finalDirectiveWarning;
@@ -53,6 +56,7 @@ namespace ProjectTruth.Data
         public MailMessageData LowPublicTrustWarning => lowPublicTrustWarning;
         public MailMessageData LowMinistryLoyaltyWarning => lowMinistryLoyaltyWarning;
         public IReadOnlyList<DirectiveDefinition> Directives => directives;
+        public IReadOnlyList<DocumentDefinition> Documents => documents;
         public MailMessageData FirstDirectiveWarning => firstDirectiveWarning;
         public MailMessageData FinalDirectiveWarning => finalDirectiveWarning;
         public MailMessageData HighPublicTrustMail => highPublicTrustMail;
@@ -120,6 +124,8 @@ namespace ProjectTruth.Data
 
             ValidateConditionCombinations();
             ValidateDirectives();
+            ValidateDocuments();
+            ValidateDocumentDayConfiguration();
         }
 
         private void ValidateDirectives()
@@ -146,6 +152,51 @@ namespace ProjectTruth.Data
                     Debug.LogWarning(
                         $"Campaign '{name}' contains duplicate Directive stable ID " +
                         $"'{directive.StableId}'.",
+                        this);
+                }
+            }
+        }
+
+        private void ValidateDocuments()
+        {
+            if (documents.Count != 20)
+            {
+                Debug.LogWarning(
+                    $"Campaign '{name}' should contain exactly 20 Documents; found {documents.Count}.",
+                    this);
+            }
+
+            HashSet<DocumentDefinition> uniqueDocuments = new HashSet<DocumentDefinition>();
+            HashSet<string> stableIds = new HashSet<string>();
+            foreach (DocumentDefinition document in documents)
+            {
+                if (document == null)
+                {
+                    Debug.LogWarning($"Campaign '{name}' has a null Document.", this);
+                    continue;
+                }
+                if (!uniqueDocuments.Add(document))
+                    Debug.LogWarning($"Campaign '{name}' repeats Document '{document.name}'.", this);
+                if (!stableIds.Add(document.StableId))
+                    Debug.LogWarning(
+                        $"Campaign '{name}' contains duplicate Document stable ID '{document.StableId}'.",
+                        this);
+            }
+        }
+
+        private void ValidateDocumentDayConfiguration()
+        {
+            for (int dayIndex = 0; dayIndex < days.Count; dayIndex++)
+            {
+                DayDefinition day = days[dayIndex];
+                if (day == null)
+                    continue;
+                int expected = dayIndex < 2 ? 0 : 3;
+                if (day.DocumentsToProcess != expected)
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' Day {dayIndex + 1} should request {expected} Documents; " +
+                        $"found {day.DocumentsToProcess}.",
                         this);
                 }
             }

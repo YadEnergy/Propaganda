@@ -10,10 +10,16 @@ namespace ProjectTruth.Data
         [SerializeField] private MailMessageData mailMessage;
         [SerializeField, TextArea(3, 8)] private string notebookSummary;
         [SerializeField] private List<DirectiveRuleData> rules = new List<DirectiveRuleData>();
+        [SerializeField] private List<LanguageRuleDefinition> languageRules =
+            new List<LanguageRuleDefinition>();
+        [SerializeField] private List<DocumentDefinition> compatibleDocuments =
+            new List<DocumentDefinition>();
         public string DesignerName => designerName;
         public MailMessageData MailMessage => mailMessage;
         public string NotebookSummary => notebookSummary;
         public IReadOnlyList<DirectiveRuleData> Rules => rules;
+        public IReadOnlyList<LanguageRuleDefinition> LanguageRules => languageRules;
+        public IReadOnlyList<DocumentDefinition> CompatibleDocuments => compatibleDocuments;
 
         protected override void OnValidate()
         {
@@ -25,6 +31,45 @@ namespace ProjectTruth.Data
             foreach (DirectiveRuleData rule in rules)
                 if (rule == null || rule.TargetNarrative == null)
                     Debug.LogWarning($"Directive '{name}' has an invalid Narrative rule.", this);
+
+            if (languageRules.Count == 0)
+                Debug.LogWarning($"Directive '{name}' has no Language Rules for Documents gameplay.", this);
+            HashSet<LanguageRuleDefinition> uniqueRules = new HashSet<LanguageRuleDefinition>();
+            foreach (LanguageRuleDefinition languageRule in languageRules)
+            {
+                if (languageRule == null)
+                    Debug.LogWarning($"Directive '{name}' has a null Language Rule.", this);
+                else if (!uniqueRules.Add(languageRule))
+                    Debug.LogWarning($"Directive '{name}' repeats Language Rule '{languageRule.name}'.", this);
+            }
+
+            if (compatibleDocuments.Count < 3)
+                Debug.LogWarning($"Directive '{name}' requires at least three compatible Documents.", this);
+            HashSet<DocumentDefinition> uniqueDocuments = new HashSet<DocumentDefinition>();
+            foreach (DocumentDefinition document in compatibleDocuments)
+            {
+                if (document == null)
+                    Debug.LogWarning($"Directive '{name}' has a null compatible Document.", this);
+                else if (!uniqueDocuments.Add(document))
+                    Debug.LogWarning($"Directive '{name}' repeats compatible Document '{document.name}'.", this);
+            }
+
+            foreach (LanguageRuleDefinition languageRule in uniqueRules)
+            {
+                bool covered = false;
+                foreach (DocumentDefinition document in uniqueDocuments)
+                {
+                    if (document.ContainsRule(languageRule))
+                    {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (!covered)
+                    Debug.LogWarning(
+                        $"Directive '{name}' compatible Documents do not cover Language Rule '{languageRule.name}'.",
+                        this);
+            }
         }
     }
 }
