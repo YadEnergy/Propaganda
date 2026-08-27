@@ -34,6 +34,7 @@ namespace ProjectTruth.UI
         [SerializeField] private NewspaperPlayerArticleView playerArticlePrefab;
         [SerializeField] private TMP_Text bottomSloganText;
         [SerializeField] private Button continueButton;
+        [SerializeField] private NewspaperContinueButtonView continueButtonFeedback;
 
         private readonly List<TopNewsDefinition> unusedTopNews = new List<TopNewsDefinition>();
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
@@ -84,14 +85,14 @@ namespace ProjectTruth.UI
             canvasGroup.interactable = true;
             canvasGroup.blocksRaycasts = true;
             ResetPaperPosition();
-            continueButton.interactable = false;
+            SetContinueInteractable(false);
             return true;
         }
 
         public void EnableContinue()
         {
             if (IsVisible && !continueConsumed)
-                continueButton.interactable = true;
+                SetContinueInteractable(true);
         }
 
         public void HideImmediate()
@@ -101,6 +102,7 @@ namespace ProjectTruth.UI
             canvasGroup.interactable = false;
             canvasGroup.blocksRaycasts = false;
             continueAction = null;
+            continueButtonFeedback?.ResetVisualImmediate();
         }
 
         private void BindHeader()
@@ -174,7 +176,7 @@ namespace ProjectTruth.UI
         {
             if (continueConsumed) return;
             continueConsumed = true;
-            continueButton.interactable = false;
+            SetContinueInteractable(false);
             Action action = continueAction;
             continueAction = null;
             action?.Invoke();
@@ -190,15 +192,19 @@ namespace ProjectTruth.UI
             paper.anchorMin = new Vector2(0.5f, 1f);
             paper.anchorMax = new Vector2(0.5f, 1f);
             paper.pivot = new Vector2(0.5f, 1f);
-            RectTransform viewport = newspaperScroll.viewport;
-            float widthScale = viewport.rect.width / paper.rect.width;
-            float heightScale = viewport.rect.height / paper.rect.height;
-            float fitScale = Mathf.Clamp(Mathf.Min(1f, widthScale, heightScale), 0.78f, 1f);
-            paper.localScale = Vector3.one * fitScale;
+            paper.localScale = Vector3.one;
             paper.anchoredPosition = Vector2.zero;
             Canvas.ForceUpdateCanvases();
             newspaperScroll.horizontalNormalizedPosition = 0.5f;
             newspaperScroll.verticalNormalizedPosition = 1f;
+        }
+
+        private void SetContinueInteractable(bool interactable)
+        {
+            if (continueButtonFeedback != null)
+                continueButtonFeedback.SetInteractable(interactable);
+            else if (continueButton != null)
+                continueButton.interactable = interactable;
         }
 
         private static void ClearSpawned(List<GameObject> objects)

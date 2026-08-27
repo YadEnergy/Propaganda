@@ -24,6 +24,8 @@ namespace ProjectTruth.UI
         [SerializeField] private DocumentsController documentsController;
 
         private bool endDayRequested;
+        private bool newspaperContinueRequested;
+        private bool committingNewspaperFailure;
 
         private void Awake()
         {
@@ -93,14 +95,27 @@ namespace ProjectTruth.UI
 
         private void ContinueFromNewspaper()
         {
-            newspaperView.HideImmediate();
-            if (gameSession.PendingNewspaperFailureReason != GameFailureReason.None)
-            {
-                if (!gameSession.CommitPendingNewspaperFailure())
-                    Debug.LogError("The deferred newspaper failure could not be committed.", this);
+            if (newspaperContinueRequested || dayTransition.IsTransitioning)
                 return;
+            newspaperContinueRequested = true;
+            GameFailureReason failureReason = gameSession.PendingNewspaperFailureReason;
+            bool started = failureReason != GameFailureReason.None
+                ? dayTransition.PlayPostNewspaperFailure(
+                    failureReason,
+                    CommitNewspaperFailureAtBlack)
+                : dayTransition.PlayPostNewspaperProgression(
+                    AdvanceFromNewspaperAtBlack,
+                    RestoreInteraction);
+            if (!started)
+            {
+                newspaperContinueRequested = false;
+                Debug.LogError("The Newspaper Continue transition could not start.", this);
             }
+        }
 
+        private void AdvanceFromNewspaperAtBlack()
+        {
+            newspaperView.HideImmediate();
             mailController.ResetPresentationForNewDay();
             if (!gameSession.EndDay())
             {
@@ -114,13 +129,22 @@ namespace ProjectTruth.UI
                 browserController.ResetPresentationForNewDay();
                 documentsController?.ResetPresentationForNewDay();
             }
+        }
 
-            if (!dayTransition.PlayPostNewspaperProgression(RestoreInteraction))
-                RestoreInteraction();
+        private void CommitNewspaperFailureAtBlack()
+        {
+            newspaperView.HideImmediate();
+            ResetWindowsForTerminalState();
+            committingNewspaperFailure = true;
+            if (!gameSession.CommitPendingNewspaperFailure())
+                Debug.LogError("The deferred newspaper failure could not be committed.", this);
+            committingNewspaperFailure = false;
         }
 
         private void HandleGameOver(GameFailureReason reason)
         {
+            if (committingNewspaperFailure)
+                return;
             endDayRequested = true;
             bottomSystemBar.gameObject.SetActive(false);
             bottomSystemBar.SetTransitioning(true);
@@ -169,6 +193,7 @@ namespace ProjectTruth.UI
         private void RestoreInteraction()
         {
             endDayRequested = false;
+            newspaperContinueRequested = false;
             bottomSystemBar.gameObject.SetActive(true);
             bottomSystemBar.SetTransitioning(false);
         }

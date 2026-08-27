@@ -35,6 +35,7 @@ namespace ProjectTruth.Editor
         private static readonly Color MutedInk = new Color32(88, 76, 62, 255);
         private static readonly Color Burgundy = new Color32(108, 45, 35, 255);
         private static readonly Color DarkBackdrop = new Color32(13, 18, 18, 245);
+        private const float NewspaperRuleThickness = 1.5f;
 
         private sealed class StorySeed
         {
@@ -223,7 +224,7 @@ namespace ProjectTruth.Editor
             Image image = imageObject.GetComponent<Image>(); image.color = new Color32(150, 143, 124, 255); image.preserveAspect = true;
             TMP_Text body = Text(root.transform, "Body", "Story body", 12f, FontStyles.Normal, Ink, TextAlignmentOptions.TopLeft);
             SetRect(body.rectTransform, 286f, 125f, 200f, 144f);
-            body.enableAutoSizing = true; body.fontSizeMin = 9.5f; body.fontSizeMax = 12f; body.lineSpacing = -3f;
+            body.enableAutoSizing = true; body.fontSizeMin = 11f; body.fontSizeMax = 13f; body.lineSpacing = -2f;
             SerializedObject so = new SerializedObject(root.GetComponent<NewspaperTopNewsView>());
             Set(so, "headlineText", headline); Set(so, "subheadlineText", sub); Set(so, "bodyText", body); Set(so, "storyImage", image);
             so.ApplyModifiedPropertiesWithoutUndo(); AddInsideFrame(root.transform); Save(root, TopNewsPath);
@@ -235,11 +236,11 @@ namespace ProjectTruth.Editor
             root.GetComponent<Image>().color = Color.clear;
             GameObject iconObject = Ui("CurrencyIconImage", typeof(Image)); iconObject.transform.SetParent(root.transform, false);
             SetRect(iconObject.GetComponent<RectTransform>(), 3f, 2f, 18f, 18f);
-            TMP_Text name = Text(root.transform, "CurrencyName", "CURRENCY", 8.5f, FontStyles.Bold, Ink, TextAlignmentOptions.MidlineLeft);
+            TMP_Text name = Text(root.transform, "CurrencyName", "CURRENCY", 9f, FontStyles.Bold, Ink, TextAlignmentOptions.MidlineLeft);
             SetRect(name.rectTransform, 27f, 1f, 83f, 20f);
             TMP_Text rate = Text(root.transform, "Rate", "00.0", 11f, FontStyles.Bold, Ink, TextAlignmentOptions.MidlineLeft);
             SetRect(rate.rectTransform, 112f, 1f, 45f, 20f);
-            TMP_Text trend = Text(root.transform, "Trend", "▲ 0.0", 8f, FontStyles.Bold, Burgundy, TextAlignmentOptions.MidlineRight);
+            TMP_Text trend = Text(root.transform, "Trend", "▲ 0.0", 8.5f, FontStyles.Bold, Burgundy, TextAlignmentOptions.MidlineRight);
             SetRect(trend.rectTransform, 158f, 1f, 48f, 20f);
             SerializedObject so = new SerializedObject(root.GetComponent<NewspaperCurrencyRowView>());
             Set(so, "iconImage", iconObject.GetComponent<Image>()); Set(so, "currencyNameText", name); Set(so, "rateText", rate); Set(so, "trendText", trend);
@@ -256,7 +257,7 @@ namespace ProjectTruth.Editor
             SetRect(condition.rectTransform, 51f, 24f, 94f, 18f);
             TMP_Text temperature = Text(root.transform, "Temperature", "+19°C", 14f, FontStyles.Bold, Ink, TextAlignmentOptions.Center);
             SetRect(temperature.rectTransform, 151f, 24f, 70f, 20f);
-            TMP_Text detail = Text(root.transform, "Detail", "Forecast detail.", 7.5f, FontStyles.Italic, MutedInk, TextAlignmentOptions.Center);
+            TMP_Text detail = Text(root.transform, "Detail", "Forecast detail.", 8.5f, FontStyles.Italic, Ink, TextAlignmentOptions.Center);
             SetRect(detail.rectTransform, 51f, 45f, 170f, 17f);
             SerializedObject so = new SerializedObject(root.GetComponent<NewspaperWeatherView>());
             Set(so, "iconImage", iconObject.GetComponent<Image>()); Set(so, "conditionText", condition); Set(so, "temperatureText", temperature); Set(so, "detailText", detail);
@@ -269,7 +270,7 @@ namespace ProjectTruth.Editor
             AddBand(root.transform, "Header", "CALL TO ACTION OF THE DAY", 9f, 0f, 230f, 19f);
             TMP_Text message = Text(root.transform, "Message", "THE ENEMY NEVER SLEEPS!", 12f, FontStyles.Bold, Ink, TextAlignmentOptions.TopLeft);
             SetRect(message.rectTransform, 8f, 25f, 214f, 36f);
-            message.enableAutoSizing = true; message.fontSizeMin = 8.5f; message.fontSizeMax = 12f; message.lineSpacing = -3f;
+            message.enableAutoSizing = true; message.fontSizeMin = 9.5f; message.fontSizeMax = 12.5f; message.lineSpacing = -2f;
             SerializedObject so = new SerializedObject(root.GetComponent<NewspaperCallToActionView>());
             Set(so, "messageText", message); so.ApplyModifiedPropertiesWithoutUndo(); AddInsideFrame(root.transform); Save(root, CtaPath);
         }
@@ -284,16 +285,16 @@ namespace ProjectTruth.Editor
             title.enableAutoSizing = true; title.fontSizeMin = 12f; title.fontSizeMax = 16f;
             TMP_Text body = Text(root.transform, "FinalEditedText", "Final edited article text", 12f, FontStyles.Normal, Ink, TextAlignmentOptions.TopLeft);
             SetRect(body.rectTransform, 12f, 56f, 535f, 96f);
-            body.richText = true; body.enableAutoSizing = true; body.fontSizeMin = 9.5f; body.fontSizeMax = 12f; body.lineSpacing = -4f;
+            body.richText = true; body.enableAutoSizing = true; body.fontSizeMin = 11f; body.fontSizeMax = 13.5f; body.lineSpacing = -2f;
             GameObject divider = Ui("ResultDivider", typeof(Image)); divider.transform.SetParent(root.transform, false);
             SetRect(divider.GetComponent<RectTransform>(), 558f, 58f, 1f, 90f); divider.GetComponent<Image>().color = new Color32(90, 76, 60, 150);
-            TMP_Text resultHeading = Text(root.transform, "ResultHeading", "CONSEQUENCES OF PUBLICATION", 8.5f, FontStyles.Bold, MutedInk, TextAlignmentOptions.TopLeft);
+            TMP_Text resultHeading = Text(root.transform, "ResultHeading", "CONSEQUENCES OF PUBLICATION", 9f, FontStyles.Bold, Ink, TextAlignmentOptions.TopLeft);
             SetRect(resultHeading.rectTransform, 570f, 59f, 156f, 22f);
-            TMP_Text trust = Text(root.transform, "TrustResult", "PUBLIC TRUST: +0%", 10f, FontStyles.Bold, Ink, TextAlignmentOptions.TopLeft);
+            TMP_Text trust = Text(root.transform, "TrustResult", "PUBLIC TRUST: +0%", 10.5f, FontStyles.Bold, Ink, TextAlignmentOptions.TopLeft);
             SetRect(trust.rectTransform, 570f, 87f, 156f, 19f);
-            TMP_Text loyalty = Text(root.transform, "LoyaltyResult", "MINISTRY LOYALTY: +0%", 10f, FontStyles.Bold, Ink, TextAlignmentOptions.TopLeft);
+            TMP_Text loyalty = Text(root.transform, "LoyaltyResult", "MINISTRY LOYALTY: +0%", 10.5f, FontStyles.Bold, Ink, TextAlignmentOptions.TopLeft);
             SetRect(loyalty.rectTransform, 570f, 109f, 156f, 19f);
-            TMP_Text directive = Text(root.transform, "DirectiveResult", "DIRECTIVE: COMPLIED", 9f, FontStyles.Bold, new Color32(62, 93, 67, 255), TextAlignmentOptions.TopLeft);
+            TMP_Text directive = Text(root.transform, "DirectiveResult", "DIRECTIVE: COMPLIED", 9.5f, FontStyles.Bold, new Color32(62, 93, 67, 255), TextAlignmentOptions.TopLeft);
             SetRect(directive.rectTransform, 570f, 137f, 156f, 18f);
             SerializedObject so = new SerializedObject(root.GetComponent<NewspaperPlayerArticleView>());
             Set(so, "articleLabelText", label); Set(so, "titleText", title); Set(so, "bodyText", body); Set(so, "trustResultText", trust); Set(so, "loyaltyResultText", loyalty); Set(so, "directiveResultText", directive);
@@ -316,7 +317,7 @@ namespace ProjectTruth.Editor
             NewspaperTopNewsView top = InstantiatePrefab<NewspaperTopNewsView>(TopNewsPath, page.transform, "TopNews", 20f, 150f, 500f, 285f);
             GameObject currencyPanel = Panel(page.transform, "WorldCurrencyRates", 530f, 150f, 230f, 135f);
             AddBand(currencyPanel.transform, "Header", "WORLD CURRENCY RATES", 9.5f, 0f, 230f, 20f);
-            TMP_Text currencyIntro = Text(currencyPanel.transform, "Intro", "EXCHANGE RATE OF THE BUBL TO FOREIGN CURRENCIES", 7.5f, FontStyles.Bold, Ink, TextAlignmentOptions.Center);
+            TMP_Text currencyIntro = Text(currencyPanel.transform, "Intro", "EXCHANGE RATE OF THE BUBL TO FOREIGN CURRENCIES", 8.5f, FontStyles.Bold, Ink, TextAlignmentOptions.Center);
             SetRect(currencyIntro.rectTransform, 8f, 23f, 214f, 17f);
             GameObject rows = Ui("CurrencyRows", typeof(VerticalLayoutGroup)); rows.transform.SetParent(currencyPanel.transform, false); SetRect(rows.GetComponent<RectTransform>(), 8f, 42f, 214f, 89f);
             VerticalLayoutGroup rowsLayout = rows.GetComponent<VerticalLayoutGroup>(); rowsLayout.spacing = 0f; rowsLayout.childControlHeight = false; rowsLayout.childControlWidth = true; rowsLayout.childForceExpandWidth = true;
@@ -324,22 +325,25 @@ namespace ProjectTruth.Editor
             NewspaperWeatherView weather = InstantiatePrefab<NewspaperWeatherView>(WeatherPath, page.transform, "WeatherForTomorrow", 530f, 292f, 230f, 68f);
             NewspaperCallToActionView cta = InstantiatePrefab<NewspaperCallToActionView>(CtaPath, page.transform, "CallToAction", 530f, 367f, 230f, 68f);
             GameObject articlesRoot = Ui("PlayerArticles", typeof(VerticalLayoutGroup)); articlesRoot.transform.SetParent(page.transform, false); SetRect(articlesRoot.GetComponent<RectTransform>(), 20f, 450f, 740f, 505f);
-            VerticalLayoutGroup articleLayout = articlesRoot.GetComponent<VerticalLayoutGroup>(); articleLayout.spacing = 5f; articleLayout.childControlWidth = true; articleLayout.childControlHeight = false; articleLayout.childForceExpandWidth = true; articleLayout.childForceExpandHeight = false;
+            VerticalLayoutGroup articleLayout = articlesRoot.GetComponent<VerticalLayoutGroup>(); articleLayout.spacing = 4f; articleLayout.childControlWidth = true; articleLayout.childControlHeight = false; articleLayout.childForceExpandWidth = true; articleLayout.childForceExpandHeight = false;
             TMP_Text slogan = Text(page.transform, "BottomSlogan", "TRUTH IS OUR WEAPON!", 12f, FontStyles.Bold, Burgundy, TextAlignmentOptions.Center);
             SetRect(slogan.rectTransform, 20f, 963f, 740f, 25f);
-            AddHorizontalRule(page.transform, "HeaderSeparator", 20f, 148f, 740f);
-            AddHorizontalRule(page.transform, "FooterSeparator", 20f, 958f, 740f);
+            AddHorizontalRule(page.transform, "MetadataTopRule", 20f, 122f, 740f);
+            AddHorizontalRule(page.transform, "MetadataBottomRule", 20f, 148f, 740f);
+            AddHorizontalRule(page.transform, "FooterRule", 20f, 958f, 740f);
 
-            GameObject continueObject = Ui("ContinueButton", typeof(Image), typeof(Button)); continueObject.transform.SetParent(root.transform, false);
+            GameObject continueObject = Ui("ContinueButton", typeof(Image), typeof(Button), typeof(NewspaperContinueButtonView)); continueObject.transform.SetParent(root.transform, false);
             RectTransform continueRect = continueObject.GetComponent<RectTransform>(); continueRect.anchorMin = Vector2.zero; continueRect.anchorMax = Vector2.zero; continueRect.pivot = Vector2.zero; continueRect.anchoredPosition = new Vector2(22f, 18f); continueRect.sizeDelta = new Vector2(190f, 52f);
-            Image continueImage = continueObject.GetComponent<Image>(); continueImage.color = new Color32(34, 39, 39, 190); continueObject.GetComponent<Button>().targetGraphic = continueImage;
+            Image continueImage = continueObject.GetComponent<Image>(); continueImage.color = new Color32(108, 45, 35, 190); continueObject.GetComponent<Button>().targetGraphic = continueImage; continueObject.GetComponent<Button>().transition = Selectable.Transition.None;
             TMP_Text continueText = Text(continueObject.transform, "Label", "CONTINUE", 18f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center); Stretch(continueText.rectTransform);
+            NewspaperContinueButtonView continueFeedback = continueObject.GetComponent<NewspaperContinueButtonView>();
+            SerializedObject feedbackSo = new SerializedObject(continueFeedback); Set(feedbackSo, "button", continueObject.GetComponent<Button>()); Set(feedbackSo, "background", continueImage); Set(feedbackSo, "animatedRoot", continueRect); feedbackSo.ApplyModifiedPropertiesWithoutUndo();
 
             NewspaperPlayerArticleView articlePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ArticlePath).GetComponent<NewspaperPlayerArticleView>();
             NewspaperCurrencyRowView currencyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CurrencyPath).GetComponent<NewspaperCurrencyRowView>();
             SerializedObject so = new SerializedObject(root.GetComponent<NewspaperView>());
             Set(so, "contentDefinition", content); Set(so, "placeholderSprite", AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd")); Set(so, "canvasGroup", root.GetComponent<CanvasGroup>()); Set(so, "newspaperScroll", scroll); Set(so, "ministryEmblem", emblem);
-            Set(so, "issueText", issue); Set(so, "dateText", date); Set(so, "circulationText", circulation); Set(so, "publicTrustText", trust); Set(so, "ministryLoyaltyText", loyalty); Set(so, "topNewsView", top); Set(so, "currencyRowsRoot", rows.GetComponent<RectTransform>()); Set(so, "currencyRowPrefab", currencyPrefab); Set(so, "weatherView", weather); Set(so, "callToActionView", cta); Set(so, "playerArticlesRoot", articlesRoot.GetComponent<RectTransform>()); Set(so, "playerArticlePrefab", articlePrefab); Set(so, "bottomSloganText", slogan); Set(so, "continueButton", continueObject.GetComponent<Button>());
+            Set(so, "issueText", issue); Set(so, "dateText", date); Set(so, "circulationText", circulation); Set(so, "publicTrustText", trust); Set(so, "ministryLoyaltyText", loyalty); Set(so, "topNewsView", top); Set(so, "currencyRowsRoot", rows.GetComponent<RectTransform>()); Set(so, "currencyRowPrefab", currencyPrefab); Set(so, "weatherView", weather); Set(so, "callToActionView", cta); Set(so, "playerArticlesRoot", articlesRoot.GetComponent<RectTransform>()); Set(so, "playerArticlePrefab", articlePrefab); Set(so, "bottomSloganText", slogan); Set(so, "continueButton", continueObject.GetComponent<Button>()); Set(so, "continueButtonFeedback", continueFeedback);
             so.ApplyModifiedPropertiesWithoutUndo(); Save(root, ViewPath);
         }
 
@@ -356,10 +360,10 @@ namespace ProjectTruth.Editor
             loyalty = Text(status.transform, "MinistryLoyalty", "50%", 24f, FontStyles.Bold, Ink, TextAlignmentOptions.Center); SetRect(loyalty.rectTransform, 8f, 83f, 169f, 25f);
             AddInsideFrame(status.transform);
             GameObject metadata = Panel(page, "HeaderMetadata", 20f, 125f, 740f, 22f); metadata.GetComponent<Image>().color = Color.clear;
-            issue = Text(metadata.transform, "Issue", "No. 67", 8.5f, FontStyles.Normal, Ink, TextAlignmentOptions.Left); SetRect(issue.rectTransform, 4f, 0f, 142f, 22f);
-            date = Text(metadata.transform, "Date", "MONDAY, 6 AUGUST 2007", 8.5f, FontStyles.Bold, Ink, TextAlignmentOptions.Center); SetRect(date.rectTransform, 148f, 0f, 260f, 22f);
-            TMP_Text publishedSince = Text(metadata.transform, "PublishedSince", "PUBLISHED SINCE 1984", 8.5f, FontStyles.Normal, Ink, TextAlignmentOptions.Center); SetRect(publishedSince.rectTransform, 410f, 0f, 160f, 22f);
-            circulation = Text(metadata.transform, "Circulation", "CIRCULATION 78,600 COPIES", 8.5f, FontStyles.Normal, Ink, TextAlignmentOptions.Right); SetRect(circulation.rectTransform, 572f, 0f, 164f, 22f);
+            issue = Text(metadata.transform, "Issue", "No. 67", 9.5f, FontStyles.Normal, Ink, TextAlignmentOptions.MidlineLeft); SetRect(issue.rectTransform, 4f, 0f, 142f, 22f);
+            date = Text(metadata.transform, "Date", "MONDAY, 6 AUGUST 2007", 9.5f, FontStyles.Normal, Ink, TextAlignmentOptions.Center); SetRect(date.rectTransform, 148f, 0f, 260f, 22f);
+            TMP_Text publishedSince = Text(metadata.transform, "PublishedSince", "PUBLISHED SINCE 1984", 9.5f, FontStyles.Normal, Ink, TextAlignmentOptions.Center); SetRect(publishedSince.rectTransform, 410f, 0f, 160f, 22f);
+            circulation = Text(metadata.transform, "Circulation", "CIRCULATION 78,600 COPIES", 9.5f, FontStyles.Normal, Ink, TextAlignmentOptions.MidlineRight); SetRect(circulation.rectTransform, 572f, 0f, 164f, 22f);
         }
 
         private static void WireScene(NewspaperContentDefinition content)
@@ -390,7 +394,7 @@ namespace ProjectTruth.Editor
             scoring.FindPropertyRelative("minimumTrustModifier").intValue = -12;
             scoring.FindPropertyRelative("maximumTrustModifier").intValue = 12;
             sessionSo.ApplyModifiedPropertiesWithoutUndo();
-            DayTransitionView transition = canvas.Find("TransitionRoot")?.GetComponent<DayTransitionView>(); if (transition != null) { SerializedObject transitionSo = new SerializedObject(transition); transitionSo.FindProperty("interDayBlackDuration").floatValue = 7f; transitionSo.ApplyModifiedPropertiesWithoutUndo(); }
+            DayTransitionView transition = canvas.Find("TransitionRoot")?.GetComponent<DayTransitionView>(); if (transition != null) { SerializedObject transitionSo = new SerializedObject(transition); transitionSo.FindProperty("interDayBlackDuration").floatValue = 7f; transitionSo.FindProperty("newspaperEntryFadeToBlackDuration").floatValue = 0.8f; transitionSo.FindProperty("newspaperEntryBlackHoldDuration").floatValue = 1.2f; transitionSo.FindProperty("newspaperRevealDuration").floatValue = 0.6f; transitionSo.FindProperty("newspaperExitFadeToBlackDuration").floatValue = 0.8f; transitionSo.FindProperty("newspaperExitBlackHoldDuration").floatValue = 0.7f; transitionSo.FindProperty("newspaperDayLabelHoldDuration").floatValue = 1f; transitionSo.FindProperty("newspaperDesktopRevealDuration").floatValue = 1f; transitionSo.FindProperty("newspaperFailureFadeToBlackDuration").floatValue = 0.9f; transitionSo.ApplyModifiedPropertiesWithoutUndo(); }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); Close(scene, opened);
         }
 
@@ -401,21 +405,23 @@ namespace ProjectTruth.Editor
             if (stories != 10)
             {
                 errors++;
-                Debug.LogError($"[ProjectTruth] Phase 14.1 requires exactly 10 Top News assets; found {stories}.");
+                Debug.LogError($"[ProjectTruth] Phase 14.2 requires exactly 10 Top News assets; found {stories}.");
             }
             GameObject article = AssetDatabase.LoadAssetAtPath<GameObject>(ArticlePath);
             if (article == null || article.transform.Find("DirectiveResult") == null || !HasInsideFrame(article.transform))
             {
                 errors++;
-                Debug.LogError("[ProjectTruth] Phase 14.1 Player Article feedback or frame is missing.");
+                Debug.LogError("[ProjectTruth] Phase 14.2 Player Article feedback or border is missing.");
             }
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath);
             Transform page = view?.transform.Find("NewspaperScroll/Viewport/NewspaperPage");
             if (
                 page == null ||
                 page.Find("HeaderMetadata/PublishedSince") == null ||
-                page.Find("HeaderSeparator") == null ||
-                page.Find("FooterSeparator") == null ||
+                page.Find("MetadataTopRule") == null ||
+                page.Find("MetadataBottomRule") == null ||
+                page.Find("FooterRule") == null ||
+                view.transform.Find("ContinueButton")?.GetComponent<NewspaperContinueButtonView>() == null ||
                 !HasInsideFrame(page.Find("TopNews")) ||
                 !HasInsideFrame(page.Find("WorldCurrencyRates")) ||
                 !HasInsideFrame(page.Find("WeatherForTomorrow")) ||
@@ -423,18 +429,18 @@ namespace ProjectTruth.Editor
                 !HasInsideFrame(page.Find("StateOfConsciousness")))
             {
                 errors++;
-                Debug.LogError("[ProjectTruth] Phase 14.1 metadata, separators, or module frames are incomplete.");
+                Debug.LogError("[ProjectTruth] Phase 14.2 metadata, separators, Continue feedback, or module borders are incomplete.");
             }
             if (errors == 0)
-                Debug.Log("[ProjectTruth] Phase 14.1 scoring feedback, uniform frames, metadata, and deferred Newspaper flow are present.");
+                Debug.Log("[ProjectTruth] Phase 14.2 native-scale text, burgundy rules, uniform borders, Continue feedback, and transition timing are present.");
         }
 
         private static bool HasInsideFrame(Transform root) =>
             root != null &&
-            root.Find("FrameTop") != null &&
-            root.Find("FrameBottom") != null &&
-            root.Find("FrameLeft") != null &&
-            root.Find("FrameRight") != null;
+            root.Find("BorderTop") != null &&
+            root.Find("BorderBottom") != null &&
+            root.Find("BorderLeft") != null &&
+            root.Find("BorderRight") != null;
 
         private static StorySeed Story(string id, string title, string subheadline, string body) => new StorySeed { Id = id, AssetName = ToAssetName(id), Title = title, Subheadline = subheadline, Body = body };
         private static string ToAssetName(string id) { string[] parts = id.Split('_'); for (int i = 0; i < parts.Length; i++) if (parts[i].Length > 0) parts[i] = char.ToUpperInvariant(parts[i][0]) + parts[i].Substring(1); return string.Join(string.Empty, parts); }
@@ -449,13 +455,13 @@ namespace ProjectTruth.Editor
             RectTransform parentRect = parent.GetComponent<RectTransform>();
             float width = parentRect.sizeDelta.x;
             float height = parentRect.sizeDelta.y;
-            AddRule(parent, "FrameTop", 0f, 0f, width, 1f);
-            AddRule(parent, "FrameBottom", 0f, height - 1f, width, 1f);
-            AddRule(parent, "FrameLeft", 0f, 0f, 1f, height);
-            AddRule(parent, "FrameRight", width - 1f, 0f, 1f, height);
+            AddRule(parent, "BorderTop", 0f, 0f, width, NewspaperRuleThickness, Ink);
+            AddRule(parent, "BorderBottom", 0f, height - NewspaperRuleThickness, width, NewspaperRuleThickness, Ink);
+            AddRule(parent, "BorderLeft", 0f, 0f, NewspaperRuleThickness, height, Ink);
+            AddRule(parent, "BorderRight", width - NewspaperRuleThickness, 0f, NewspaperRuleThickness, height, Ink);
         }
-        private static void AddHorizontalRule(Transform parent, string name, float x, float y, float width) { AddRule(parent, name, x, y, width, 1f); }
-        private static void AddRule(Transform parent, string name, float x, float y, float width, float height) { GameObject rule = Ui(name, typeof(Image)); rule.transform.SetParent(parent, false); SetRect(rule.GetComponent<RectTransform>(), x, y, width, height); Image image = rule.GetComponent<Image>(); image.color = Ink; image.raycastTarget = false; }
+        private static void AddHorizontalRule(Transform parent, string name, float x, float y, float width) { AddRule(parent, name, x, y, width, NewspaperRuleThickness, Burgundy); }
+        private static void AddRule(Transform parent, string name, float x, float y, float width, float height, Color color) { GameObject rule = Ui(name, typeof(Image)); rule.transform.SetParent(parent, false); SetRect(rule.GetComponent<RectTransform>(), x, y, width, height); Image image = rule.GetComponent<Image>(); image.color = color; image.raycastTarget = false; }
         private static void AddBand(Transform parent, string name, string value, float fontSize, float x, float width, float height) { GameObject band = Ui(name, typeof(Image)); band.transform.SetParent(parent, false); SetRect(band.GetComponent<RectTransform>(), x, 0f, width, height); band.GetComponent<Image>().color = Burgundy; TMP_Text label = Text(band.transform, "Label", value, fontSize, FontStyles.Bold, PaperLight, TextAlignmentOptions.Center); Stretch(label.rectTransform); }
         private static TMP_Text Text(Transform parent, string name, string value, float size, FontStyles style, Color color, TextAlignmentOptions alignment) { GameObject root = Ui(name, typeof(TextMeshProUGUI)); root.transform.SetParent(parent, false); TextMeshProUGUI text = root.GetComponent<TextMeshProUGUI>(); text.text = value; text.fontSize = size; text.fontStyle = style; text.color = color; text.alignment = alignment; text.textWrappingMode = TextWrappingModes.Normal; text.overflowMode = TextOverflowModes.Overflow; text.raycastTarget = false; return text; }
         private static GameObject Ui(string name, params Type[] components) { Type[] all = new Type[components.Length + 1]; all[0] = typeof(RectTransform); components.CopyTo(all, 1); return new GameObject(name, all); }

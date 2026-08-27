@@ -33,8 +33,27 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private TMP_Text classificationText;
         [SerializeField] private ScrollRect bodyScroll;
 
+        private bool missingReferencesReported;
+
+        private void Awake()
+        {
+            ResolveAuthoredReferences();
+        }
+
         public void Refresh(GameSession session)
         {
+            if (!ResolveAuthoredReferences())
+            {
+                if (!missingReferencesReported)
+                {
+                    Debug.LogError(
+                        "IncomingReportView could not resolve the authored Browser report hierarchy.",
+                        this);
+                    missingReferencesReported = true;
+                }
+                return;
+            }
+            missingReferencesReported = false;
             ReportData report = session == null ? null : session.CurrentReport;
             bool hasReport = report != null;
             reportContent.SetActive(hasReport);
@@ -81,6 +100,52 @@ namespace ProjectTruth.Applications.Browser
             {
                 bodyScroll.verticalNormalizedPosition = 1f;
             }
+        }
+
+        public bool ResolveAuthoredReferences(Transform incomingRoot = null)
+        {
+            if (incomingRoot == null)
+            {
+                incomingRoot = transform.root.Find(
+                    "UI/Canvas/WindowRoot/BrowserWindow/ContentRoot/BrowserContent/" +
+                    "TabContent/IncomingReportRoot");
+            }
+            Transform authoredReportContent = incomingRoot?.Find("ReportContent");
+            Transform scroll = authoredReportContent?.Find("ReportScroll");
+            Transform paper = scroll?.Find("Viewport/ScrollContent/ReportPaper");
+            Transform header = paper?.Find("HeaderRoot");
+            Transform main = paper?.Find("MainContentRoot");
+            Transform signatory = paper?.Find("SignatoryArea/SignatoryRoot");
+            Transform footer = paper?.Find("FooterMetadataRoot");
+            if (authoredReportContent == null || paper == null)
+                return false;
+
+            reportContent = authoredReportContent.gameObject;
+            emptyState = incomingRoot.Find("EmptyState")?.gameObject;
+            progressText = authoredReportContent.Find("ProgressText")?.GetComponent<TMP_Text>();
+            emblemImage = header?.Find("EmblemImage")?.GetComponent<Image>();
+            ministryNameText = header?.Find("MinistryNameText")?.GetComponent<TMP_Text>();
+            countryNameText = header?.Find("CountryNameText")?.GetComponent<TMP_Text>();
+            internalReportLabelText = header?.Find("InternalReportLabelText")?.GetComponent<TMP_Text>();
+            classificationStampText = header?.Find(
+                "ClassificationStamp/ClassificationStampText")?.GetComponent<TMP_Text>();
+            metadataRoot = null;
+            metadataText = null;
+            titleText = main?.Find("TitleText")?.GetComponent<TMP_Text>();
+            bodyText = main?.Find("BodyText")?.GetComponent<TMP_Text>();
+            signatoryRoleText = signatory?.Find("SignatoryRoleText")?.GetComponent<TMP_Text>();
+            signatoryNameText = signatory?.Find("SignatoryNameText")?.GetComponent<TMP_Text>();
+            ministrySealImage = signatory?.Find("MinistrySealImage")?.GetComponent<Image>();
+            dateText = footer?.Find("DateText")?.GetComponent<TMP_Text>();
+            reportNumberText = footer?.Find("ReportNumberText")?.GetComponent<TMP_Text>();
+            classificationText = footer?.Find("ClassificationText")?.GetComponent<TMP_Text>();
+            bodyScroll = scroll.GetComponent<ScrollRect>();
+            return
+                emptyState != null &&
+                progressText != null &&
+                titleText != null &&
+                bodyText != null &&
+                bodyScroll != null;
         }
 
         private void ApplyCanonicalHeader()

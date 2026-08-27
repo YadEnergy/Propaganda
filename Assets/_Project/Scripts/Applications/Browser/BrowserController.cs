@@ -80,10 +80,9 @@ namespace ProjectTruth.Applications.Browser
 
         private void ResolveAuthoredReferences()
         {
-            if (incomingRoot != null && incomingCanvasGroup != null)
-            {
-                return;
-            }
+            if (browserWindow == null)
+                browserWindow = transform.root.Find(
+                    "UI/Canvas/WindowRoot/BrowserWindow")?.GetComponent<AppWindow>();
 
             Transform tabContent = browserWindow == null || browserWindow.ContentRoot == null
                 ? null
@@ -96,6 +95,9 @@ namespace ProjectTruth.Applications.Browser
 
             incomingRoot = authoredIncomingRoot.gameObject;
             incomingCanvasGroup = authoredIncomingRoot.GetComponent<CanvasGroup>();
+            if (incomingReportView == null)
+                incomingReportView = GetComponent<IncomingReportView>();
+            incomingReportView?.ResolveAuthoredReferences(authoredIncomingRoot);
         }
 
         private void OnDisable()
