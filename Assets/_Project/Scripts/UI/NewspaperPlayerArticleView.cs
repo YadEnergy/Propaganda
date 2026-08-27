@@ -14,7 +14,6 @@ namespace ProjectTruth.UI
         [SerializeField] private TMP_Text trustResultText;
         [SerializeField] private TMP_Text loyaltyResultText;
         [SerializeField] private TMP_Text directiveResultText;
-        [SerializeField] private Color compliedColor = new Color32(62, 93, 67, 255);
         [SerializeField] private Color violatedColor = new Color32(108, 45, 35, 255);
 
         public void Bind(PrintedDocumentResult result, int displayIndex)
@@ -29,10 +28,9 @@ namespace ProjectTruth.UI
             bool violated = result != null && result.ViolatedDirective;
             if (directiveResultText != null)
             {
-                directiveResultText.text = violated
-                    ? "DIRECTIVE: VIOLATED"
-                    : "DIRECTIVE: COMPLIED";
-                directiveResultText.color = violated ? violatedColor : compliedColor;
+                directiveResultText.gameObject.SetActive(violated);
+                directiveResultText.text = violated ? "DIRECTIVE: VIOLATED" : string.Empty;
+                directiveResultText.color = violatedColor;
             }
         }
 
@@ -47,18 +45,18 @@ namespace ProjectTruth.UI
                 {
                     case DocumentSegmentEditState.Replaced:
                         if (result.IsMissedRequiredSegment(index))
-                            body.Append("<color=#9A3028>").Append(frozenText).Append("</color>");
+                            body.Append("<color=#E00000>").Append(frozenText).Append("</color>");
                         else
                             body.Append(frozenText);
                         break;
                     case DocumentSegmentEditState.Redacted:
-                        body.Append("<mark=#17120FFF><color=#17120FFF>")
+                        body.Append("<mark=#000000FF><color=#000000FF>")
                             .Append(frozenText)
                             .Append("</color></mark>");
                         break;
                     default:
                         if (result.IsMissedRequiredSegment(index))
-                            body.Append("<color=#9A3028>").Append(frozenText).Append("</color>");
+                            body.Append("<color=#E00000>").Append(frozenText).Append("</color>");
                         else
                             body.Append(frozenText);
                         break;

@@ -52,6 +52,7 @@ namespace ProjectTruth.UI
         {
             random = new System.Random(Guid.NewGuid().GetHashCode());
             continueButton.onClick.AddListener(HandleContinue);
+            ConfigureExpandedSidebar();
             HideImmediate();
         }
 
@@ -79,7 +80,7 @@ namespace ProjectTruth.UI
             BindHeader();
             BindTopNews();
             BindCurrency();
-            BindWeatherAndCallToAction();
+            BindWeather();
             BindPlayerArticles();
             bottomSloganText.text = contentDefinition.BottomSlogan;
             gameObject.SetActive(true);
@@ -178,13 +179,67 @@ namespace ProjectTruth.UI
             }
         }
 
-        private void BindWeatherAndCallToAction()
+        private void BindWeather()
         {
             NewspaperDayFlavorDefinition flavor =
                 contentDefinition.GetDayFlavor(gameSession.CurrentDayIndex);
             if (flavor == null) return;
             weatherView.Bind(flavor.TomorrowWeather, placeholderSprite);
-            callToActionView.Bind(flavor.CallToAction);
+        }
+
+        private void ConfigureExpandedSidebar()
+        {
+            if (callToActionView != null)
+                callToActionView.gameObject.SetActive(false);
+
+            RectTransform currencyPanel = currencyRowsRoot == null
+                ? null
+                : currencyRowsRoot.parent as RectTransform;
+            if (currencyPanel != null)
+            {
+                currencyPanel.anchoredPosition = new Vector2(530f, -150f);
+                currencyPanel.sizeDelta = new Vector2(230f, 175f);
+                ResizeFrame(currencyPanel, 230f, 175f);
+                currencyRowsRoot.anchoredPosition = new Vector2(8f, -42f);
+                currencyRowsRoot.sizeDelta = new Vector2(214f, 125f);
+                if (currencyRowsRoot.TryGetComponent(out VerticalLayoutGroup layout))
+                    layout.spacing = 7f;
+            }
+
+            if (weatherView == null)
+                return;
+            RectTransform weatherRect = weatherView.transform as RectTransform;
+            weatherRect.anchoredPosition = new Vector2(530f, -332f);
+            weatherRect.sizeDelta = new Vector2(230f, 103f);
+            ResizeFrame(weatherRect, 230f, 103f);
+            SetChildRect(weatherView.transform, "WeatherIconImage", 10f, 28f, 58f, 58f);
+            SetChildRect(weatherView.transform, "Condition", 78f, 29f, 92f, 24f);
+            SetChildRect(weatherView.transform, "Temperature", 172f, 29f, 50f, 24f);
+            SetChildRect(weatherView.transform, "Detail", 78f, 57f, 144f, 34f);
+        }
+
+        private static void ResizeFrame(RectTransform root, float width, float height)
+        {
+            const float thickness = 1.5f;
+            SetChildRect(root, "BorderTop", 0f, 0f, width, thickness);
+            SetChildRect(root, "BorderBottom", 0f, height - thickness, width, thickness);
+            SetChildRect(root, "BorderLeft", 0f, 0f, thickness, height);
+            SetChildRect(root, "BorderRight", width - thickness, 0f, thickness, height);
+        }
+
+        private static void SetChildRect(
+            Transform parent,
+            string childName,
+            float x,
+            float y,
+            float width,
+            float height)
+        {
+            if (parent.Find(childName) is RectTransform child)
+            {
+                child.anchoredPosition = new Vector2(x, -y);
+                child.sizeDelta = new Vector2(width, height);
+            }
         }
 
         private void BindPlayerArticles()

@@ -90,7 +90,7 @@ namespace ProjectTruth.Core
                             StringComparison.Ordinal)) ||
                     (rule.RuleType == LanguageRuleType.Redact &&
                         state == DocumentSegmentEditState.Redacted));
-                if (requiredToday && !correctlyHandled && state != DocumentSegmentEditState.Redacted)
+                if (requiredToday && !correctlyHandled)
                 {
                     missedRequiredSegmentIndices.Add(index);
                 }

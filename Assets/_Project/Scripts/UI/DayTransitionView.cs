@@ -51,9 +51,9 @@ namespace ProjectTruth.UI
         [SerializeField] private Ease completionFadeEase = Ease.OutCubic;
 
         [Header("Newspaper Entry Timing")]
-        [SerializeField, Min(0f)] private float newspaperEntryFadeToBlackDuration = 0.8f;
-        [SerializeField, Min(0f)] private float newspaperEntryBlackHoldDuration = 1.2f;
-        [SerializeField, Min(0f)] private float newspaperRevealDuration = 0.6f;
+        [SerializeField, Min(0f)] private float newspaperEntryFadeToBlackDuration = 1.1f;
+        [SerializeField, Min(0f)] private float newspaperEntryBlackHoldDuration = 0.25f;
+        [SerializeField, Min(0f)] private float newspaperRevealDuration = 1f;
 
         [Header("Newspaper Continue Timing")]
         [SerializeField, Min(0f)] private float newspaperExitFadeToBlackDuration = 1.1f;
@@ -180,6 +180,7 @@ namespace ProjectTruth.UI
             if (IsTransitioning || showNewspaperAtBlack == null)
                 return false;
 
+            BringOverlayToFront();
             fadeOverlayObject.SetActive(true);
             fadeOverlayCanvasGroup.blocksRaycasts = true;
             fadeOverlayCanvasGroup.interactable = true;
@@ -188,12 +189,14 @@ namespace ProjectTruth.UI
             fadeOverlayCanvasGroup.alpha = 0f;
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
-                .Append(fadeOverlayCanvasGroup.DOFade(1f, newspaperEntryFadeToBlackDuration).SetEase(fadeToBlackEase))
-                .Join(desktopCanvasGroup.DOFade(0f, newspaperEntryFadeToBlackDuration).SetEase(fadeToBlackEase))
-                .AppendInterval(newspaperEntryBlackHoldDuration)
+                .Append(fadeOverlayCanvasGroup.DOFade(1f, newspaperEntryFadeToBlackDuration)
+                    .SetEase(newspaperTransitionEase))
+                .Join(desktopCanvasGroup.DOFade(0f, newspaperEntryFadeToBlackDuration)
+                    .SetEase(newspaperTransitionEase))
                 .AppendCallback(() => showNewspaperAtBlack())
+                .AppendInterval(newspaperEntryBlackHoldDuration)
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, newspaperRevealDuration)
-                    .SetEase(completionFadeEase))
+                    .SetEase(newspaperTransitionEase))
                 .OnComplete(() =>
                 {
                     fadeOverlayCanvasGroup.blocksRaycasts = false;
@@ -351,6 +354,7 @@ namespace ProjectTruth.UI
         private void PrepareNewspaperExitOverlay()
         {
             KillTransition();
+            BringOverlayToFront();
             terminal = false;
             fadeOverlayObject.SetActive(true);
             fadeOverlayCanvasGroup.alpha = 0f;
@@ -359,6 +363,11 @@ namespace ProjectTruth.UI
             dayLabelCanvasGroup.alpha = 0f;
             warningLabelCanvasGroup.alpha = 0f;
             failureLabelCanvasGroup.alpha = 0f;
+        }
+
+        private void BringOverlayToFront()
+        {
+            transform.SetAsLastSibling();
         }
 
         private void RestoreDesktopInteraction()

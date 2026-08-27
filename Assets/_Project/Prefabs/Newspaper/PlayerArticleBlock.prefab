@@ -975,7 +975,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'DIRECTIVE: COMPLIED'
+  m_text: 'DIRECTIVE: VIOLATED'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -985,7 +985,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.24313726, g: 0.3647059, b: 0.2627451, a: 1}
+  m_fontColor: {r: 0.42352942, g: 0.1764706, b: 0.13725491, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1516,5 +1516,4 @@ MonoBehaviour:
   trustResultText: {fileID: 1792533323868854450}
   loyaltyResultText: {fileID: 4218835859318520244}
   directiveResultText: {fileID: 3394742253608896252}
-  compliedColor: {r: 0.24313726, g: 0.3647059, b: 0.2627451, a: 1}
   violatedColor: {r: 0.42352942, g: 0.1764706, b: 0.13725491, a: 1}
