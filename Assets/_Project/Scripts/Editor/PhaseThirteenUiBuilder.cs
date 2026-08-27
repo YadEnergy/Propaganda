@@ -29,6 +29,10 @@ namespace ProjectTruth.Editor
             "Assets/_Project/Prefabs/Applications/MailWindow.prefab";
         private const string BrowserWindowPath =
             "Assets/_Project/Prefabs/Applications/BrowserWindow.prefab";
+        private const string EditorSectionPath =
+            "Assets/_Project/Prefabs/Applications/EditorSection.prefab";
+        private const string ChoiceOptionPath =
+            "Assets/_Project/Prefabs/Applications/ChoiceOption.prefab";
         private const string NotificationBadgePath =
             "Assets/_Project/Prefabs/UI/NotificationBadge.prefab";
         private const string MinistryEmblemPath =
@@ -50,6 +54,8 @@ namespace ProjectTruth.Editor
         {
             BuildDocumentCardPrefab();
             BuildDocumentsWindowPrefab();
+            BuildChoiceOptionPrefab();
+            BuildEditorSectionPrefab();
             UpgradeBrowserPrefab();
             UpgradeMailPrefab();
             UpgradeNotebookPrefab();
@@ -459,6 +465,7 @@ namespace ProjectTruth.Editor
             try
             {
                 RebuildIncomingReport(root.transform);
+                RestyleBrowserEditor(root.transform);
                 Transform publish = root.transform.Find(
                     "ContentRoot/BrowserContent/TabContent/EditorRoot/" +
                     "EditorScroll/Viewport/Content/PublishButton");
@@ -481,6 +488,282 @@ namespace ProjectTruth.Editor
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static void RestyleBrowserEditor(Transform browserWindow)
+        {
+            Transform editorScroll = browserWindow.Find(
+                "ContentRoot/BrowserContent/TabContent/EditorRoot/EditorScroll");
+            Transform content = editorScroll?.Find("Viewport/Content");
+            Transform sectionContainer = content?.Find("SectionContainer");
+            Transform publish = content?.Find("PublishButton");
+            if (editorScroll == null || content == null || sectionContainer == null || publish == null)
+            {
+                Debug.LogError("Editor visual redesign requires the existing authored Editor hierarchy.");
+                return;
+            }
+
+            Image scrollBackground = editorScroll.GetComponent<Image>();
+            if (scrollBackground != null)
+                scrollBackground.color = new Color32(235, 232, 214, 255);
+            ScrollRect scrollRect = editorScroll.GetComponent<ScrollRect>();
+            if (scrollRect != null)
+                scrollRect.scrollSensitivity = 32f;
+
+            VerticalLayoutGroup contentLayout = content.GetComponent<VerticalLayoutGroup>();
+            if (contentLayout != null)
+            {
+                contentLayout.padding = new RectOffset(18, 18, 14, 18);
+                contentLayout.spacing = 12f;
+            }
+            VerticalLayoutGroup sectionsLayout = sectionContainer.GetComponent<VerticalLayoutGroup>();
+            if (sectionsLayout != null)
+                sectionsLayout.spacing = 12f;
+
+            TMP_Text progress = content.Find("ProgressText")?.GetComponent<TMP_Text>();
+            if (progress != null)
+            {
+                progress.fontSize = 16f;
+                progress.fontStyle = FontStyles.Bold;
+                progress.color = new Color32(70, 77, 75, 255);
+                LayoutElement progressLayout = progress.GetComponent<LayoutElement>();
+                if (progressLayout != null) progressLayout.preferredHeight = 27f;
+            }
+
+            LayoutElement publishLayout = publish.GetComponent<LayoutElement>();
+            if (publishLayout != null) publishLayout.preferredHeight = 60f;
+            Image disabled = publish.Find("DisabledVisual")?.GetComponent<Image>();
+            Image enabled = publish.Find("EnabledVisual")?.GetComponent<Image>();
+            TMP_Text label = publish.Find("Label")?.GetComponent<TMP_Text>();
+            if (disabled != null) disabled.color = new Color32(126, 132, 130, 255);
+            if (enabled != null) enabled.color = new Color32(76, 124, 91, 255);
+            if (label != null)
+            {
+                label.fontSize = 22f;
+                label.fontStyle = FontStyles.Bold;
+            }
+        }
+
+        private static void BuildChoiceOptionPrefab()
+        {
+            GameObject root = CreateUiObject(
+                "ChoiceOption",
+                typeof(Image),
+                typeof(Button),
+                typeof(LayoutElement),
+                typeof(ChoiceOptionView));
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            rootRect.sizeDelta = new Vector2(300f, 128f);
+            Image clickSurface = root.GetComponent<Image>();
+            clickSurface.color = Color.clear;
+
+            LayoutElement rootLayout = root.GetComponent<LayoutElement>();
+            rootLayout.minWidth = 0f;
+            rootLayout.preferredWidth = 0f;
+            rootLayout.flexibleWidth = 1f;
+            rootLayout.minHeight = 128f;
+            rootLayout.preferredHeight = 128f;
+            rootLayout.flexibleHeight = 0f;
+
+            GameObject unselected = CreateChoiceCardVisual(
+                root.transform,
+                "UnselectedVisual",
+                new Color32(239, 236, 225, 255),
+                new Color32(169, 169, 156, 255),
+                new Color32(116, 120, 114, 255),
+                false);
+            GameObject selected = CreateChoiceCardVisual(
+                root.transform,
+                "SelectedVisual",
+                new Color32(225, 234, 216, 255),
+                new Color32(111, 145, 105, 255),
+                new Color32(42, 77, 91, 255),
+                true);
+            selected.SetActive(false);
+
+            GameObject textRoot = CreateUiObject("TextRoot");
+            textRoot.transform.SetParent(root.transform, false);
+            SetStretchInsets(textRoot.GetComponent<RectTransform>(), 52f, 13f, 15f, 13f);
+
+            TMP_Text display = CreateText(
+                textRoot.transform,
+                "DisplayText",
+                "Choice display text",
+                17f,
+                TextAlignmentOptions.TopLeft,
+                new Color32(37, 45, 48, 255),
+                FontStyles.Bold);
+            SetTopStretch(display.rectTransform, 0f, 0f, 0f, 64f);
+            TMP_Text hint = CreateText(
+                textRoot.transform,
+                "PlayerHintText",
+                "Authored player hint remains visible.",
+                14f,
+                TextAlignmentOptions.TopLeft,
+                new Color32(75, 79, 76, 255));
+            SetTopStretch(hint.rectTransform, 0f, 67f, 0f, 35f);
+            display.textWrappingMode = TextWrappingModes.Normal;
+            hint.textWrappingMode = TextWrappingModes.Normal;
+            display.enableAutoSizing = true;
+            display.fontSizeMin = 9f;
+            display.fontSizeMax = 17f;
+            display.overflowMode = TextOverflowModes.Ellipsis;
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 9f;
+            hint.fontSizeMax = 14f;
+            hint.overflowMode = TextOverflowModes.Ellipsis;
+
+            Button button = root.GetComponent<Button>();
+            button.targetGraphic = clickSurface;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color32(235, 240, 229, 255);
+            colors.pressedColor = new Color32(215, 223, 210, 255);
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+
+            SerializedObject so = new SerializedObject(root.GetComponent<ChoiceOptionView>());
+            SetObject(so, "button", button);
+            SetObject(so, "displayText", display);
+            SetObject(so, "playerHintText", hint);
+            SetObject(so, "selectedVisual", selected);
+            SetObject(so, "unselectedVisual", unselected);
+            SetObject(so, "animatedRoot", rootRect);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, ChoiceOptionPath);
+            UnityEngine.Object.DestroyImmediate(root);
+        }
+
+        private static GameObject CreateChoiceCardVisual(
+            Transform parent,
+            string name,
+            Color background,
+            Color border,
+            Color indicator,
+            bool selected)
+        {
+            GameObject visual = CreateUiObject(name, typeof(Image), typeof(LayoutElement));
+            visual.transform.SetParent(parent, false);
+            Stretch(visual.GetComponent<RectTransform>());
+            Image frameImage = visual.GetComponent<Image>();
+            frameImage.color = border;
+            frameImage.raycastTarget = false;
+            visual.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            GameObject fill = CreateUiObject("CardFill", typeof(Image));
+            fill.transform.SetParent(visual.transform, false);
+            SetStretchInsets(fill.GetComponent<RectTransform>(), 1.5f, 1.5f, 1.5f, 1.5f);
+            Image fillImage = fill.GetComponent<Image>();
+            fillImage.color = background;
+            fillImage.raycastTarget = false;
+
+            Sprite circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            GameObject outer = CreateUiObject("OuterCircle", typeof(Image));
+            outer.transform.SetParent(visual.transform, false);
+            SetLeftCenter(outer.GetComponent<RectTransform>(), 25f, 22f, 22f);
+            Image outerImage = outer.GetComponent<Image>();
+            outerImage.sprite = circle;
+            outerImage.color = selected ? new Color32(66, 91, 99, 255) : indicator;
+            outerImage.raycastTarget = false;
+
+            GameObject center = CreateUiObject("CircleCutout", typeof(Image));
+            center.transform.SetParent(visual.transform, false);
+            SetLeftCenter(center.GetComponent<RectTransform>(), 25f, 16f, 16f);
+            Image centerImage = center.GetComponent<Image>();
+            centerImage.sprite = circle;
+            centerImage.color = background;
+            centerImage.raycastTarget = false;
+            if (selected)
+            {
+                GameObject dot = CreateUiObject("InnerDot", typeof(Image));
+                dot.transform.SetParent(visual.transform, false);
+                SetLeftCenter(dot.GetComponent<RectTransform>(), 25f, 9f, 9f);
+                Image dotImage = dot.GetComponent<Image>();
+                dotImage.sprite = circle;
+                dotImage.color = indicator;
+                dotImage.raycastTarget = false;
+            }
+            return visual;
+        }
+
+        private static void BuildEditorSectionPrefab()
+        {
+            GameObject root = CreateUiObject(
+                "EditorSection",
+                typeof(Image),
+                typeof(Shadow),
+                typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter),
+                typeof(LayoutElement),
+                typeof(EditorSectionView));
+            Image panel = root.GetComponent<Image>();
+            panel.color = new Color32(242, 239, 225, 255);
+            Shadow shadow = root.GetComponent<Shadow>();
+            shadow.effectColor = new Color32(73, 75, 69, 35);
+            shadow.effectDistance = new Vector2(2f, -2f);
+            LayoutElement rootElement = root.GetComponent<LayoutElement>();
+            rootElement.minHeight = 164f;
+            VerticalLayoutGroup group = root.GetComponent<VerticalLayoutGroup>();
+            group.padding = new RectOffset(18, 18, 14, 16);
+            group.spacing = 10f;
+            group.childControlWidth = true;
+            group.childControlHeight = true;
+            group.childForceExpandWidth = true;
+            group.childForceExpandHeight = false;
+            root.GetComponent<ContentSizeFitter>().verticalFit =
+                ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject highlight = CreateUiObject(
+                "GuidanceHighlight",
+                typeof(Image),
+                typeof(CanvasGroup),
+                typeof(LayoutElement));
+            highlight.transform.SetParent(root.transform, false);
+            Stretch(highlight.GetComponent<RectTransform>());
+            highlight.GetComponent<Image>().color = new Color32(225, 170, 55, 125);
+            highlight.GetComponent<Image>().raycastTarget = false;
+            highlight.GetComponent<CanvasGroup>().alpha = 0f;
+            highlight.GetComponent<LayoutElement>().ignoreLayout = true;
+
+            GameObject header = CreateUiObject("SectionHeader", typeof(LayoutElement));
+            header.transform.SetParent(root.transform, false);
+            header.GetComponent<LayoutElement>().preferredHeight = 31f;
+            TMP_Text title = CreateText(
+                header.transform,
+                "SectionTitleText",
+                "SECTION",
+                20f,
+                TextAlignmentOptions.MidlineLeft,
+                new Color32(42, 65, 78, 255),
+                FontStyles.Bold);
+            Stretch(title.rectTransform);
+
+            GameObject choices = CreateUiObject(
+                "ChoiceContainer",
+                typeof(HorizontalLayoutGroup),
+                typeof(LayoutElement));
+            choices.transform.SetParent(root.transform, false);
+            HorizontalLayoutGroup choiceLayout = choices.GetComponent<HorizontalLayoutGroup>();
+            choiceLayout.spacing = 14f;
+            choiceLayout.childControlWidth = true;
+            choiceLayout.childControlHeight = true;
+            choiceLayout.childForceExpandWidth = true;
+            choiceLayout.childForceExpandHeight = false;
+            LayoutElement choicesElement = choices.GetComponent<LayoutElement>();
+            choicesElement.minHeight = 128f;
+            choicesElement.preferredHeight = 128f;
+            choicesElement.flexibleHeight = 0f;
+
+            SerializedObject so = new SerializedObject(root.GetComponent<EditorSectionView>());
+            SetObject(so, "sectionTitle", title);
+            SetObject(so, "choiceContainer", choices.GetComponent<RectTransform>());
+            SetObject(so, "guidanceHighlight", highlight.GetComponent<CanvasGroup>());
+            SetObject(so, "animatedRoot", root.GetComponent<RectTransform>());
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            PrefabUtility.SaveAsPrefabAsset(root, EditorSectionPath);
+            UnityEngine.Object.DestroyImmediate(root);
         }
 
         private static void RebuildIncomingReport(Transform browserWindow)
@@ -856,6 +1139,7 @@ namespace ProjectTruth.Editor
             ConfigureIconPosition(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
             ConfigureIconPosition(desktop.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
             WireIncomingReport(desktop, windows);
+            WireBrowserEditor(desktop, windows);
             WireDocumentsController(icon, documentWindow, session);
             WireMailController(desktop, windows);
             WireNotebookController(desktop, windows, session);
@@ -925,6 +1209,32 @@ namespace ProjectTruth.Editor
             SetObject(controllerSo, "incomingCanvasGroup", root.GetComponent<CanvasGroup>());
             SetObject(controllerSo, "incomingReportView", view);
             controllerSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void WireBrowserEditor(RectTransform desktop, RectTransform windows)
+        {
+            BrowserEditorView view = desktop.Find("BrowserIcon")?.GetComponent<BrowserEditorView>();
+            Transform editorRoot = windows.Find(
+                "BrowserWindow/ContentRoot/BrowserContent/TabContent/EditorRoot");
+            Transform editorScroll = editorRoot?.Find("EditorScroll");
+            Transform content = editorScroll?.Find("Viewport/Content");
+            GameObject sectionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EditorSectionPath);
+            GameObject choicePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ChoiceOptionPath);
+            if (view == null || content == null || sectionPrefab == null || choicePrefab == null)
+            {
+                Debug.LogError("Editor visual redesign could not wire its authored references.");
+                return;
+            }
+
+            SerializedObject so = new SerializedObject(view);
+            SetObject(so, "progressText", content.Find("ProgressText")?.GetComponent<TMP_Text>());
+            SetObject(so, "noReportState", content.Find("NoReportState")?.gameObject);
+            SetObject(so, "sectionContainer", content.Find("SectionContainer")?.GetComponent<RectTransform>());
+            SetObject(so, "sectionPrefab", sectionPrefab.GetComponent<EditorSectionView>());
+            SetObject(so, "choicePrefab", choicePrefab.GetComponent<ChoiceOptionView>());
+            SetObject(so, "publishButton", content.Find("PublishButton")?.GetComponent<PublishButtonView>());
+            SetObject(so, "editorScroll", editorScroll.GetComponent<ScrollRect>());
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static AppWindow EnsureWindow(RectTransform parent)
@@ -1314,6 +1624,15 @@ namespace ProjectTruth.Editor
             rect.anchorMax = new Vector2(1f, 0.5f);
             rect.pivot = new Vector2(1f, 0.5f);
             rect.anchoredPosition = new Vector2(-right, 0f);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private static void SetLeftCenter(RectTransform rect, float left, float width, float height)
+        {
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(left, 0f);
             rect.sizeDelta = new Vector2(width, height);
         }
 
