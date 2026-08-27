@@ -1,7 +1,7 @@
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using System;
-using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,10 +14,19 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private GameObject reportContent;
         [SerializeField] private GameObject emptyState;
         [SerializeField] private TMP_Text progressText;
+        [SerializeField] private Image emblemImage;
+        [SerializeField] private Sprite emblemSprite;
+        [SerializeField] private TMP_Text ministryNameText;
+        [SerializeField] private TMP_Text countryNameText;
+        [SerializeField] private TMP_Text internalReportLabelText;
+        [SerializeField] private TMP_Text classificationStampText;
         [SerializeField] private GameObject metadataRoot;
         [SerializeField] private TMP_Text metadataText;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private TMP_Text dateText;
+        [SerializeField] private TMP_Text reportNumberText;
+        [SerializeField] private TMP_Text classificationText;
         [SerializeField] private ScrollRect bodyScroll;
 
         public void Refresh(GameSession session)
@@ -36,48 +45,64 @@ namespace ProjectTruth.Applications.Browser
                 }
                 titleText.text = string.Empty;
                 bodyText.text = string.Empty;
+                SetText(dateText, string.Empty);
+                SetText(reportNumberText, string.Empty);
+                SetText(classificationText, string.Empty);
+                SetText(classificationStampText, string.Empty);
                 return;
             }
 
             int totalReports = session.CurrentDay == null ? 0 : session.CurrentDayReports.Count;
             progressText.text = $"REPORT {session.CurrentReportIndex + 1} / {totalReports}";
-            RefreshMetadata(session, report);
+            ApplyCanonicalHeader();
+            RefreshDocumentMetadata(session, report);
             titleText.text = report.InternalTitle;
             bodyText.text = report.InternalBody;
+            if (emblemImage != null && emblemSprite != null)
+            {
+                emblemImage.sprite = emblemSprite;
+                emblemImage.preserveAspect = true;
+            }
             Canvas.ForceUpdateCanvases();
-            bodyScroll.verticalNormalizedPosition = 1f;
+            if (bodyScroll != null)
+            {
+                bodyScroll.verticalNormalizedPosition = 1f;
+            }
         }
 
-        private void RefreshMetadata(GameSession session, ReportData report)
+        private void ApplyCanonicalHeader()
         {
-            if (metadataRoot == null || metadataText == null)
-            {
-                return;
-            }
-
-            List<string> lines = new List<string>();
-            AddMetadata(lines, "SOURCE", report.Source);
-            AddMetadata(lines, "DEPARTMENT", report.Department);
-            AddMetadata(lines, "LOCATION", report.Location);
-            AddMetadata(lines, "CLASSIFICATION", report.Classification);
-            AddMetadata(lines, "REFERENCE", report.ReferenceCode);
-
-            DateTime date = session.Campaign.GetStartDateOrFallback().AddDays(session.CurrentDayIndex);
-            int totalMinutes = session.GetCurrentReportPresentationMinutes();
-            int hour = Mathf.Clamp(totalMinutes / 60, 0, 23);
-            int minute = Mathf.Clamp(totalMinutes % 60, 0, 59);
-            lines.Add($"RECEIVED: {date:dd/MM/yyyy}  {hour:00}:{minute:00}");
-
-            metadataRoot.SetActive(lines.Count > 0);
-            metadataText.text = string.Join("\n", lines);
+            SetText(ministryNameText, "MINISTRY OF TRUTH");
+            SetText(countryNameText, "DEMOCRATIC REPUBLIC OF KURVASTAN");
+            SetText(internalReportLabelText, "INTERNAL REPORT");
+            if (metadataRoot != null)
+                metadataRoot.SetActive(false);
         }
 
-        private static void AddMetadata(List<string> lines, string label, string value)
+        private void RefreshDocumentMetadata(GameSession session, ReportData report)
         {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                lines.Add($"{label}: {value.Trim()}");
-            }
+            DateTime date = session.Campaign == null
+                ? new DateTime(2000, 1, 1)
+                : session.Campaign.GetStartDateOrFallback().AddDays(session.CurrentDayIndex);
+            string classification = string.IsNullOrWhiteSpace(report.Classification)
+                ? "CLASSIFIED"
+                : report.Classification.Trim().ToUpperInvariant();
+            string reference = string.IsNullOrWhiteSpace(report.ReferenceCode)
+                ? "—"
+                : report.ReferenceCode.Trim();
+
+            SetText(
+                dateText,
+                $"<b>DATE:</b>    {date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}");
+            SetText(reportNumberText, $"<b>REPORT NO:</b>    {reference}");
+            SetText(classificationText, $"<b>CLASSIFICATION:</b>    {classification}");
+            SetText(classificationStampText, $"{classification}\nCLASSIFIED");
+        }
+
+        private static void SetText(TMP_Text target, string value)
+        {
+            if (target != null)
+                target.text = value;
         }
     }
 }

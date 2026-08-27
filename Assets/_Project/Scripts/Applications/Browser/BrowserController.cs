@@ -43,6 +43,8 @@ namespace ProjectTruth.Applications.Browser
 
         private void OnEnable()
         {
+            ResolveAuthoredReferences();
+
             if (gameSession != null)
             {
                 gameSession.ReportChanged += HandleReportChanged;
@@ -63,6 +65,7 @@ namespace ProjectTruth.Applications.Browser
 
         private void Start()
         {
+            ResolveAuthoredReferences();
             incomingTabButton.Initialize(BrowserTab.IncomingReport, SelectTab);
             editorTabButton.Initialize(BrowserTab.Editor, SelectTab);
             publicWebsiteTabButton.Initialize(BrowserTab.PublicWebsite, SelectTab);
@@ -73,6 +76,26 @@ namespace ProjectTruth.Applications.Browser
             incomingReportView.Refresh(gameSession);
             ApplyTab(activeTab, false);
             RefreshNotifications();
+        }
+
+        private void ResolveAuthoredReferences()
+        {
+            if (incomingRoot != null && incomingCanvasGroup != null)
+            {
+                return;
+            }
+
+            Transform tabContent = browserWindow == null || browserWindow.ContentRoot == null
+                ? null
+                : browserWindow.ContentRoot.Find("BrowserContent/TabContent");
+            Transform authoredIncomingRoot = tabContent?.Find("IncomingReportRoot");
+            if (authoredIncomingRoot == null)
+            {
+                return;
+            }
+
+            incomingRoot = authoredIncomingRoot.gameObject;
+            incomingCanvasGroup = authoredIncomingRoot.GetComponent<CanvasGroup>();
         }
 
         private void OnDisable()
@@ -248,6 +271,7 @@ namespace ProjectTruth.Applications.Browser
 
         private void OnValidate()
         {
+            ResolveAuthoredReferences();
             tabFadeDuration = Mathf.Max(0f, tabFadeDuration);
         }
     }

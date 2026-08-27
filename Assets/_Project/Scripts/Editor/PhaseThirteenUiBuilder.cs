@@ -454,6 +454,7 @@ namespace ProjectTruth.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(BrowserWindowPath);
             try
             {
+                RebuildIncomingReport(root.transform);
                 Transform publish = root.transform.Find(
                     "ContentRoot/BrowserContent/TabContent/EditorRoot/" +
                     "EditorScroll/Viewport/Content/PublishButton");
@@ -476,6 +477,305 @@ namespace ProjectTruth.Editor
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        private static void RebuildIncomingReport(Transform browserWindow)
+        {
+            Transform tabContent = browserWindow.Find("ContentRoot/BrowserContent/TabContent");
+            if (tabContent == null)
+            {
+                Debug.LogError("Incoming Report A4 redesign requires Browser TabContent.");
+                return;
+            }
+
+            Transform oldRoot = tabContent.Find("IncomingReportRoot");
+            int siblingIndex = oldRoot == null ? 0 : oldRoot.GetSiblingIndex();
+            if (oldRoot != null)
+                UnityEngine.Object.DestroyImmediate(oldRoot.gameObject);
+
+            GameObject incoming = CreateUiObject("IncomingReportRoot", typeof(CanvasGroup));
+            incoming.transform.SetParent(tabContent, false);
+            incoming.transform.SetSiblingIndex(siblingIndex);
+            Stretch(incoming.GetComponent<RectTransform>());
+
+            GameObject reportContent = CreateUiObject("ReportContent");
+            reportContent.transform.SetParent(incoming.transform, false);
+            Stretch(reportContent.GetComponent<RectTransform>());
+
+            TMP_Text progress = CreateText(
+                reportContent.transform,
+                "ProgressText",
+                "REPORT 1 / 1",
+                14f,
+                TextAlignmentOptions.MidlineLeft,
+                MutedInk,
+                FontStyles.Bold);
+            SetTopStretch(progress.rectTransform, 22f, 10f, 22f, 26f);
+
+            GameObject scrollRoot = CreateUiObject("ReportScroll", typeof(Image), typeof(ScrollRect));
+            scrollRoot.transform.SetParent(reportContent.transform, false);
+            SetStretchInsets(scrollRoot.GetComponent<RectTransform>(), 12f, 42f, 12f, 12f);
+            Image scrollBackground = scrollRoot.GetComponent<Image>();
+            scrollBackground.color = new Color32(205, 202, 183, 255);
+
+            GameObject viewport = CreateUiObject("Viewport", typeof(Image), typeof(Mask));
+            viewport.transform.SetParent(scrollRoot.transform, false);
+            Stretch(viewport.GetComponent<RectTransform>());
+            viewport.GetComponent<Image>().color = Color.white;
+            viewport.GetComponent<Mask>().showMaskGraphic = false;
+
+            GameObject scrollContent = CreateUiObject(
+                "ScrollContent",
+                typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter));
+            scrollContent.transform.SetParent(viewport.transform, false);
+            ConfigureTopContent(scrollContent.GetComponent<RectTransform>());
+            VerticalLayoutGroup scrollLayout = scrollContent.GetComponent<VerticalLayoutGroup>();
+            scrollLayout.padding = new RectOffset(24, 24, 24, 30);
+            scrollLayout.childAlignment = TextAnchor.UpperCenter;
+            scrollLayout.childControlWidth = false;
+            scrollLayout.childControlHeight = true;
+            scrollLayout.childForceExpandWidth = false;
+            scrollLayout.childForceExpandHeight = false;
+            scrollContent.GetComponent<ContentSizeFitter>().verticalFit =
+                ContentSizeFitter.FitMode.PreferredSize;
+
+            GameObject paper = CreateUiObject(
+                "ReportPaper",
+                typeof(Image),
+                typeof(Shadow),
+                typeof(VerticalLayoutGroup),
+                typeof(LayoutElement),
+                typeof(ContentSizeFitter));
+            paper.transform.SetParent(scrollContent.transform, false);
+            RectTransform paperRect = paper.GetComponent<RectTransform>();
+            paperRect.anchorMin = new Vector2(0.5f, 1f);
+            paperRect.anchorMax = new Vector2(0.5f, 1f);
+            paperRect.pivot = new Vector2(0.5f, 1f);
+            paperRect.sizeDelta = new Vector2(700f, 990f);
+            Image paperImage = paper.GetComponent<Image>();
+            paperImage.color = new Color32(242, 238, 226, 255);
+            paperImage.raycastTarget = false;
+            Shadow shadow = paper.GetComponent<Shadow>();
+            shadow.effectColor = new Color32(35, 39, 37, 58);
+            shadow.effectDistance = new Vector2(6f, -7f);
+            shadow.useGraphicAlpha = true;
+            LayoutElement paperElement = paper.GetComponent<LayoutElement>();
+            paperElement.minWidth = 700f;
+            paperElement.preferredWidth = 700f;
+            paperElement.minHeight = 990f;
+            VerticalLayoutGroup paperLayout = paper.GetComponent<VerticalLayoutGroup>();
+            paperLayout.padding = new RectOffset(0, 0, 36, 36);
+            paperLayout.spacing = 12f;
+            paperLayout.childControlWidth = true;
+            paperLayout.childControlHeight = true;
+            paperLayout.childForceExpandWidth = true;
+            paperLayout.childForceExpandHeight = false;
+            paper.GetComponent<ContentSizeFitter>().verticalFit =
+                ContentSizeFitter.FitMode.PreferredSize;
+
+            BuildReportHeader(paper.transform);
+            BuildReportMainContent(paper.transform);
+
+            GameObject whitespace = CreateUiObject("DocumentWhitespace", typeof(LayoutElement));
+            whitespace.transform.SetParent(paper.transform, false);
+            LayoutElement whitespaceLayout = whitespace.GetComponent<LayoutElement>();
+            // Keeps the short-document page at the authored 700 x 990 A4-like minimum.
+            // Longer report bodies increase the content height naturally.
+            whitespaceLayout.minHeight = 366f;
+            whitespaceLayout.flexibleHeight = 1f;
+
+            BuildReportFooter(paper.transform);
+
+            ScrollRect scroll = scrollRoot.GetComponent<ScrollRect>();
+            scroll.viewport = viewport.GetComponent<RectTransform>();
+            scroll.content = scrollContent.GetComponent<RectTransform>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 32f;
+
+            TMP_Text empty = CreateText(
+                incoming.transform,
+                "EmptyState",
+                "ALL ASSIGNED REPORTS PROCESSED",
+                26f,
+                TextAlignmentOptions.Center,
+                MutedInk,
+                FontStyles.Bold);
+            SetStretchInsets(empty.rectTransform, 80f, 80f, 80f, 80f);
+        }
+
+        private static void BuildReportHeader(Transform paper)
+        {
+            GameObject header = CreateUiObject("HeaderRoot", typeof(LayoutElement));
+            header.transform.SetParent(paper, false);
+            header.GetComponent<LayoutElement>().preferredHeight = 260f;
+
+            GameObject emblem = CreateUiObject("EmblemImage", typeof(Image));
+            emblem.transform.SetParent(header.transform, false);
+            SetTopCenter(emblem.GetComponent<RectTransform>(), 16f, 62f, 62f);
+            Image emblemImage = emblem.GetComponent<Image>();
+            emblemImage.color = new Color32(88, 92, 87, 120);
+            emblemImage.preserveAspect = true;
+            emblemImage.raycastTarget = false;
+
+            TMP_Text ministry = CreateText(
+                header.transform,
+                "MinistryNameText",
+                "MINISTRY OF TRUTH",
+                21f,
+                TextAlignmentOptions.Center,
+                new Color32(35, 35, 32, 255),
+                FontStyles.Bold);
+            SetTopStretch(ministry.rectTransform, 120f, 94f, 120f, 28f);
+
+            TMP_Text country = CreateText(
+                header.transform,
+                "CountryNameText",
+                "DEMOCRATIC REPUBLIC OF KURVASTAN",
+                16f,
+                TextAlignmentOptions.Center,
+                new Color32(45, 45, 42, 255));
+            SetTopStretch(country.rectTransform, 100f, 124f, 100f, 24f);
+
+            TMP_Text internalLabel = CreateText(
+                header.transform,
+                "InternalReportLabelText",
+                "INTERNAL REPORT",
+                23f,
+                TextAlignmentOptions.Center,
+                new Color32(30, 30, 28, 255),
+                FontStyles.Bold);
+            SetTopStretch(internalLabel.rectTransform, 140f, 184f, 140f, 34f);
+
+            BuildClassificationStamp(header.transform);
+        }
+
+        private static void BuildClassificationStamp(Transform header)
+        {
+            GameObject stamp = CreateUiObject("ClassificationStamp");
+            stamp.transform.SetParent(header, false);
+            RectTransform rect = stamp.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.one;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-42f, -30f);
+            rect.sizeDelta = new Vector2(142f, 58f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, -6f);
+
+            Color stampColor = new Color32(47, 49, 47, 178);
+            CreateStampBorder(stamp.transform, "Top", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -2f), new Vector2(0f, 0f), stampColor);
+            CreateStampBorder(stamp.transform, "Bottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 2f), stampColor);
+            CreateStampBorder(stamp.transform, "Left", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(2f, 0f), stampColor);
+            CreateStampBorder(stamp.transform, "Right", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-2f, 0f), new Vector2(0f, 0f), stampColor);
+
+            TMP_Text stampText = CreateText(
+                stamp.transform,
+                "ClassificationStampText",
+                "RESTRICTED\nCLASSIFIED",
+                15f,
+                TextAlignmentOptions.Center,
+                stampColor,
+                FontStyles.Bold);
+            SetStretchInsets(stampText.rectTransform, 6f, 5f, 6f, 5f);
+            stampText.lineSpacing = -5f;
+            stampText.enableAutoSizing = true;
+            stampText.fontSizeMin = 8f;
+            stampText.fontSizeMax = 15f;
+        }
+
+        private static void BuildReportMainContent(Transform paper)
+        {
+            GameObject main = CreateUiObject(
+                "MainContentRoot",
+                typeof(VerticalLayoutGroup),
+                typeof(ContentSizeFitter),
+                typeof(LayoutElement));
+            main.transform.SetParent(paper, false);
+            VerticalLayoutGroup layout = main.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(78, 78, 0, 0);
+            layout.spacing = 18f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            main.GetComponent<ContentSizeFitter>().verticalFit =
+                ContentSizeFitter.FitMode.PreferredSize;
+            main.GetComponent<LayoutElement>().minHeight = 160f;
+
+            TMP_Text title = CreateFlowingText(
+                main.transform,
+                "TitleText",
+                "Report title",
+                22f,
+                TextAlignmentOptions.TopLeft,
+                new Color32(34, 34, 31, 255),
+                FontStyles.Bold);
+            title.lineSpacing = 2f;
+
+            TMP_Text body = CreateFlowingText(
+                main.transform,
+                "BodyText",
+                "Report body",
+                17f,
+                TextAlignmentOptions.TopLeft,
+                new Color32(42, 42, 38, 255));
+            body.lineSpacing = 8f;
+        }
+
+        private static void BuildReportFooter(Transform paper)
+        {
+            GameObject footer = CreateUiObject(
+                "FooterMetadataRoot",
+                typeof(VerticalLayoutGroup),
+                typeof(LayoutElement));
+            footer.transform.SetParent(paper, false);
+            VerticalLayoutGroup layout = footer.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(17, 78, 4, 4);
+            layout.spacing = 4f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            footer.GetComponent<LayoutElement>().preferredHeight = 96f;
+
+            CreateFooterText(footer.transform, "DateText", "<b>DATE:</b>    1 August 2008");
+            CreateFooterText(footer.transform, "ReportNumberText", "<b>REPORT NO:</b>    IR-08-0742");
+            CreateFooterText(footer.transform, "ClassificationText", "<b>CLASSIFICATION:</b>    RESTRICTED");
+        }
+
+        private static void CreateFooterText(Transform parent, string name, string value)
+        {
+            TMP_Text text = CreateFlowingText(
+                parent,
+                name,
+                value,
+                14f,
+                TextAlignmentOptions.MidlineLeft,
+                new Color32(43, 43, 39, 255));
+            text.richText = true;
+        }
+
+        private static void CreateStampBorder(
+            Transform parent,
+            string name,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 offsetMin,
+            Vector2 offsetMax,
+            Color color)
+        {
+            GameObject border = CreateUiObject(name, typeof(Image));
+            border.transform.SetParent(parent, false);
+            RectTransform rect = border.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            Image image = border.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
         }
 
         private static void WireScene()
@@ -508,6 +808,7 @@ namespace ProjectTruth.Editor
             ConfigureIconPosition(desktop.Find("BrowserIcon") as RectTransform, new Vector2(30f, -184f));
             ConfigureIconPosition(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
             ConfigureIconPosition(desktop.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
+            WireIncomingReport(desktop, windows);
             WireDocumentsController(icon, documentWindow, session);
             WireMailController(desktop, windows);
             WireNotebookController(desktop, windows, session);
@@ -521,6 +822,56 @@ namespace ProjectTruth.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             CloseIfNeeded(scene, opened);
+        }
+
+        private static void WireIncomingReport(RectTransform desktop, RectTransform windows)
+        {
+            IncomingReportView view = desktop.Find("BrowserIcon")?.GetComponent<IncomingReportView>();
+            Transform root = windows.Find(
+                "BrowserWindow/ContentRoot/BrowserContent/TabContent/IncomingReportRoot");
+            Transform reportContent = root?.Find("ReportContent");
+            Transform scroll = reportContent?.Find("ReportScroll");
+            Transform paper = scroll?.Find("Viewport/ScrollContent/ReportPaper");
+            Transform header = paper?.Find("HeaderRoot");
+            Transform main = paper?.Find("MainContentRoot");
+            Transform footer = paper?.Find("FooterMetadataRoot");
+            if (view == null || reportContent == null || paper == null)
+            {
+                Debug.LogError("Incoming Report A4 redesign could not wire its authored scene references.");
+                return;
+            }
+
+            SerializedObject so = new SerializedObject(view);
+            SetObject(so, "reportContent", reportContent.gameObject);
+            SetObject(so, "emptyState", root.Find("EmptyState")?.gameObject);
+            SetObject(so, "progressText", reportContent.Find("ProgressText")?.GetComponent<TMP_Text>());
+            SetObject(so, "emblemImage", header?.Find("EmblemImage")?.GetComponent<Image>());
+            SetObject(so, "ministryNameText", header?.Find("MinistryNameText")?.GetComponent<TMP_Text>());
+            SetObject(so, "countryNameText", header?.Find("CountryNameText")?.GetComponent<TMP_Text>());
+            SetObject(so, "internalReportLabelText", header?.Find("InternalReportLabelText")?.GetComponent<TMP_Text>());
+            SetObject(so, "classificationStampText", header?.Find("ClassificationStamp/ClassificationStampText")?.GetComponent<TMP_Text>());
+            SetObject(so, "metadataRoot", null);
+            SetObject(so, "metadataText", null);
+            SetObject(so, "titleText", main?.Find("TitleText")?.GetComponent<TMP_Text>());
+            SetObject(so, "bodyText", main?.Find("BodyText")?.GetComponent<TMP_Text>());
+            SetObject(so, "dateText", footer?.Find("DateText")?.GetComponent<TMP_Text>());
+            SetObject(so, "reportNumberText", footer?.Find("ReportNumberText")?.GetComponent<TMP_Text>());
+            SetObject(so, "classificationText", footer?.Find("ClassificationText")?.GetComponent<TMP_Text>());
+            SetObject(so, "bodyScroll", scroll?.GetComponent<ScrollRect>());
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            BrowserController controller = desktop.Find("BrowserIcon")?.GetComponent<BrowserController>();
+            if (controller == null)
+            {
+                Debug.LogError("Incoming Report A4 redesign could not find BrowserController.");
+                return;
+            }
+
+            SerializedObject controllerSo = new SerializedObject(controller);
+            SetObject(controllerSo, "incomingRoot", root.gameObject);
+            SetObject(controllerSo, "incomingCanvasGroup", root.GetComponent<CanvasGroup>());
+            SetObject(controllerSo, "incomingReportView", view);
+            controllerSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static AppWindow EnsureWindow(RectTransform parent)
@@ -876,6 +1227,15 @@ namespace ProjectTruth.Editor
             rect.pivot = new Vector2(0.5f, 1f);
             rect.offsetMin = new Vector2(left, -top - height);
             rect.offsetMax = new Vector2(-right, -top);
+        }
+
+        private static void SetTopCenter(RectTransform rect, float top, float width, float height)
+        {
+            rect.anchorMin = new Vector2(0.5f, 1f);
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = new Vector2(0f, -top);
+            rect.sizeDelta = new Vector2(width, height);
         }
 
         private static void SetBottomStretch(RectTransform rect, float left, float bottom, float right, float height)

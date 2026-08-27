@@ -50,10 +50,11 @@ namespace ProjectTruth.Editor
             CreateOrUpdateMailListItemPrefab();
             CreateOrUpdateMailWindowPrefab();
             AssetDatabase.SaveAssets();
-            WireMainGameScene();
+            bool sceneWired = WireMainGameScene();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[ProjectTruth] Phase 6 Mail application assets and wiring are present.");
+            if (sceneWired)
+                Debug.Log("[ProjectTruth] Phase 6 Mail application assets and wiring are present.");
         }
 
         private static void CreateOrUpdateMailListItemPrefab()
@@ -333,7 +334,7 @@ namespace ProjectTruth.Editor
             scroll.scrollSensitivity = 28f;
         }
 
-        private static void WireMainGameScene()
+        private static bool WireMainGameScene()
         {
             Scene scene = SceneManager.GetSceneByPath(MainScenePath);
             bool openedForSetup = !scene.IsValid() || !scene.isLoaded;
@@ -347,7 +348,7 @@ namespace ProjectTruth.Editor
                 Debug.LogWarning(
                     "[ProjectTruth] MainGame has unsaved changes, so Phase 6 scene wiring was skipped. " +
                     "Save the scene and run Tools/Project Truth/Build Missing Phase 6 Mail Application.");
-                return;
+                return false;
             }
 
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -357,7 +358,7 @@ namespace ProjectTruth.Editor
                     EditorSceneManager.CloseScene(scene, true);
                 }
 
-                return;
+                return false;
             }
 
             Transform mainGame = FindRoot(scene, "MainGame");
@@ -379,7 +380,7 @@ namespace ProjectTruth.Editor
                     EditorSceneManager.CloseScene(scene, true);
                 }
 
-                return;
+                return false;
             }
 
             EnsureMainCamera(scene);
@@ -391,7 +392,10 @@ namespace ProjectTruth.Editor
             Transform detailContent = detailPanel?.Find("DetailContent");
             Transform sender = detailContent?.Find("SenderText");
             Transform subject = detailContent?.Find("SubjectText");
-            Transform body = detailContent?.Find("BodyScroll/Viewport/BodyText");
+            Transform bodyScroll = detailContent?.Find("BodyScroll");
+            Transform messageContent = bodyScroll?.Find("Viewport/MessageContent");
+            Transform body = messageContent?.Find("BodyText") ??
+                bodyScroll?.Find("Viewport/BodyText");
             GameObject rowPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MailListItemPath);
 
             if (
@@ -409,7 +413,7 @@ namespace ProjectTruth.Editor
                     EditorSceneManager.CloseScene(scene, true);
                 }
 
-                return;
+                return false;
             }
 
             MailController controller = mailIcon.GetComponent<MailController>();
@@ -429,6 +433,19 @@ namespace ProjectTruth.Editor
             serializedController.FindProperty("bodyText").objectReferenceValue = body.GetComponent<TextMeshProUGUI>();
             serializedController.FindProperty("detailCanvasGroup").objectReferenceValue = detailContent.GetComponent<CanvasGroup>();
             serializedController.FindProperty("notificationBadge").objectReferenceValue = mailIcon.NotificationBadge;
+            if (messageContent != null)
+            {
+                serializedController.FindProperty("openingText").objectReferenceValue =
+                    messageContent.Find("OpeningText")?.GetComponent<TextMeshProUGUI>();
+                serializedController.FindProperty("closingText").objectReferenceValue =
+                    messageContent.Find("ClosingText")?.GetComponent<TextMeshProUGUI>();
+                serializedController.FindProperty("footerRoot").objectReferenceValue =
+                    messageContent.Find("FooterRoot")?.gameObject;
+                serializedController.FindProperty("footerText").objectReferenceValue =
+                    messageContent.Find("FooterRoot/FooterText")?.GetComponent<TextMeshProUGUI>();
+                serializedController.FindProperty("detailScroll").objectReferenceValue =
+                    bodyScroll.GetComponent<ScrollRect>();
+            }
             serializedController.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -438,6 +455,8 @@ namespace ProjectTruth.Editor
             {
                 EditorSceneManager.CloseScene(scene, true);
             }
+
+            return true;
         }
 
         private static void EnsureMainCamera(Scene scene)

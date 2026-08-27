@@ -263,7 +263,9 @@ namespace ProjectTruth.Editor
             {
                 Transform reportContent = root.transform.Find(
                     "ContentRoot/BrowserContent/TabContent/IncomingReportRoot/ReportContent");
-                if (reportContent != null && reportContent.Find("MetadataRoot") == null)
+                bool hasA4Document = reportContent != null &&
+                    reportContent.Find("ReportScroll/Viewport/ScrollContent/ReportPaper") != null;
+                if (reportContent != null && !hasA4Document && reportContent.Find("MetadataRoot") == null)
                 {
                     GameObject metadataRoot = CreateUiObject("MetadataRoot", typeof(Image), typeof(LayoutElement));
                     metadataRoot.transform.SetParent(reportContent, false);

@@ -558,12 +558,32 @@ namespace ProjectTruth.Editor
             IncomingReportView incomingView = GetOrAdd<IncomingReportView>(browserIcon.gameObject);
             SerializedObject serializedIncoming = new SerializedObject(incomingView);
             Transform reportContent = incomingRoot.Find("ReportContent");
+            Transform reportScroll = reportContent.Find("ReportScroll") ?? reportContent.Find("BodyScroll");
+            Transform reportPaper = reportScroll?.Find("Viewport/ScrollContent/ReportPaper");
+            Transform reportMain = reportPaper?.Find("MainContentRoot");
+            Transform reportHeader = reportPaper?.Find("HeaderRoot");
+            Transform reportFooter = reportPaper?.Find("FooterMetadataRoot");
             serializedIncoming.FindProperty("reportContent").objectReferenceValue = reportContent.gameObject;
             serializedIncoming.FindProperty("emptyState").objectReferenceValue = incomingRoot.Find("EmptyState").gameObject;
             serializedIncoming.FindProperty("progressText").objectReferenceValue = reportContent.Find("ProgressText").GetComponent<TextMeshProUGUI>();
-            serializedIncoming.FindProperty("titleText").objectReferenceValue = reportContent.Find("TitleText").GetComponent<TextMeshProUGUI>();
-            serializedIncoming.FindProperty("bodyText").objectReferenceValue = reportContent.Find("BodyScroll/Viewport/BodyText").GetComponent<TextMeshProUGUI>();
-            serializedIncoming.FindProperty("bodyScroll").objectReferenceValue = reportContent.Find("BodyScroll").GetComponent<ScrollRect>();
+            serializedIncoming.FindProperty("titleText").objectReferenceValue =
+                (reportMain?.Find("TitleText") ?? reportContent.Find("TitleText"))?.GetComponent<TextMeshProUGUI>();
+            serializedIncoming.FindProperty("bodyText").objectReferenceValue =
+                (reportMain?.Find("BodyText") ?? reportContent.Find("BodyScroll/Viewport/BodyText"))?.GetComponent<TextMeshProUGUI>();
+            serializedIncoming.FindProperty("bodyScroll").objectReferenceValue = reportScroll?.GetComponent<ScrollRect>();
+            SetOptionalReference(serializedIncoming, "emblemImage", reportHeader?.Find("EmblemImage")?.GetComponent<Image>());
+            SetOptionalReference(serializedIncoming, "ministryNameText", reportHeader?.Find("MinistryNameText")?.GetComponent<TextMeshProUGUI>());
+            SetOptionalReference(serializedIncoming, "countryNameText", reportHeader?.Find("CountryNameText")?.GetComponent<TextMeshProUGUI>());
+            SetOptionalReference(serializedIncoming, "internalReportLabelText", reportHeader?.Find("InternalReportLabelText")?.GetComponent<TextMeshProUGUI>());
+            SetOptionalReference(serializedIncoming, "classificationStampText", reportHeader?.Find("ClassificationStamp/ClassificationStampText")?.GetComponent<TextMeshProUGUI>());
+            SetOptionalReference(serializedIncoming, "dateText", reportFooter?.Find("DateText")?.GetComponent<TextMeshProUGUI>());
+            SetOptionalReference(serializedIncoming, "reportNumberText", reportFooter?.Find("ReportNumberText")?.GetComponent<TextMeshProUGUI>());
+            SetOptionalReference(serializedIncoming, "classificationText", reportFooter?.Find("ClassificationText")?.GetComponent<TextMeshProUGUI>());
+            if (reportPaper != null)
+            {
+                SetOptionalReference(serializedIncoming, "metadataRoot", null);
+                SetOptionalReference(serializedIncoming, "metadataText", null);
+            }
             serializedIncoming.ApplyModifiedPropertiesWithoutUndo();
 
             BrowserEditorView editorView = GetOrAdd<BrowserEditorView>(browserIcon.gameObject);
@@ -654,6 +674,16 @@ namespace ProjectTruth.Editor
         {
             T component = target.GetComponent<T>();
             return component == null ? target.AddComponent<T>() : component;
+        }
+
+        private static void SetOptionalReference(
+            SerializedObject serializedObject,
+            string propertyName,
+            UnityEngine.Object value)
+        {
+            SerializedProperty property = serializedObject.FindProperty(propertyName);
+            if (property != null)
+                property.objectReferenceValue = value;
         }
 
         private static Transform FindRoot(Scene scene, string name)
