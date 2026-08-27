@@ -68,12 +68,26 @@ namespace ProjectTruth.Applications.Documents
 
         private void Awake()
         {
+            ResolveCursorPipelineReferences();
             pencilButton?.onClick.AddListener(SelectPencil);
             redactionButton?.onClick.AddListener(SelectRedaction);
             revertButton?.onClick.AddListener(SelectRevert);
             printButton?.onClick.AddListener(PrintActiveDocument);
             backButton?.onClick.AddListener(ShowList);
             cursorRegion?.Bind(HandleCursorRegionChanged);
+        }
+
+        private void ResolveCursorPipelineReferences()
+        {
+            if (cursorRegion == null && documentScroll != null)
+            {
+                cursorRegion = documentScroll.viewport == null
+                    ? documentScroll.GetComponentInChildren<DocumentCursorRegion>(true)
+                    : documentScroll.viewport.GetComponent<DocumentCursorRegion>();
+            }
+
+            if (cursorController == null)
+                cursorController = GetComponent<CursorController>();
         }
 
         private void OnEnable()

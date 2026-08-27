@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
+using ProjectTruth.Applications.Documents;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.UI;
@@ -26,6 +28,7 @@ namespace ProjectTruth.Editor
         private const string CurrencyPath = PrefabRoot + "/CurrencyRow.prefab";
         private const string WeatherPath = PrefabRoot + "/WeatherBlock.prefab";
         private const string CtaPath = PrefabRoot + "/CallToActionBlock.prefab";
+        private const string ChoiceOptionPath = "Assets/_Project/Prefabs/Applications/ChoiceOption.prefab";
         private const string ScenePath = "Assets/_Project/Scenes/MainGame.unity";
         private const string EmblemPath = "Assets/_Project/Art/Міністерство.png";
 
@@ -106,6 +109,7 @@ namespace ProjectTruth.Editor
                 BuildCallToActionPrefab();
                 BuildPlayerArticlePrefab();
                 BuildNewspaperViewPrefab(content);
+                RepairChoiceOptionPrefabBorders();
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
                 WireScene(content);
@@ -329,7 +333,6 @@ namespace ProjectTruth.Editor
             TMP_Text slogan = Text(page.transform, "BottomSlogan", "TRUTH IS OUR WEAPON!", 12f, FontStyles.Bold, Burgundy, TextAlignmentOptions.Center);
             SetRect(slogan.rectTransform, 20f, 963f, 740f, 25f);
             AddHorizontalRule(page.transform, "MetadataTopRule", 20f, 122f, 740f);
-            AddHorizontalRule(page.transform, "MetadataBottomRule", 20f, 148f, 740f);
             AddHorizontalRule(page.transform, "FooterRule", 20f, 958f, 740f);
 
             GameObject continueObject = Ui("ContinueButton", typeof(Image), typeof(Button), typeof(NewspaperContinueButtonView)); continueObject.transform.SetParent(root.transform, false);
@@ -345,6 +348,53 @@ namespace ProjectTruth.Editor
             Set(so, "contentDefinition", content); Set(so, "placeholderSprite", AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd")); Set(so, "canvasGroup", root.GetComponent<CanvasGroup>()); Set(so, "newspaperScroll", scroll); Set(so, "ministryEmblem", emblem);
             Set(so, "issueText", issue); Set(so, "dateText", date); Set(so, "circulationText", circulation); Set(so, "publicTrustText", trust); Set(so, "ministryLoyaltyText", loyalty); Set(so, "topNewsView", top); Set(so, "currencyRowsRoot", rows.GetComponent<RectTransform>()); Set(so, "currencyRowPrefab", currencyPrefab); Set(so, "weatherView", weather); Set(so, "callToActionView", cta); Set(so, "playerArticlesRoot", articlesRoot.GetComponent<RectTransform>()); Set(so, "playerArticlePrefab", articlePrefab); Set(so, "bottomSloganText", slogan); Set(so, "continueButton", continueObject.GetComponent<Button>()); Set(so, "continueButtonFeedback", continueFeedback);
             so.ApplyModifiedPropertiesWithoutUndo(); Save(root, ViewPath);
+        }
+
+        private static void RepairChoiceOptionPrefabBorders()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(ChoiceOptionPath) == null) return;
+            GameObject root = PrefabUtility.LoadPrefabContents(ChoiceOptionPath);
+            RepairChoiceCardVisual(root.transform.Find("UnselectedVisual"), new Color32(169, 169, 156, 255));
+            RepairChoiceCardVisual(root.transform.Find("SelectedVisual"), new Color32(111, 145, 105, 255));
+            PrefabUtility.SaveAsPrefabAsset(root, ChoiceOptionPath);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        private static void RepairChoiceCardVisual(Transform visual, Color borderColor)
+        {
+            if (visual == null) return;
+            Image frame = visual.GetComponent<Image>();
+            if (frame != null) frame.color = Color.clear;
+            string[] borderNames = { "BorderTop", "BorderBottom", "BorderLeft", "BorderRight" };
+            foreach (string borderName in borderNames)
+            {
+                Transform existing = visual.Find(borderName);
+                if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+            }
+            AddChoiceBorder(visual, "BorderTop", borderColor,
+                new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -NewspaperRuleThickness), Vector2.zero);
+            AddChoiceBorder(visual, "BorderBottom", borderColor,
+                Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, NewspaperRuleThickness));
+            AddChoiceBorder(visual, "BorderLeft", borderColor,
+                Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(NewspaperRuleThickness, 0f));
+            AddChoiceBorder(visual, "BorderRight", borderColor,
+                new Vector2(1f, 0f), Vector2.one, new Vector2(-NewspaperRuleThickness, 0f), Vector2.zero);
+        }
+
+        private static void AddChoiceBorder(
+            Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 offsetMin, Vector2 offsetMax)
+        {
+            GameObject border = Ui(name, typeof(Image));
+            border.transform.SetParent(parent, false);
+            RectTransform rect = border.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            Image image = border.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
         }
 
         private static void BuildMasthead(Transform page, out Image emblem, out TMP_Text issue, out TMP_Text date, out TMP_Text circulation, out TMP_Text trust, out TMP_Text loyalty)
@@ -394,7 +444,16 @@ namespace ProjectTruth.Editor
             scoring.FindPropertyRelative("minimumTrustModifier").intValue = -12;
             scoring.FindPropertyRelative("maximumTrustModifier").intValue = 12;
             sessionSo.ApplyModifiedPropertiesWithoutUndo();
-            DayTransitionView transition = canvas.Find("TransitionRoot")?.GetComponent<DayTransitionView>(); if (transition != null) { SerializedObject transitionSo = new SerializedObject(transition); transitionSo.FindProperty("interDayBlackDuration").floatValue = 7f; transitionSo.FindProperty("newspaperEntryFadeToBlackDuration").floatValue = 0.8f; transitionSo.FindProperty("newspaperEntryBlackHoldDuration").floatValue = 1.2f; transitionSo.FindProperty("newspaperRevealDuration").floatValue = 0.6f; transitionSo.FindProperty("newspaperExitFadeToBlackDuration").floatValue = 0.8f; transitionSo.FindProperty("newspaperExitBlackHoldDuration").floatValue = 0.7f; transitionSo.FindProperty("newspaperDayLabelHoldDuration").floatValue = 1f; transitionSo.FindProperty("newspaperDesktopRevealDuration").floatValue = 1f; transitionSo.FindProperty("newspaperFailureFadeToBlackDuration").floatValue = 0.9f; transitionSo.ApplyModifiedPropertiesWithoutUndo(); }
+            DocumentsController documents = main.GetComponentInChildren<DocumentsController>(true);
+            Transform documentViewport = canvas.Find(
+                "WindowRoot/DocumentsWindow/ContentRoot/DocumentEditorRoot/PaperScroll/Viewport");
+            if (documents != null && documentViewport != null)
+            {
+                SerializedObject documentsSo = new SerializedObject(documents);
+                Set(documentsSo, "cursorRegion", documentViewport.GetComponent<DocumentCursorRegion>());
+                documentsSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            DayTransitionView transition = canvas.Find("TransitionRoot")?.GetComponent<DayTransitionView>(); if (transition != null) { SerializedObject transitionSo = new SerializedObject(transition); transitionSo.FindProperty("interDayBlackDuration").floatValue = 7f; transitionSo.FindProperty("completionFadeInDuration").floatValue = 1f; transitionSo.FindProperty("newspaperEntryFadeToBlackDuration").floatValue = 0.8f; transitionSo.FindProperty("newspaperEntryBlackHoldDuration").floatValue = 1.2f; transitionSo.FindProperty("newspaperRevealDuration").floatValue = 0.6f; transitionSo.FindProperty("newspaperExitFadeToBlackDuration").floatValue = 1.1f; transitionSo.FindProperty("newspaperExitBlackHoldDuration").floatValue = 0.25f; transitionSo.FindProperty("newspaperDayLabelFadeInDuration").floatValue = 0.5f; transitionSo.FindProperty("newspaperDayLabelHoldDuration").floatValue = 0.65f; transitionSo.FindProperty("newspaperDayLabelFadeOutDuration").floatValue = 0.5f; transitionSo.FindProperty("newspaperDesktopRevealDuration").floatValue = 1f; transitionSo.FindProperty("newspaperTransitionEase").enumValueIndex = (int)Ease.InOutSine; transitionSo.FindProperty("newspaperFailureFadeToBlackDuration").floatValue = 0.9f; transitionSo.ApplyModifiedPropertiesWithoutUndo(); }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); Close(scene, opened);
         }
 
@@ -419,7 +478,7 @@ namespace ProjectTruth.Editor
                 page == null ||
                 page.Find("HeaderMetadata/PublishedSince") == null ||
                 page.Find("MetadataTopRule") == null ||
-                page.Find("MetadataBottomRule") == null ||
+                page.Find("MetadataBottomRule") != null ||
                 page.Find("FooterRule") == null ||
                 view.transform.Find("ContinueButton")?.GetComponent<NewspaperContinueButtonView>() == null ||
                 !HasInsideFrame(page.Find("TopNews")) ||
@@ -429,10 +488,10 @@ namespace ProjectTruth.Editor
                 !HasInsideFrame(page.Find("StateOfConsciousness")))
             {
                 errors++;
-                Debug.LogError("[ProjectTruth] Phase 14.2 metadata, separators, Continue feedback, or module borders are incomplete.");
+                Debug.LogError("[ProjectTruth] Phase 14.3 metadata, separators, Continue feedback, or module borders are incomplete.");
             }
             if (errors == 0)
-                Debug.Log("[ProjectTruth] Phase 14.2 native-scale text, burgundy rules, uniform borders, Continue feedback, and transition timing are present.");
+                Debug.Log("[ProjectTruth] Phase 14.3 newspaper rules, float currency rates, uniform borders, transitions, and cursor preservation are present.");
         }
 
         private static bool HasInsideFrame(Transform root) =>

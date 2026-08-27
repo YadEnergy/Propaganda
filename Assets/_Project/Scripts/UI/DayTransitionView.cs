@@ -56,10 +56,13 @@ namespace ProjectTruth.UI
         [SerializeField, Min(0f)] private float newspaperRevealDuration = 0.6f;
 
         [Header("Newspaper Continue Timing")]
-        [SerializeField, Min(0f)] private float newspaperExitFadeToBlackDuration = 0.8f;
-        [SerializeField, Min(0f)] private float newspaperExitBlackHoldDuration = 0.7f;
-        [SerializeField, Min(0f)] private float newspaperDayLabelHoldDuration = 1f;
+        [SerializeField, Min(0f)] private float newspaperExitFadeToBlackDuration = 1.1f;
+        [SerializeField, Min(0f)] private float newspaperExitBlackHoldDuration = 0.25f;
+        [SerializeField, Min(0f)] private float newspaperDayLabelFadeInDuration = 0.5f;
+        [SerializeField, Min(0f)] private float newspaperDayLabelHoldDuration = 0.65f;
+        [SerializeField, Min(0f)] private float newspaperDayLabelFadeOutDuration = 0.5f;
         [SerializeField, Min(0f)] private float newspaperDesktopRevealDuration = 1f;
+        [SerializeField] private Ease newspaperTransitionEase = Ease.InOutSine;
         [SerializeField, Min(0f)] private float newspaperFailureFadeToBlackDuration = 0.9f;
 
         [Header("Failure Presentation")]
@@ -212,12 +215,14 @@ namespace ProjectTruth.UI
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .Append(fadeOverlayCanvasGroup.DOFade(1f, newspaperExitFadeToBlackDuration)
-                    .SetEase(fadeToBlackEase))
+                    .SetEase(newspaperTransitionEase))
+                // Advance while the screen is fully black, then leave a short buffer
+                // for the new day's UI rebuild before beginning the visible reveal.
+                .AppendCallback(() => advanceAtBlack())
                 .AppendInterval(newspaperExitBlackHoldDuration)
                 .OnComplete(() =>
                 {
                     transitionSequence = null;
-                    advanceAtBlack();
                     PlayPostNewspaperReveal(desktopRestored);
                 });
             return true;
@@ -242,12 +247,12 @@ namespace ProjectTruth.UI
                     dayLabel.gameObject.SetActive(false);
                     failureLabelObject.SetActive(true);
                     failureLabel.text = GetFailureText(reason);
-                    failureLabelCanvasGroup.alpha = 0f;
+                    failureLabelCanvasGroup.alpha = 1f;
                     terminal = true;
                     transitionSequence = DOTween.Sequence()
                         .SetUpdate(true)
-                        .Append(failureLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
-                            .SetEase(completionFadeEase))
+                        .Append(fadeOverlayCanvasGroup.DOFade(0f, completionFadeInDuration)
+                            .SetEase(revealEase))
                         .OnComplete(() => transitionSequence = null);
                 });
             return true;
@@ -261,11 +266,11 @@ namespace ProjectTruth.UI
             {
                 warningLabelObject.SetActive(false);
                 dayLabel.text = campaignCompleteText;
-                dayLabelCanvasGroup.alpha = 0f;
+                dayLabelCanvasGroup.alpha = 1f;
                 transitionSequence = DOTween.Sequence()
                     .SetUpdate(true)
-                    .Append(dayLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
-                        .SetEase(completionFadeEase))
+                    .Append(fadeOverlayCanvasGroup.DOFade(0f, completionFadeInDuration)
+                        .SetEase(revealEase))
                     .OnComplete(() => transitionSequence = null);
                 return;
             }
@@ -273,15 +278,19 @@ namespace ProjectTruth.UI
             UpdateDayPresentation();
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
-                .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
-                .Join(warningLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
+                .Append(dayLabelCanvasGroup.DOFade(1f, newspaperDayLabelFadeInDuration)
+                    .SetEase(newspaperTransitionEase))
+                .Join(warningLabelCanvasGroup.DOFade(1f, newspaperDayLabelFadeInDuration)
+                    .SetEase(newspaperTransitionEase))
                 .AppendInterval(newspaperDayLabelHoldDuration)
-                .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
-                .Join(warningLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
+                .Append(dayLabelCanvasGroup.DOFade(0f, newspaperDayLabelFadeOutDuration)
+                    .SetEase(newspaperTransitionEase))
+                .Join(warningLabelCanvasGroup.DOFade(0f, newspaperDayLabelFadeOutDuration)
+                    .SetEase(newspaperTransitionEase))
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, newspaperDesktopRevealDuration)
-                    .SetEase(revealEase))
+                    .SetEase(newspaperTransitionEase))
                 .Join(desktopCanvasGroup.DOFade(1f, newspaperDesktopRevealDuration)
-                    .SetEase(revealEase))
+                    .SetEase(newspaperTransitionEase))
                 .OnComplete(() =>
                 {
                     RestoreDesktopInteraction();
@@ -440,7 +449,9 @@ namespace ProjectTruth.UI
             newspaperRevealDuration = Mathf.Max(0f, newspaperRevealDuration);
             newspaperExitFadeToBlackDuration = Mathf.Max(0f, newspaperExitFadeToBlackDuration);
             newspaperExitBlackHoldDuration = Mathf.Max(0f, newspaperExitBlackHoldDuration);
+            newspaperDayLabelFadeInDuration = Mathf.Max(0f, newspaperDayLabelFadeInDuration);
             newspaperDayLabelHoldDuration = Mathf.Max(0f, newspaperDayLabelHoldDuration);
+            newspaperDayLabelFadeOutDuration = Mathf.Max(0f, newspaperDayLabelFadeOutDuration);
             newspaperDesktopRevealDuration = Mathf.Max(0f, newspaperDesktopRevealDuration);
             newspaperFailureFadeToBlackDuration = Mathf.Max(0f, newspaperFailureFadeToBlackDuration);
         }

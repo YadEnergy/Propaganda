@@ -840,16 +840,204 @@ namespace ProjectTruth.Core
                 }
             }
 
-            Shuffle(directives, random);
-            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+            const int maximumScheduleAttempts = 64;
+            for (int attempt = 0; attempt < maximumScheduleAttempts; attempt++)
             {
-                resolvedDirectives.Add(dayIndex < directives.Count ? directives[dayIndex] : null);
+                Shuffle(directives, random);
+                resolvedDirectives.Clear();
+                for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+                    resolvedDirectives.Add(dayIndex < directives.Count ? directives[dayIndex] : null);
+
+                if (ResolveDocumentSchedule(random))
+                    return;
             }
 
-            ResolveDocumentSchedule(random);
+            Debug.LogError(
+                $"Campaign '{campaign.name}' could not produce a valid randomized Directive and " +
+                $"Document schedule after {maximumScheduleAttempts} attempts. Using the safest " +
+                "available fallback.",
+                campaign);
+            ResolveDocumentScheduleFallback(random);
         }
 
-        private void ResolveDocumentSchedule(System.Random random)
+        private bool ResolveDocumentSchedule(System.Random random)
+        {
+            List<List<DocumentDefinition>> scheduledDocuments =
+                new List<List<DocumentDefinition>>(campaign.Days.Count);
+            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+                scheduledDocuments.Add(new List<DocumentDefinition>());
+
+            Dictionary<DocumentDefinition, int> documentIndexes =
+                new Dictionary<DocumentDefinition, int>();
+            foreach (DocumentDefinition document in campaign.Documents)
+            {
+                if (document != null && !documentIndexes.ContainsKey(document))
+                    documentIndexes.Add(document, documentIndexes.Count);
+            }
+            HashSet<ulong> failedStates = new HashSet<ulong>();
+            if (TryResolveDocumentSchedule(
+                0,
+                random,
+                0UL,
+                scheduledDocuments,
+                documentIndexes,
+                failedStates))
+            {
+                foreach (List<DocumentDefinition> dayDocuments in scheduledDocuments)
+                {
+                    List<DocumentRuntimeState> runtimeStates = new List<DocumentRuntimeState>();
+                    foreach (DocumentDefinition document in dayDocuments)
+                        runtimeStates.Add(new DocumentRuntimeState(document));
+                    resolvedDayDocuments.Add(runtimeStates);
+                }
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryResolveDocumentSchedule(
+            int dayIndex,
+            System.Random random,
+            ulong usedDocumentMask,
+            List<List<DocumentDefinition>> scheduledDocuments,
+            Dictionary<DocumentDefinition, int> documentIndexes,
+            HashSet<ulong> failedStates)
+        {
+            if (dayIndex >= campaign.Days.Count)
+                return true;
+
+            ulong stateKey = ((ulong)(byte)dayIndex << 56) |
+                (usedDocumentMask & 0x00FFFFFFFFFFFFFFUL);
+            if (failedStates.Contains(stateKey))
+                return false;
+
+            DayDefinition day = campaign.Days[dayIndex];
+            int requested = day == null ? 0 : day.DocumentsToProcess;
+            if (requested <= 0)
+            {
+                bool remainingResolved = TryResolveDocumentSchedule(
+                    dayIndex + 1,
+                    random,
+                    usedDocumentMask,
+                    scheduledDocuments,
+                    documentIndexes,
+                    failedStates);
+                if (!remainingResolved) failedStates.Add(stateKey);
+                return remainingResolved;
+            }
+
+            DirectiveDefinition directive = dayIndex < resolvedDirectives.Count
+                ? resolvedDirectives[dayIndex]
+                : null;
+            if (directive == null)
+            {
+                failedStates.Add(stateKey);
+                return false;
+            }
+
+            HashSet<LanguageRuleDefinition> activeRules = new HashSet<LanguageRuleDefinition>();
+            foreach (LanguageRuleDefinition rule in directive.LanguageRules)
+                if (rule != null) activeRules.Add(rule);
+
+            List<DocumentDefinition> candidates = new List<DocumentDefinition>();
+            HashSet<DocumentDefinition> uniqueCandidates = new HashSet<DocumentDefinition>();
+            foreach (DocumentDefinition document in directive.CompatibleDocuments)
+            {
+                if (
+                    document != null &&
+                    documentIndexes.TryGetValue(document, out int documentIndex) &&
+                    documentIndex < 56 &&
+                    (usedDocumentMask & (1UL << documentIndex)) == 0UL &&
+                    uniqueCandidates.Add(document))
+                {
+                    candidates.Add(document);
+                }
+            }
+            Shuffle(candidates, random);
+
+            bool resolved = TrySelectDocumentsForDay(
+                dayIndex,
+                candidates,
+                activeRules,
+                requested,
+                0,
+                new List<DocumentDefinition>(),
+                random,
+                usedDocumentMask,
+                scheduledDocuments,
+                documentIndexes,
+                failedStates);
+            if (!resolved) failedStates.Add(stateKey);
+            return resolved;
+        }
+
+        private bool TrySelectDocumentsForDay(
+            int dayIndex,
+            IReadOnlyList<DocumentDefinition> candidates,
+            HashSet<LanguageRuleDefinition> activeRules,
+            int requested,
+            int startIndex,
+            List<DocumentDefinition> selected,
+            System.Random random,
+            ulong usedDocumentMask,
+            List<List<DocumentDefinition>> scheduledDocuments,
+            Dictionary<DocumentDefinition, int> documentIndexes,
+            HashSet<ulong> failedStates)
+        {
+            if (selected.Count == requested)
+            {
+                if (!CoversAllRules(selected, activeRules))
+                    return false;
+
+                ulong nextUsedMask = usedDocumentMask;
+                foreach (DocumentDefinition document in selected)
+                    nextUsedMask |= 1UL << documentIndexes[document];
+                scheduledDocuments[dayIndex].AddRange(selected);
+
+                if (TryResolveDocumentSchedule(
+                    dayIndex + 1,
+                    random,
+                    nextUsedMask,
+                    scheduledDocuments,
+                    documentIndexes,
+                    failedStates))
+                {
+                    return true;
+                }
+
+                scheduledDocuments[dayIndex].Clear();
+                return false;
+            }
+
+            int remainingNeeded = requested - selected.Count;
+            if (candidates.Count - startIndex < remainingNeeded)
+                return false;
+
+            for (int index = startIndex; index < candidates.Count; index++)
+            {
+                selected.Add(candidates[index]);
+                if (TrySelectDocumentsForDay(
+                    dayIndex,
+                    candidates,
+                    activeRules,
+                    requested,
+                    index + 1,
+                    selected,
+                    random,
+                    usedDocumentMask,
+                    scheduledDocuments,
+                    documentIndexes,
+                    failedStates))
+                {
+                    return true;
+                }
+                selected.RemoveAt(selected.Count - 1);
+            }
+            return false;
+        }
+
+        private void ResolveDocumentScheduleFallback(System.Random random)
         {
             HashSet<DocumentDefinition> usedDocuments = new HashSet<DocumentDefinition>();
             for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)

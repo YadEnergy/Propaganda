@@ -115,10 +115,10 @@ namespace ProjectTruth.Gameplay
                 trust,
                 tuning.MinimumTrustModifier,
                 tuning.MaximumTrustModifier);
-            bool violated =
-                missedEdits > 0 ||
-                incorrectEdits > 0 ||
-                unnecessaryEdits > 0;
+            // Directive compliance only concerns edits required by the active rules.
+            // Unnecessary edits retain their ordinary trust/loyalty penalties above,
+            // but they are not themselves a directive violation.
+            bool violated = missedEdits > 0 || incorrectEdits > 0;
 
             return new DocumentEvaluationResult(
                 runtimeState,

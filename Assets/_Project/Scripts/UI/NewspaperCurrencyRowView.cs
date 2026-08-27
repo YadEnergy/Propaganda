@@ -1,3 +1,4 @@
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,11 +17,13 @@ namespace ProjectTruth.UI
             iconImage.sprite = icon;
             iconImage.preserveAspect = true;
             currencyNameText.text = currencyName;
-            rateText.text = rate.ToString("0.0");
+            rateText.text = rate.ToString("F1", CultureInfo.InvariantCulture);
             float difference = rate - baseline;
             trendText.text = difference > 0.05f
-                ? $"▲ {difference:0.0}"
-                : difference < -0.05f ? $"▼ {Mathf.Abs(difference):0.0}" : "— 0.0";
+                ? "▲ " + difference.ToString("F1", CultureInfo.InvariantCulture)
+                : difference < -0.05f
+                    ? "▼ " + Mathf.Abs(difference).ToString("F1", CultureInfo.InvariantCulture)
+                    : "— 0.0";
         }
     }
 }

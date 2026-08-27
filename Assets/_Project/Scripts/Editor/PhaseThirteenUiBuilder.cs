@@ -647,7 +647,7 @@ namespace ProjectTruth.Editor
             visual.transform.SetParent(parent, false);
             Stretch(visual.GetComponent<RectTransform>());
             Image frameImage = visual.GetComponent<Image>();
-            frameImage.color = border;
+            frameImage.color = Color.clear;
             frameImage.raycastTarget = false;
             visual.GetComponent<LayoutElement>().ignoreLayout = true;
 
@@ -657,6 +657,15 @@ namespace ProjectTruth.Editor
             Image fillImage = fill.GetComponent<Image>();
             fillImage.color = background;
             fillImage.raycastTarget = false;
+
+            CreateChoiceCardBorder(visual.transform, "BorderTop", border,
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -1.5f), new Vector2(0f, 0f));
+            CreateChoiceCardBorder(visual.transform, "BorderBottom", border,
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(0f, 1.5f));
+            CreateChoiceCardBorder(visual.transform, "BorderLeft", border,
+                new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0f), new Vector2(1.5f, 0f));
+            CreateChoiceCardBorder(visual.transform, "BorderRight", border,
+                new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-1.5f, 0f), new Vector2(0f, 0f));
 
             Sprite circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             GameObject outer = CreateUiObject("OuterCircle", typeof(Image));
@@ -685,6 +694,27 @@ namespace ProjectTruth.Editor
                 dotImage.raycastTarget = false;
             }
             return visual;
+        }
+
+        private static void CreateChoiceCardBorder(
+            Transform parent,
+            string name,
+            Color color,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 offsetMin,
+            Vector2 offsetMax)
+        {
+            GameObject border = CreateUiObject(name, typeof(Image));
+            border.transform.SetParent(parent, false);
+            RectTransform rect = border.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+            Image image = border.GetComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
         }
 
         private static void BuildEditorSectionPrefab()

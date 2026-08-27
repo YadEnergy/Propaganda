@@ -39,9 +39,11 @@ namespace ProjectTruth.UI
         private readonly List<TopNewsDefinition> unusedTopNews = new List<TopNewsDefinition>();
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
         private readonly List<GameObject> spawnedArticles = new List<GameObject>();
+        private readonly List<float> resolvedCurrencyRates = new List<float>();
         private System.Random random;
         private Action continueAction;
         private int preparedDayIndex = -1;
+        private int resolvedCurrencyDayIndex = -1;
         private bool continueConsumed;
 
         public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0.5f;
@@ -134,18 +136,45 @@ namespace ProjectTruth.UI
         private void BindCurrency()
         {
             ClearSpawned(spawnedRows);
-            foreach (CurrencyRateDefinition currency in contentDefinition.Currencies)
+            ResolveCurrencyRatesForCurrentDay();
+            for (int index = 0; index < contentDefinition.Currencies.Count; index++)
             {
+                CurrencyRateDefinition currency = contentDefinition.Currencies[index];
                 if (currency == null) continue;
                 float baseline = currency.GetBaseline(gameSession.CurrentDayIndex);
-                float rate = baseline + random.Next(-5, 6);
                 NewspaperCurrencyRowView row = Instantiate(currencyRowPrefab, currencyRowsRoot);
                 row.Bind(
                     currency.CurrencyName,
                     currency.IconSprite == null ? placeholderSprite : currency.IconSprite,
-                    rate,
+                    resolvedCurrencyRates[index],
                     baseline);
                 spawnedRows.Add(row.gameObject);
+            }
+        }
+
+        private void ResolveCurrencyRatesForCurrentDay()
+        {
+            int dayIndex = gameSession.CurrentDayIndex;
+            if (
+                resolvedCurrencyDayIndex == dayIndex &&
+                resolvedCurrencyRates.Count == contentDefinition.Currencies.Count)
+            {
+                return;
+            }
+
+            resolvedCurrencyDayIndex = dayIndex;
+            resolvedCurrencyRates.Clear();
+            foreach (CurrencyRateDefinition currency in contentDefinition.Currencies)
+            {
+                if (currency == null)
+                {
+                    resolvedCurrencyRates.Add(0f);
+                    continue;
+                }
+
+                float baseline = currency.GetBaseline(dayIndex);
+                float offset = (float)(random.NextDouble() * 10d - 5d);
+                resolvedCurrencyRates.Add(Mathf.Round((baseline + offset) * 10f) / 10f);
             }
         }
 
