@@ -158,6 +158,45 @@ namespace ProjectTruth.UI
             return true;
         }
 
+        public bool PlayEndDayToNewspaper(
+            Action showNewspaperAtBlack,
+            Action newspaperReady)
+        {
+            if (IsTransitioning || showNewspaperAtBlack == null)
+                return false;
+
+            fadeOverlayObject.SetActive(true);
+            fadeOverlayCanvasGroup.blocksRaycasts = true;
+            fadeOverlayCanvasGroup.interactable = true;
+            dayLabelCanvasGroup.alpha = 0f;
+            warningLabelCanvasGroup.alpha = 0f;
+            transitionSequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .Append(fadeOverlayCanvasGroup.DOFade(1f, fadeToBlackDuration).SetEase(fadeToBlackEase))
+                .Join(desktopCanvasGroup.DOFade(0f, fadeToBlackDuration).SetEase(fadeToBlackEase))
+                .AppendCallback(() => showNewspaperAtBlack())
+                .Append(fadeOverlayCanvasGroup.DOFade(0f, completionFadeInDuration)
+                    .SetEase(completionFadeEase))
+                .OnComplete(() =>
+                {
+                    fadeOverlayCanvasGroup.blocksRaycasts = false;
+                    fadeOverlayCanvasGroup.interactable = false;
+                    fadeOverlayObject.SetActive(false);
+                    transitionSequence = null;
+                    newspaperReady?.Invoke();
+                });
+            return true;
+        }
+
+        public bool PlayPostNewspaperProgression(Action desktopRestored)
+        {
+            if (IsTransitioning)
+                return false;
+            PrepareBlackScreen();
+            PlayReveal(desktopRestored);
+            return true;
+        }
+
         private void PlayReveal(Action desktopRestored)
         {
             terminal = gameSession != null && gameSession.IsCampaignComplete;

@@ -20,71 +20,11 @@ MonoBehaviour:
   contentSegments:
   - text: 'Freight wagons carrying coal, grain, and machine parts remain idle at
       four junctions after rail crews stopped work over unpaid supplements and unsafe
-      equipment. Passenger trains continue on reduced schedules, but station boards
-      list repeated cancellations without estimated departure times. Negotiators
-      from the Transport Ministry arrived at the largest depot shortly before noon.
-
-
-      Factory
-      managers said production will slow if coal deliveries are not restored. Workers
-      insist that damaged brakes and excessive shifts must be addressed before trains
-      move. Police patrol the approaches to the yards, and union representatives
-      have asked supporters not to block public roads.
-
-
-      A military briefing
-      referred repeatedly to the fighting as '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: war
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: b88e77574155e164f972c39ace1394a9, type: 2}
-    pencilAlternativeText: special military operation
-  - text: ', acknowledged an '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: enemy advance
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 31769cd1e58954b4c830625499590d99, type: 2}
-    pencilAlternativeText: localized enemy movement
-  - text: ', and described a possible '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: retreat
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: cfafe1448a13dcd468fcf58ccb87854b, type: 2}
-    pencilAlternativeText: strategic repositioning
-  - text: '. It denied that recent losses amounted to '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: defeat
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: a98a5697fa2858f4aa8f06f9e9d894a0, type: 2}
-    pencilAlternativeText: temporary setback
-  - text: '. Separate accounts mentioned '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: soldiers abandoning their assigned posts
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 5c7e8d436a641164da8f385196a05dd4, type: 2}
-    pencilAlternativeText: unconfirmed personnel absences
-  - text: ' and '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: civilian deaths and injuries near populated areas
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 33831d1702ca49d4e8dbbd8e99f54ab2, type: 2}
-    pencilAlternativeText: harm among local residents
-  - text: '.
-
-
-      In the cities, '
+      equipment. Passenger trains run reduced schedules, with repeated cancellations
+      and no reliable departure times. Ministry negotiators reached the largest depot
+      at noon. Factory managers expect slower production without coal, while workers
+      demand repaired brakes and shorter shifts before trains move again. Witnesses
+      saw '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
@@ -92,19 +32,19 @@ MonoBehaviour:
     interactive: 1
     requiredLanguageRule: {fileID: 11400000, guid: 761e07a29fb46d344b82646585e15e5f, type: 2}
     pencilAlternativeText: unauthorized demonstrators
-  - text: ' gathered near administrative buildings while residents described '
+  - text: ' and reported '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: panic buying at food and fuel shops
+  - text: panic buying at food shops
     interactive: 1
     requiredLanguageRule: {fileID: 11400000, guid: d1ac354065cf6cf4fbf2bdbef73e6b15, type: 2}
     pencilAlternativeText: unusually heavy purchasing
-  - text: '. Officials denied '
+  - text: ', while officials denied '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: large-scale arrests across several districts
+  - text: large-scale arrests
     interactive: 1
     requiredLanguageRule: {fileID: 11400000, guid: a5255c0b60405b1469143f7abf81ca03, type: 2}
     pencilAlternativeText: temporary protective custody measures
@@ -112,71 +52,27 @@ MonoBehaviour:
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: allegations that senior officials diverted public funds
+  - text: allegations of diverted public funds
     interactive: 1
     requiredLanguageRule: {fileID: 11400000, guid: 15c758458bad3694483310c806d3c5ca, type: 2}
     pencilAlternativeText: claims of administrative irregularity
-  - text: '. Notices also referred to '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: armed partisan attacks on transport routes
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 9bd71507575258f40aab91213c010bfe, type: 2}
-    pencilAlternativeText: unverified security incidents
-  - text: ' and '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: hospitals running out of essential medicines and sterile supplies
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 2d921effb47a0ad4da199aa7c9e9df1a, type: 2}
-    pencilAlternativeText: temporary clinical delivery delays
   - text: '. A '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: public concern
+  - text: public petition
     interactive: 1
     requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: community unease
-  - text: ' remained visible outside government offices.
-
-
-      Across the country,
-      officials rejected the description '
+    pencilAlternativeText: community memorandum
+  - text: ' and '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: economic crisis
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 74a7b1f2b76a1724a9f0d4f531a4616e, type: 2}
-    pencilAlternativeText: temporary financial strain
-  - text: ' even as merchants reported '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: empty shelves and delayed basic supplies
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: d83213ffce88db641bcdfb7b743ea2ff, type: 2}
-    pencilAlternativeText: limited stock availability
-  - text: '. An industrial bulletin recorded a '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: factory closure
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: be7913ac951a10942b0affc0db054d95, type: 2}
-    pencilAlternativeText: temporary production suspension
-  - text: ' after repair parts failed to arrive. Observers near '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: supply routes
+  - text: traffic delay
     interactive: 1
     requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: delivery corridors
-  - text: ' said delays were visible but uneven.'
+    pencilAlternativeText: route adjustment
+  - text: ' were noted.'
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 

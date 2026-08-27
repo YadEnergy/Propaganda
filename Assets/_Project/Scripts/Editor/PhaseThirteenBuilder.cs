@@ -99,8 +99,8 @@ namespace ProjectTruth.Editor
                     wordCount += CountWords(segment.Text);
                     if (segment.Interactive) interactive++;
                 }
-                errors += Require(wordCount >= 180 && wordCount <= 350,
-                    $"Document '{document.name}' has {wordCount} words; expected 180-350.");
+                errors += Require(wordCount >= 90 && wordCount <= 140,
+                    $"Document '{document.name}' has {wordCount} words; expected 90-140.");
                 errors += Require(interactive >= 5,
                     $"Document '{document.name}' needs several interactive spans; found {interactive}.");
             }

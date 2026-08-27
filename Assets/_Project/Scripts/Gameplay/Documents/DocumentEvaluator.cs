@@ -85,7 +85,12 @@ namespace ProjectTruth.Gameplay
             }
 
             List<DocumentRuleEvaluation> perRule = new List<DocumentRuleEvaluation>();
-            int loyalty = 0;
+            int loyalty =
+                correctEdits * tuning.CorrectRequiredLoyaltyDelta +
+                (missedEdits + incorrectEdits) * tuning.NonCompliantRequiredLoyaltyDelta;
+            int trust =
+                correctEdits * tuning.CorrectRequiredTrustDelta +
+                (missedEdits + incorrectEdits) * tuning.NonCompliantRequiredTrustDelta;
             if (directive != null)
             {
                 foreach (LanguageRuleDefinition rule in directive.LanguageRules)
@@ -94,9 +99,6 @@ namespace ProjectTruth.Gameplay
                         continue;
                     int correctCount = correct.TryGetValue(rule, out int value) ? value : 0;
                     bool complied = correctCount == targetCount;
-                    loyalty += complied
-                        ? rule.ComplianceLoyaltyReward
-                        : -rule.ViolationLoyaltyPenalty;
                     perRule.Add(new DocumentRuleEvaluation(rule, targetCount, correctCount, complied));
                 }
             }
@@ -104,7 +106,7 @@ namespace ProjectTruth.Gameplay
             int unnecessaryPencils = unnecessaryEdits - unnecessaryRedactions;
             loyalty -= unnecessaryPencils * tuning.UnnecessaryPencilLoyaltyPenalty;
             loyalty -= unnecessaryRedactions * tuning.UnnecessaryRedactionLoyaltyPenalty;
-            int trust = -unnecessaryRedactions * tuning.UnnecessaryRedactionTrustPenalty;
+            trust -= unnecessaryRedactions * tuning.UnnecessaryRedactionTrustPenalty;
             loyalty = Mathf.Clamp(
                 loyalty,
                 tuning.MinimumLoyaltyModifier,

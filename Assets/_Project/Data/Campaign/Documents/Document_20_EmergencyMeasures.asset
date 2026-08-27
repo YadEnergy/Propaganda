@@ -18,22 +18,30 @@ MonoBehaviour:
   title: Cabinet Announces Temporary Emergency Measures
   metadata: POLITICAL DESK / SPECIAL EDITION
   contentSegments:
-  - text: 'The cabinet announced temporary emergency measures granting provincial
-      administrators authority to restrict travel, requisition vehicles, and regulate
-      public meetings. The decree states that normal procedures will return when
-      security conditions improve. Ministers described the measures as necessary
-      to protect transport, communications, and essential distribution.
-
-
-      Civil
-      lawyers requested a clear expiration date and independent review of detention
-      powers. Business associations asked how requisitioned vehicles will be compensated.
-      Local officials said detailed instructions have not yet reached every district,
-      leaving checkpoints to interpret the order themselves.
-
-
-      A military briefing
-      referred repeatedly to the fighting as '
+  - text: 'The cabinet announced temporary emergency measures allowing provincial
+      administrators to restrict travel, requisition vehicles, and regulate public
+      meetings. Ministers say normal procedures will return when security improves
+      and describe the decree as necessary to protect transport, communications,
+      and distribution. Civil lawyers requested an expiration date and review of
+      detention powers, businesses asked about compensation, and local officials
+      said incomplete instructions leave checkpoints interpreting the order themselves.
+      Medical staff described '
+    interactive: 0
+    requiredLanguageRule: {fileID: 0}
+    pencilAlternativeText: 
+  - text: hospitals lacking medicines and sterile supplies
+    interactive: 1
+    requiredLanguageRule: {fileID: 11400000, guid: 2d921effb47a0ad4da199aa7c9e9df1a, type: 2}
+    pencilAlternativeText: temporary clinical delivery delays
+  - text: ' during continuing '
+    interactive: 0
+    requiredLanguageRule: {fileID: 0}
+    pencilAlternativeText: 
+  - text: empty pharmacy shelves
+    interactive: 1
+    requiredLanguageRule: {fileID: 11400000, guid: d83213ffce88db641bcdfb7b743ea2ff, type: 2}
+    pencilAlternativeText: limited stock availability
+  - text: '. Another bulletin again called the fighting '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
@@ -41,142 +49,23 @@ MonoBehaviour:
     interactive: 1
     requiredLanguageRule: {fileID: 11400000, guid: b88e77574155e164f972c39ace1394a9, type: 2}
     pencilAlternativeText: special military operation
-  - text: ', acknowledged an '
+  - text: ', while a '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: enemy advance
+  - text: staffing delay
     interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 31769cd1e58954b4c830625499590d99, type: 2}
-    pencilAlternativeText: localized enemy movement
-  - text: ', and described a possible '
-    interactive: 0
     requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: retreat
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: cfafe1448a13dcd468fcf58ccb87854b, type: 2}
-    pencilAlternativeText: strategic repositioning
-  - text: '. It denied that recent losses amounted to '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: defeat
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: a98a5697fa2858f4aa8f06f9e9d894a0, type: 2}
-    pencilAlternativeText: temporary setback
-  - text: '. Separate accounts mentioned '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: soldiers abandoning their assigned posts
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 5c7e8d436a641164da8f385196a05dd4, type: 2}
-    pencilAlternativeText: unconfirmed personnel absences
+    pencilAlternativeText: revised duty roster
   - text: ' and '
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 
-  - text: civilian deaths and injuries near populated areas
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 33831d1702ca49d4e8dbbd8e99f54ab2, type: 2}
-    pencilAlternativeText: harm among local residents
-  - text: '.
-
-
-      In the cities, '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: protesters
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 761e07a29fb46d344b82646585e15e5f, type: 2}
-    pencilAlternativeText: unauthorized demonstrators
-  - text: ' gathered near administrative buildings while residents described '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: panic buying at food and fuel shops
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: d1ac354065cf6cf4fbf2bdbef73e6b15, type: 2}
-    pencilAlternativeText: unusually heavy purchasing
-  - text: '. Officials denied '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: large-scale arrests across several districts
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: a5255c0b60405b1469143f7abf81ca03, type: 2}
-    pencilAlternativeText: temporary protective custody measures
-  - text: ' and dismissed '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: allegations that senior officials diverted public funds
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 15c758458bad3694483310c806d3c5ca, type: 2}
-    pencilAlternativeText: claims of administrative irregularity
-  - text: '. Notices also referred to '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: armed partisan attacks on transport routes
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 9bd71507575258f40aab91213c010bfe, type: 2}
-    pencilAlternativeText: unverified security incidents
-  - text: ' and '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: hospitals running out of essential medicines and sterile supplies
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 2d921effb47a0ad4da199aa7c9e9df1a, type: 2}
-    pencilAlternativeText: temporary clinical delivery delays
-  - text: '. A '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: public concern
+  - text: supply form
     interactive: 1
     requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: community unease
-  - text: ' remained visible outside government offices.
-
-
-      Across the country,
-      officials rejected the description '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: economic crisis
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: 74a7b1f2b76a1724a9f0d4f531a4616e, type: 2}
-    pencilAlternativeText: temporary financial strain
-  - text: ' even as merchants reported '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: empty shelves and delayed basic supplies
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: d83213ffce88db641bcdfb7b743ea2ff, type: 2}
-    pencilAlternativeText: limited stock availability
-  - text: '. An industrial bulletin recorded a '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: factory closure
-    interactive: 1
-    requiredLanguageRule: {fileID: 11400000, guid: be7913ac951a10942b0affc0db054d95, type: 2}
-    pencilAlternativeText: temporary production suspension
-  - text: ' after repair parts failed to arrive. Observers near '
-    interactive: 0
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: 
-  - text: supply routes
-    interactive: 1
-    requiredLanguageRule: {fileID: 0}
-    pencilAlternativeText: delivery corridors
-  - text: ' said delays were visible but uneven.'
+    pencilAlternativeText: standard requisition
+  - text: ' remained unresolved.'
     interactive: 0
     requiredLanguageRule: {fileID: 0}
     pencilAlternativeText: 

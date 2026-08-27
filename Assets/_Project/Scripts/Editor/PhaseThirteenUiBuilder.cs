@@ -351,10 +351,10 @@ namespace ProjectTruth.Editor
                 content.transform,
                 "DocumentBodyText",
                 "Document body",
-                19f,
+                23f,
                 TextAlignmentOptions.TopLeft,
                 Ink);
-            body.lineSpacing = 9f;
+            body.lineSpacing = 11f;
             body.raycastTarget = true;
             InteractiveDocumentTextView textView = body.gameObject.AddComponent<InteractiveDocumentTextView>();
             SerializedObject textSo = new SerializedObject(textView);

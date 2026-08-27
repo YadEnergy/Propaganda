@@ -30,6 +30,10 @@ namespace ProjectTruth.Core
         [SerializeField] private List<DocumentRuntimeState> currentDayDocuments =
             new List<DocumentRuntimeState>();
         [SerializeField] private int documentsPrintedToday;
+        [SerializeField] private List<PrintedDocumentResult> pendingPrintedDocumentResults =
+            new List<PrintedDocumentResult>();
+        [SerializeField] private bool pendingDocumentResultsApplied;
+        [SerializeField] private GameFailureReason pendingNewspaperFailureReason;
         [SerializeField] private DocumentScoringTuning documentScoring =
             new DocumentScoringTuning();
 
@@ -96,6 +100,10 @@ namespace ProjectTruth.Core
         public IReadOnlyList<DirectiveDefinition> RecordedDirectiveNotes => recordedDirectiveNotes;
         public DirectiveDefinition CurrentDirective => currentDirective;
         public IReadOnlyList<DocumentRuntimeState> CurrentDayDocuments => currentDayDocuments;
+        public IReadOnlyList<PrintedDocumentResult> PendingPrintedDocumentResults =>
+            pendingPrintedDocumentResults;
+        public bool PendingDocumentResultsApplied => pendingDocumentResultsApplied;
+        public GameFailureReason PendingNewspaperFailureReason => pendingNewspaperFailureReason;
         public int DocumentsPrintedToday => documentsPrintedToday;
         public bool DocumentsWorkUnlocked => currentDay != null && currentDay.DocumentsToProcess > 0;
         public int ReportsCompletedToday => reportsCompletedToday;
@@ -202,6 +210,9 @@ namespace ProjectTruth.Core
             currentReportIndex = 0;
             reportsCompletedToday = 0;
             documentsPrintedToday = 0;
+            pendingPrintedDocumentResults.Clear();
+            pendingDocumentResultsApplied = false;
+            pendingNewspaperFailureReason = GameFailureReason.None;
             currentDayReports.Clear();
             currentDayReportPresentationMinutes.Clear();
             currentDayDocuments.Clear();
@@ -392,26 +403,63 @@ namespace ProjectTruth.Core
                 return false;
             }
 
-            ApplyTrustChange(result.TrustModifier);
-            ApplyLoyaltyChange(result.LoyaltyModifier);
-            if (result.ViolatedDirective)
-                directiveViolationCount++;
+            PrintedDocumentResult frozenResult = new PrintedDocumentResult(
+                document,
+                result,
+                currentDirective,
+                pendingPrintedDocumentResults.Count);
+            pendingPrintedDocumentResults.Add(frozenResult);
             documentsPrintedToday = Mathf.Min(
                 documentsPrintedToday + 1,
                 currentDayDocuments.Count);
             DocumentStateChanged?.Invoke(document);
             DocumentPrinted?.Invoke(document, result);
 
-            EvaluateFailureState();
-            if (!isGameOver)
+            UpdateCanEndDay();
+            return true;
+        }
+
+        public bool ApplyPendingDocumentResultsForNewspaper()
+        {
+            if (
+                pendingDocumentResultsApplied ||
+                currentDay == null ||
+                currentDayDocuments.Count == 0 ||
+                pendingPrintedDocumentResults.Count != currentDayDocuments.Count)
             {
-                EvaluateDirectiveWarnings();
-                EvaluateLowStatWarnings();
-                EvaluateHighStatMail();
-                UpdateCanEndDay();
+                return false;
             }
 
-            DocumentEvaluationApplied?.Invoke(result);
+            pendingPrintedDocumentResults.Sort(
+                (left, right) => left.PrintedOrder.CompareTo(right.PrintedOrder));
+            foreach (PrintedDocumentResult frozenResult in pendingPrintedDocumentResults)
+            {
+                if (frozenResult == null || !frozenResult.MarkApplied())
+                    continue;
+                ApplyTrustChange(frozenResult.TrustDelta);
+                ApplyLoyaltyChange(frozenResult.LoyaltyDelta);
+                if (frozenResult.ViolatedDirective)
+                    directiveViolationCount++;
+                DocumentEvaluationApplied?.Invoke(frozenResult.Evaluation);
+            }
+
+            pendingDocumentResultsApplied = true;
+            EvaluateDirectiveWarnings();
+            EvaluateLowStatWarnings();
+            EvaluateHighStatMail();
+            pendingNewspaperFailureReason = DetermineFailureReason();
+            return true;
+        }
+
+        public bool CommitPendingNewspaperFailure()
+        {
+            if (pendingNewspaperFailureReason == GameFailureReason.None || isGameOver)
+                return false;
+            isGameOver = true;
+            failureReason = pendingNewspaperFailureReason;
+            canEndDay = false;
+            CanEndDayChanged?.Invoke(false);
+            GameOver?.Invoke(failureReason);
             return true;
         }
 
@@ -612,6 +660,9 @@ namespace ProjectTruth.Core
             currentDirective = null;
             currentDayDocuments.Clear();
             documentsPrintedToday = 0;
+            pendingPrintedDocumentResults.Clear();
+            pendingDocumentResultsApplied = false;
+            pendingNewspaperFailureReason = GameFailureReason.None;
             publicTrust = 0;
             previousPublicTrust = 0;
             ministryLoyalty = 0;
@@ -646,23 +697,7 @@ namespace ProjectTruth.Core
 
         private void EvaluateFailureState()
         {
-            GameFailureReason nextReason = GameFailureReason.None;
-            if (publicTrust == 0 && ministryLoyalty == 0)
-            {
-                nextReason = GameFailureReason.BothZero;
-            }
-            else if (publicTrust == 0)
-            {
-                nextReason = GameFailureReason.PublicTrustZero;
-            }
-            else if (ministryLoyalty == 0)
-            {
-                nextReason = GameFailureReason.MinistryLoyaltyZero;
-            }
-            else if (directiveViolationCount >= 12)
-            {
-                nextReason = GameFailureReason.DirectiveNoncompliance;
-            }
+            GameFailureReason nextReason = DetermineFailureReason();
 
             if (nextReason == GameFailureReason.None)
             {
@@ -678,6 +713,19 @@ namespace ProjectTruth.Core
             }
 
             GameOver?.Invoke(failureReason);
+        }
+
+        private GameFailureReason DetermineFailureReason()
+        {
+            if (publicTrust == 0 && ministryLoyalty == 0)
+                return GameFailureReason.BothZero;
+            if (publicTrust == 0)
+                return GameFailureReason.PublicTrustZero;
+            if (ministryLoyalty == 0)
+                return GameFailureReason.MinistryLoyaltyZero;
+            if (directiveViolationCount >= 12)
+                return GameFailureReason.DirectiveNoncompliance;
+            return GameFailureReason.None;
         }
 
         private void EvaluateLowStatWarnings()

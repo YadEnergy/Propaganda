@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 898f0841919a43c5a0a4563484195f3c, type: 3}
+  m_Name: NewspaperContent
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.NewspaperContentDefinition
+  topNews:
+  - {fileID: 11400000, guid: 488d9502f0642dd488170b1462b04530, type: 2}
+  - {fileID: 11400000, guid: fbf9cd4a683ec4c4aadc65feed344aa8, type: 2}
+  - {fileID: 11400000, guid: 7203f1a35bc274a4d8595409fa6f3a21, type: 2}
+  - {fileID: 11400000, guid: ae57983b5bbc3ed49bb0ab941b04fda0, type: 2}
+  - {fileID: 11400000, guid: b56800bb4c4288f4b826eb7f69dbdd5a, type: 2}
+  - {fileID: 11400000, guid: 4e00f75f940fa6047a7e332d18281942, type: 2}
+  - {fileID: 11400000, guid: 30851dc031b1f7742b39db615dd9a3ec, type: 2}
+  - {fileID: 11400000, guid: 513b00bb527a99c4f99356948d4d724c, type: 2}
+  - {fileID: 11400000, guid: 33345cda94cb0d8448707ca21572faf1, type: 2}
+  - {fileID: 11400000, guid: afd0313fa4c1d3e4bb50df454845749d, type: 2}
+  currencies:
+  - currencyName: US DOLLAR
+    iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    dailyBaselines:
+    - 50
+    - 55
+    - 60
+    - 66
+    - 73
+    - 81
+    - 90
+  - currencyName: EURO
+    iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    dailyBaselines:
+    - 55
+    - 61
+    - 68
+    - 76
+    - 85
+    - 95
+    - 106
+  - currencyName: CHINESE YUAN
+    iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    dailyBaselines:
+    - 6.5
+    - 7.1
+    - 7.8
+    - 8.6
+    - 9.5
+    - 10.5
+    - 11.6
+  - currencyName: BRITISH POUND
+    iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    dailyBaselines:
+    - 63
+    - 70
+    - 78
+    - 87
+    - 97
+    - 108
+    - 120
+  dayFlavor:
+  - tomorrowWeather:
+      conditionLabel: CLEAR
+      temperature: "+22\xB0C"
+      detailText: Calm conditions across the capital district.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'DISCIPLINE BUILDS THE FUTURE!
+
+      Serve the Republic in every
+      task.'
+  - tomorrowWeather:
+      conditionLabel: CLEAR
+      temperature: "+21\xB0C"
+      detailText: Light winds expected through tomorrow.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'TRUTH REQUIRES VIGILANCE.
+
+      Reject rumor and disorder.'
+  - tomorrowWeather:
+      conditionLabel: SUNNY / MOSTLY CLEAR
+      temperature: "+20\xB0C"
+      detailText: A bright morning followed by light cloud.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'THE ENEMY NEVER SLEEPS!
+
+      Vigilance and unity are our shield.'
+  - tomorrowWeather:
+      conditionLabel: CLOUDY
+      temperature: "+17\xB0C"
+      detailText: Heavy cloud gathering from the east.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'VIGILANCE IS PATRIOTISM.
+
+      Report sabotage and defeatism.'
+  - tomorrowWeather:
+      conditionLabel: RAIN
+      temperature: "+13\xB0C"
+      detailText: Persistent rain expected by afternoon.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'WORK HARDER FOR KURVASTAN.
+
+      Every shift strengthens the
+      nation.'
+  - tomorrowWeather:
+      conditionLabel: THUNDERSTORM
+      temperature: "+9\xB0C"
+      detailText: Severe electrical activity is probable.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'STAND FIRM IN THE STORM.
+
+      Order is the foundation of victory.'
+  - tomorrowWeather:
+      conditionLabel: STORM
+      temperature: "+6\xB0C"
+      detailText: Dangerous winds and heavy rain expected.
+      iconSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+    callToAction: 'OUR FUTURE WILL BE DEFENDED.
+
+      Be diligent. Be worthy of
+      the people.'
+  bottomSlogan: TRUTH IS OUR WEAPON!  |  UNITY IS OUR STRENGTH!  |  THE FUTURE IS
+    OURS!  |  OUR CAUSE IS JUST!

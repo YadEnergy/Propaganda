@@ -15,6 +15,7 @@ namespace ProjectTruth.UI
         [Header("System Presentation")]
         [SerializeField] private BottomSystemBarView bottomSystemBar;
         [SerializeField] private DayTransitionView dayTransition;
+        [SerializeField] private NewspaperView newspaperView;
 
         [Header("Cross-Day Reset")]
         [SerializeField] private AppWindow[] applicationWindows;
@@ -60,15 +61,68 @@ namespace ProjectTruth.UI
 
             endDayRequested = true;
             bottomSystemBar.SetTransitioning(true);
-            if (!dayTransition.PlayEndDayTransition(AdvanceDayUnderBlack, RestoreInteraction))
+            bool hasDocuments = gameSession.CurrentDayDocuments.Count > 0;
+            bool started = hasDocuments
+                ? dayTransition.PlayEndDayToNewspaper(
+                    ShowNewspaperUnderBlack,
+                    () => newspaperView?.EnableContinue())
+                : dayTransition.PlayEndDayTransition(AdvanceDayUnderBlack, RestoreInteraction);
+            if (!started)
             {
                 RestoreInteraction();
             }
         }
 
+        private void ShowNewspaperUnderBlack()
+        {
+            ResetWindowsForTerminalState();
+            bottomSystemBar.gameObject.SetActive(false);
+            if (!gameSession.ApplyPendingDocumentResultsForNewspaper())
+            {
+                Debug.LogError("Pending Document results could not be applied for the newspaper.", this);
+                RestoreInteraction();
+                return;
+            }
+
+            if (newspaperView == null || !newspaperView.Show(ContinueFromNewspaper))
+            {
+                Debug.LogError("NewspaperView could not present the completed Day.", this);
+                RestoreInteraction();
+            }
+        }
+
+        private void ContinueFromNewspaper()
+        {
+            newspaperView.HideImmediate();
+            if (gameSession.PendingNewspaperFailureReason != GameFailureReason.None)
+            {
+                if (!gameSession.CommitPendingNewspaperFailure())
+                    Debug.LogError("The deferred newspaper failure could not be committed.", this);
+                return;
+            }
+
+            mailController.ResetPresentationForNewDay();
+            if (!gameSession.EndDay())
+            {
+                Debug.LogError("The newspaper Continue action could not progress the Day.", this);
+                RestoreInteraction();
+                return;
+            }
+
+            if (!gameSession.IsCampaignComplete)
+            {
+                browserController.ResetPresentationForNewDay();
+                documentsController?.ResetPresentationForNewDay();
+            }
+
+            if (!dayTransition.PlayPostNewspaperProgression(RestoreInteraction))
+                RestoreInteraction();
+        }
+
         private void HandleGameOver(GameFailureReason reason)
         {
             endDayRequested = true;
+            bottomSystemBar.gameObject.SetActive(false);
             bottomSystemBar.SetTransitioning(true);
             if (!dayTransition.PlayFailure(reason, ResetWindowsForTerminalState))
             {
@@ -115,6 +169,7 @@ namespace ProjectTruth.UI
         private void RestoreInteraction()
         {
             endDayRequested = false;
+            bottomSystemBar.gameObject.SetActive(true);
             bottomSystemBar.SetTransitioning(false);
         }
     }

@@ -10,10 +10,15 @@ namespace ProjectTruth.Gameplay
         public int CorrectRequiredEdits { get; }
         public int MissedRequiredEdits { get; }
         public int IncorrectRequiredEdits { get; }
+        public int CorrectRequiredTargetCount => CorrectRequiredEdits;
+        public int NonCompliantRequiredTargetCount =>
+            MissedRequiredEdits + IncorrectRequiredEdits;
         public int UnnecessaryEdits { get; }
         public int UnnecessaryRedactions { get; }
         public int LoyaltyModifier { get; }
         public int TrustModifier { get; }
+        public int TrustDelta => TrustModifier;
+        public int LoyaltyDelta => LoyaltyModifier;
         public bool ViolatedDirective { get; }
         public IReadOnlyList<DocumentRuleEvaluation> PerRuleEvaluations { get; }
 
