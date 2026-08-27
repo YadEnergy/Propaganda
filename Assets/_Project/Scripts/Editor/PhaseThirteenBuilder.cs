@@ -13,6 +13,23 @@ namespace ProjectTruth.Editor
         static PhaseThirteenBuilder()
         {
             EditorApplication.delayCall += Build;
+            EditorApplication.playModeStateChanged += HandlePlayModeStateChanged;
+        }
+
+        private static void HandlePlayModeStateChanged(PlayModeStateChange state)
+        {
+            if (state != PlayModeStateChange.EnteredEditMode)
+                return;
+
+            GameObject browserWindow = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/_Project/Prefabs/Applications/BrowserWindow.prefab");
+            bool artPassMissing = browserWindow == null ||
+                browserWindow.transform.Find(
+                    "ContentRoot/BrowserContent/TabContent/IncomingReportRoot/" +
+                    "ReportContent/ReportScroll/Viewport/ScrollContent/ReportPaper/" +
+                    "SignatoryArea/SignatoryRoot") == null;
+            if (artPassMissing)
+                EditorApplication.delayCall += Build;
         }
 
         [MenuItem("Tools/Project Truth/Build Phase 13.1 Document & Notification Polish")]

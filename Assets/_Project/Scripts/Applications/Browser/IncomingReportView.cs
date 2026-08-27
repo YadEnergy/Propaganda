@@ -24,6 +24,10 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private TMP_Text metadataText;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private TMP_Text signatoryRoleText;
+        [SerializeField] private TMP_Text signatoryNameText;
+        [SerializeField] private Image ministrySealImage;
+        [SerializeField] private Sprite ministrySealSprite;
         [SerializeField] private TMP_Text dateText;
         [SerializeField] private TMP_Text reportNumberText;
         [SerializeField] private TMP_Text classificationText;
@@ -45,6 +49,8 @@ namespace ProjectTruth.Applications.Browser
                 }
                 titleText.text = string.Empty;
                 bodyText.text = string.Empty;
+                SetText(signatoryRoleText, string.Empty);
+                SetText(signatoryNameText, string.Empty);
                 SetText(dateText, string.Empty);
                 SetText(reportNumberText, string.Empty);
                 SetText(classificationText, string.Empty);
@@ -58,10 +64,17 @@ namespace ProjectTruth.Applications.Browser
             RefreshDocumentMetadata(session, report);
             titleText.text = report.InternalTitle;
             bodyText.text = report.InternalBody;
+            SetText(signatoryRoleText, report.SignatoryRole);
+            SetText(signatoryNameText, report.SignatoryName);
             if (emblemImage != null && emblemSprite != null)
             {
                 emblemImage.sprite = emblemSprite;
                 emblemImage.preserveAspect = true;
+            }
+            if (ministrySealImage != null && ministrySealSprite != null)
+            {
+                ministrySealImage.sprite = ministrySealSprite;
+                ministrySealImage.preserveAspect = true;
             }
             Canvas.ForceUpdateCanvases();
             if (bodyScroll != null)

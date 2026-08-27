@@ -17,6 +17,10 @@ namespace ProjectTruth.Data
         [SerializeField] private string classification;
         [SerializeField] private string referenceCode;
 
+        [Header("Official Signatory")]
+        [SerializeField] private string signatoryRole;
+        [SerializeField] private string signatoryName;
+
         [Header("Ordered Mandatory Sections")]
         [SerializeField] private List<EditorSectionData> sections = new List<EditorSectionData>();
         [SerializeField] private bool enforceCampaignStructure;
@@ -28,6 +32,8 @@ namespace ProjectTruth.Data
         public string Location => location;
         public string Classification => classification;
         public string ReferenceCode => referenceCode;
+        public string SignatoryRole => signatoryRole;
+        public string SignatoryName => signatoryName;
         public IReadOnlyList<EditorSectionData> Sections => sections;
 
         protected override void OnValidate()

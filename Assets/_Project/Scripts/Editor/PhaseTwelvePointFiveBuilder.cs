@@ -82,6 +82,13 @@ namespace ProjectTruth.Editor
                 "Riverside Ward", "Southern Industrial Belt", "Western Border Region"
             };
             string[] classifications = { "RESTRICTED", "INTERNAL", "CONFIDENTIAL", "MINISTRY EYES ONLY" };
+            string[] signatoryRoles =
+            {
+                "Head of the Unit for Combating Disinformation",
+                "Deputy Director of Internal Information Control",
+                "Senior Officer for Media Compliance"
+            };
+            string[] signatoryNames = { "A. Palyanytsya", "Y. Energy", "V. Jupetty" };
 
             string[] guids = AssetDatabase.FindAssets("t:ReportData", new[] { "Assets/_Project/Data/Campaign/Reports" });
             Array.Sort(guids, CompareAssetPaths);
@@ -97,6 +104,9 @@ namespace ProjectTruth.Editor
                 serialized.FindProperty("location").stringValue = locations[(category + index) % locations.Length];
                 serialized.FindProperty("classification").stringValue = classifications[index % classifications.Length];
                 serialized.FindProperty("referenceCode").stringValue = $"M-{category + 1:00}-{index + 1:000}/PT";
+                int signatoryIndex = index % signatoryRoles.Length;
+                serialized.FindProperty("signatoryRole").stringValue = signatoryRoles[signatoryIndex];
+                serialized.FindProperty("signatoryName").stringValue = signatoryNames[signatoryIndex];
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(report);
             }

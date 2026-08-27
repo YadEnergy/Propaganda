@@ -31,6 +31,10 @@ namespace ProjectTruth.Editor
             "Assets/_Project/Prefabs/Applications/BrowserWindow.prefab";
         private const string NotificationBadgePath =
             "Assets/_Project/Prefabs/UI/NotificationBadge.prefab";
+        private const string MinistryEmblemPath =
+            "Assets/_Project/Art/Міністерство.png";
+        private const string MinistrySealPath =
+            "Assets/_Project/Art/Міністерство Печать.png";
         private const string MainScenePath = "Assets/_Project/Scenes/MainGame.unity";
 
         private static readonly Color Paper = new Color32(225, 224, 207, 255);
@@ -574,16 +578,10 @@ namespace ProjectTruth.Editor
             paper.GetComponent<ContentSizeFitter>().verticalFit =
                 ContentSizeFitter.FitMode.PreferredSize;
 
-            BuildReportHeader(paper.transform);
+            BuildReportHeader(paper.transform, LoadPrimarySprite(MinistryEmblemPath));
             BuildReportMainContent(paper.transform);
 
-            GameObject whitespace = CreateUiObject("DocumentWhitespace", typeof(LayoutElement));
-            whitespace.transform.SetParent(paper.transform, false);
-            LayoutElement whitespaceLayout = whitespace.GetComponent<LayoutElement>();
-            // Keeps the short-document page at the authored 700 x 990 A4-like minimum.
-            // Longer report bodies increase the content height naturally.
-            whitespaceLayout.minHeight = 366f;
-            whitespaceLayout.flexibleHeight = 1f;
+            BuildSignatoryArea(paper.transform, LoadPrimarySprite(MinistrySealPath));
 
             BuildReportFooter(paper.transform);
 
@@ -606,17 +604,20 @@ namespace ProjectTruth.Editor
             SetStretchInsets(empty.rectTransform, 80f, 80f, 80f, 80f);
         }
 
-        private static void BuildReportHeader(Transform paper)
+        private static void BuildReportHeader(Transform paper, Sprite emblemSprite)
         {
             GameObject header = CreateUiObject("HeaderRoot", typeof(LayoutElement));
             header.transform.SetParent(paper, false);
-            header.GetComponent<LayoutElement>().preferredHeight = 260f;
+            header.GetComponent<LayoutElement>().preferredHeight = 376f;
 
             GameObject emblem = CreateUiObject("EmblemImage", typeof(Image));
             emblem.transform.SetParent(header.transform, false);
-            SetTopCenter(emblem.GetComponent<RectTransform>(), 16f, 62f, 62f);
+            SetTopCenter(emblem.GetComponent<RectTransform>(), 8f, 192f, 192f);
             Image emblemImage = emblem.GetComponent<Image>();
-            emblemImage.color = new Color32(88, 92, 87, 120);
+            emblemImage.sprite = emblemSprite;
+            emblemImage.color = emblemSprite == null
+                ? new Color32(88, 92, 87, 120)
+                : Color.white;
             emblemImage.preserveAspect = true;
             emblemImage.raycastTarget = false;
 
@@ -628,7 +629,7 @@ namespace ProjectTruth.Editor
                 TextAlignmentOptions.Center,
                 new Color32(35, 35, 32, 255),
                 FontStyles.Bold);
-            SetTopStretch(ministry.rectTransform, 120f, 94f, 120f, 28f);
+            SetTopStretch(ministry.rectTransform, 120f, 214f, 120f, 28f);
 
             TMP_Text country = CreateText(
                 header.transform,
@@ -637,7 +638,7 @@ namespace ProjectTruth.Editor
                 16f,
                 TextAlignmentOptions.Center,
                 new Color32(45, 45, 42, 255));
-            SetTopStretch(country.rectTransform, 100f, 124f, 100f, 24f);
+            SetTopStretch(country.rectTransform, 100f, 246f, 100f, 24f);
 
             TMP_Text internalLabel = CreateText(
                 header.transform,
@@ -647,7 +648,7 @@ namespace ProjectTruth.Editor
                 TextAlignmentOptions.Center,
                 new Color32(30, 30, 28, 255),
                 FontStyles.Bold);
-            SetTopStretch(internalLabel.rectTransform, 140f, 184f, 140f, 34f);
+            SetTopStretch(internalLabel.rectTransform, 140f, 302f, 140f, 34f);
 
             BuildClassificationStamp(header.transform);
         }
@@ -722,6 +723,52 @@ namespace ProjectTruth.Editor
                 TextAlignmentOptions.TopLeft,
                 new Color32(42, 42, 38, 255));
             body.lineSpacing = 8f;
+        }
+
+        private static void BuildSignatoryArea(Transform paper, Sprite sealSprite)
+        {
+            GameObject area = CreateUiObject("SignatoryArea", typeof(LayoutElement));
+            area.transform.SetParent(paper, false);
+            LayoutElement areaLayout = area.GetComponent<LayoutElement>();
+            // Preserves the approved whitespace and keeps this block after any
+            // dynamically expanding report body and before the metadata footer.
+            areaLayout.minHeight = 306f;
+            areaLayout.flexibleHeight = 1f;
+
+            GameObject root = CreateUiObject("SignatoryRoot");
+            root.transform.SetParent(area.transform, false);
+            SetTopRight(root.GetComponent<RectTransform>(), 58f, 56f, 320f, 190f);
+
+            TMP_Text role = CreateText(
+                root.transform,
+                "SignatoryRoleText",
+                "Head of the Unit for Combating Disinformation",
+                15f,
+                TextAlignmentOptions.TopLeft,
+                new Color32(44, 44, 40, 255));
+            SetTopStretch(role.rectTransform, 0f, 0f, 36f, 64f);
+            role.lineSpacing = 3f;
+
+            TMP_Text signatoryName = CreateText(
+                root.transform,
+                "SignatoryNameText",
+                "A. Palyanytsya",
+                16f,
+                TextAlignmentOptions.TopLeft,
+                new Color32(34, 34, 31, 255),
+                FontStyles.Bold);
+            SetTopStretch(signatoryName.rectTransform, 0f, 68f, 36f, 28f);
+
+            GameObject seal = CreateUiObject("MinistrySealImage", typeof(Image));
+            seal.transform.SetParent(root.transform, false);
+            RectTransform sealRect = seal.GetComponent<RectTransform>();
+            SetTopRight(sealRect, 0f, 10f, 174f, 174f);
+            sealRect.localRotation = Quaternion.Euler(0f, 0f, -14f);
+            Image sealImage = seal.GetComponent<Image>();
+            sealImage.sprite = sealSprite;
+            sealImage.color = new Color32(255, 255, 255, 220);
+            sealImage.preserveAspect = true;
+            sealImage.raycastTarget = false;
         }
 
         private static void BuildReportFooter(Transform paper)
@@ -834,6 +881,7 @@ namespace ProjectTruth.Editor
             Transform paper = scroll?.Find("Viewport/ScrollContent/ReportPaper");
             Transform header = paper?.Find("HeaderRoot");
             Transform main = paper?.Find("MainContentRoot");
+            Transform signatory = paper?.Find("SignatoryArea/SignatoryRoot");
             Transform footer = paper?.Find("FooterMetadataRoot");
             if (view == null || reportContent == null || paper == null)
             {
@@ -846,6 +894,7 @@ namespace ProjectTruth.Editor
             SetObject(so, "emptyState", root.Find("EmptyState")?.gameObject);
             SetObject(so, "progressText", reportContent.Find("ProgressText")?.GetComponent<TMP_Text>());
             SetObject(so, "emblemImage", header?.Find("EmblemImage")?.GetComponent<Image>());
+            SetObject(so, "emblemSprite", LoadPrimarySprite(MinistryEmblemPath));
             SetObject(so, "ministryNameText", header?.Find("MinistryNameText")?.GetComponent<TMP_Text>());
             SetObject(so, "countryNameText", header?.Find("CountryNameText")?.GetComponent<TMP_Text>());
             SetObject(so, "internalReportLabelText", header?.Find("InternalReportLabelText")?.GetComponent<TMP_Text>());
@@ -854,6 +903,10 @@ namespace ProjectTruth.Editor
             SetObject(so, "metadataText", null);
             SetObject(so, "titleText", main?.Find("TitleText")?.GetComponent<TMP_Text>());
             SetObject(so, "bodyText", main?.Find("BodyText")?.GetComponent<TMP_Text>());
+            SetObject(so, "signatoryRoleText", signatory?.Find("SignatoryRoleText")?.GetComponent<TMP_Text>());
+            SetObject(so, "signatoryNameText", signatory?.Find("SignatoryNameText")?.GetComponent<TMP_Text>());
+            SetObject(so, "ministrySealImage", signatory?.Find("MinistrySealImage")?.GetComponent<Image>());
+            SetObject(so, "ministrySealSprite", LoadPrimarySprite(MinistrySealPath));
             SetObject(so, "dateText", footer?.Find("DateText")?.GetComponent<TMP_Text>());
             SetObject(so, "reportNumberText", footer?.Find("ReportNumberText")?.GetComponent<TMP_Text>());
             SetObject(so, "classificationText", footer?.Find("ClassificationText")?.GetComponent<TMP_Text>());
@@ -1313,6 +1366,23 @@ namespace ProjectTruth.Editor
         {
             SerializedProperty property = so.FindProperty(propertyName);
             if (property != null) property.objectReferenceValue = value;
+        }
+
+        private static Sprite LoadPrimarySprite(string path)
+        {
+            Sprite largest = null;
+            float largestArea = -1f;
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (!(asset is Sprite sprite))
+                    continue;
+                float area = sprite.rect.width * sprite.rect.height;
+                if (area <= largestArea)
+                    continue;
+                largest = sprite;
+                largestArea = area;
+            }
+            return largest;
         }
 
         private static Transform FindRoot(Scene scene, string name)
