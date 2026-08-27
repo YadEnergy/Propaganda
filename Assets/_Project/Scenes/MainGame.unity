@@ -2244,7 +2244,7 @@ MonoBehaviour:
   titleText: {fileID: 264278071}
   metadataText: {fileID: 264278070}
   documentTextView: {fileID: 264278069}
-  cursorRegion: {fileID: 837207427}
+  cursorRegion: {fileID: 1566389462}
   cursorController: {fileID: 669797878}
   documentScroll: {fileID: 264278073}
   pencilButton: {fileID: 264278078}
@@ -2327,17 +2327,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &837207427 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8318032553144419517, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
-  m_PrefabInstance: {fileID: 264278065}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49477b0dfa18487ca61c7d46c816797e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Applications.Documents.DocumentCursorRegion
 --- !u!1 &874804371
 GameObject:
   m_ObjectHideFlags: 0
@@ -4651,6 +4640,17 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1566389462 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5471682120240040812, guid: 0b04d91b945efa240b5ca8ad2358fd78, type: 3}
+  m_PrefabInstance: {fileID: 264278065}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49477b0dfa18487ca61c7d46c816797e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Applications.Documents.DocumentCursorRegion
 --- !u!1 &1678198835
 GameObject:
   m_ObjectHideFlags: 0
