@@ -173,7 +173,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4212775540608453181, guid: 137658a610b24a54dac6c6153b03fa5d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 100
+      value: 72
       objectReference: {fileID: 0}
     - target: {fileID: 4212775540608453181, guid: 137658a610b24a54dac6c6153b03fa5d, type: 3}
       propertyPath: m_LocalScale.x
@@ -354,7 +354,7 @@ MonoBehaviour:
   sfxSource: {fileID: 1862480501}
   ambientSource: {fileID: 1467548395}
   mainMenuMusic: {fileID: 0}
-  workdayTrackA: {fileID: 0}
+  workdayTrackA: {fileID: 8300000, guid: c91bd26c93b14d24097a2461748b33f2, type: 3}
   workdayTrackB: {fileID: 0}
   failureMusic: {fileID: 0}
   victoryMusic: {fileID: 0}
@@ -13070,6 +13070,10 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3533612198298974799, guid: 9bb0712099aba58408427ecb47e1f86b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3581174014854695433, guid: 9bb0712099aba58408427ecb47e1f86b, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
@@ -13283,6 +13287,10 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 6433525647265541697, guid: 9bb0712099aba58408427ecb47e1f86b, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6444681679243674486, guid: 9bb0712099aba58408427ecb47e1f86b, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
@@ -14283,7 +14291,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.69803923, g: 0.8745098, b: 0.5647059, a: 0.09803922}
+  m_Color: {r: 0.6619099, g: 0.93962264, b: 0.45208254, a: 0.05882353}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

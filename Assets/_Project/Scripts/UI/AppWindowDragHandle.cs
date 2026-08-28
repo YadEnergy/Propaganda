@@ -142,13 +142,26 @@ namespace ProjectTruth.UI
             float titleBottom = dragBoundary.InverseTransformPoint(titleCorners[0]).y;
             float titleRight = dragBoundary.InverseTransformPoint(titleCorners[2]).x;
             float titleTop = dragBoundary.InverseTransformPoint(titleCorners[2]).y;
+            float windowLeft = dragBoundary.InverseTransformPoint(windowCorners[0]).x;
             float windowBottom = dragBoundary.InverseTransformPoint(windowCorners[0]).y;
+            float windowRight = dragBoundary.InverseTransformPoint(windowCorners[2]).x;
             float windowTop = dragBoundary.InverseTransformPoint(windowCorners[2]).y;
             Rect boundary = dragBoundary.rect;
             float visibleWidth = Mathf.Min(minimumVisibleTitleWidth, titleRight - titleLeft);
             Vector2 correction = Vector2.zero;
 
-            if (titleRight < boundary.xMin + visibleWidth)
+            if (windowRight - windowLeft <= boundary.width)
+            {
+                if (windowRight > boundary.xMax)
+                {
+                    correction.x = boundary.xMax - windowRight;
+                }
+                else if (windowLeft < boundary.xMin)
+                {
+                    correction.x = boundary.xMin - windowLeft;
+                }
+            }
+            else if (titleRight < boundary.xMin + visibleWidth)
             {
                 correction.x = boundary.xMin + visibleWidth - titleRight;
             }
