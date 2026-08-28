@@ -90,6 +90,7 @@ namespace ProjectTruth.Core
         public event Action<DocumentRuntimeState, DocumentEvaluationResult> DocumentPrinted;
         public event Action<DocumentEvaluationResult> DocumentEvaluationApplied;
         public event Action<GameFailureReason> GameOver;
+        public event Action SessionReset;
 
         public CampaignDefinition Campaign => campaign;
         public DayDefinition CurrentDay => currentDay;
@@ -158,14 +159,10 @@ namespace ProjectTruth.Core
                 campaign.Days[dayIndex].DocumentsToProcess > 0;
         }
 
-        private void Start()
-        {
-            StartNewGame();
-        }
-
         public bool StartNewGame()
         {
             ResetRuntimeState();
+            SessionReset?.Invoke();
 
             if (campaign == null)
             {
@@ -198,6 +195,15 @@ namespace ProjectTruth.Core
             currentDay = campaign.Days[currentDayIndex];
             DayChanged?.Invoke(currentDay, currentDayIndex);
             return StartDay();
+        }
+
+        public void ResetToUnstarted()
+        {
+            ResetRuntimeState();
+            SessionReset?.Invoke();
+            CurrentDocumentsChanged?.Invoke();
+            ReportChanged?.Invoke(null, -1);
+            CanEndDayChanged?.Invoke(false);
         }
 
         public bool StartDay()

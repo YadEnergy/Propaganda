@@ -114,6 +114,7 @@ namespace ProjectTruth.UI
             if (!wasActive)
             {
                 ApplyClosedVisuals();
+                GameAudioManager.Instance?.PlayApplicationOpen();
                 Opened?.Invoke();
             }
 

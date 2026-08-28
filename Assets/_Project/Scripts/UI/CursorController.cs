@@ -26,9 +26,13 @@ namespace ProjectTruth.UI
         [SerializeField] private Vector2 revertHotspot;
 
         [SerializeField] private CursorMode cursorMode = CursorMode.Auto;
+        private ContextCursorType currentType;
+
+        public ContextCursorType CurrentType => currentType;
 
         public void Apply(ContextCursorType cursorType)
         {
+            currentType = cursorType;
             switch (cursorType)
             {
                 case ContextCursorType.Pencil:
@@ -48,6 +52,7 @@ namespace ProjectTruth.UI
 
         public void RestoreDefault()
         {
+            currentType = ContextCursorType.Default;
             Cursor.SetCursor(defaultCursor, defaultCursor == null ? Vector2.zero : defaultHotspot, cursorMode);
         }
 

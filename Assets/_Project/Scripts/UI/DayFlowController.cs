@@ -16,6 +16,7 @@ namespace ProjectTruth.UI
         [SerializeField] private BottomSystemBarView bottomSystemBar;
         [SerializeField] private DayTransitionView dayTransition;
         [SerializeField] private NewspaperView newspaperView;
+        [SerializeField] private GameAudioManager audioManager;
 
         [Header("Cross-Day Reset")]
         [SerializeField] private AppWindow[] applicationWindows;
@@ -63,11 +64,16 @@ namespace ProjectTruth.UI
 
             endDayRequested = true;
             bottomSystemBar.SetTransitioning(true);
+            audioManager?.EndWorkday();
             bool hasDocuments = gameSession.CurrentDayDocuments.Count > 0;
             bool started = hasDocuments
                 ? dayTransition.PlayEndDayToNewspaper(
                     ShowNewspaperUnderBlack,
-                    () => newspaperView?.EnableContinue())
+                    () =>
+                    {
+                        audioManager?.PlayNewspaperAppear();
+                        newspaperView?.EnableContinue();
+                    })
                 : dayTransition.PlayEndDayTransition(AdvanceDayUnderBlack, RestoreInteraction);
             if (!started)
             {

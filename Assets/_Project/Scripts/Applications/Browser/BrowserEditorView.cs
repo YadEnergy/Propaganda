@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.Gameplay;
+using ProjectTruth.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -106,6 +107,7 @@ namespace ProjectTruth.Applications.Browser
         {
             if (!IsComplete())
             {
+                GameAudioManager.Instance?.PlayBrowserIncompleteError();
                 GuideToFirstIncompleteSection();
                 return;
             }
@@ -132,6 +134,7 @@ namespace ProjectTruth.Applications.Browser
                 return;
             }
 
+            GameAudioManager.Instance?.PlayBrowserSubmit();
             PublicationSucceeded?.Invoke();
         }
 

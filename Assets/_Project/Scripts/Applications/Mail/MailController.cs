@@ -76,7 +76,8 @@ namespace ProjectTruth.Applications.Mail
 
             gameSession.MailReceived += HandleMailReceived;
             gameSession.MailReadStateChanged += HandleReadStateChanged;
-            gameSession.UnreadMailCountChanged += HandleUnreadCountChanged;
+                gameSession.UnreadMailCountChanged += HandleUnreadCountChanged;
+                gameSession.SessionReset += HandleSessionReset;
             SynchronizeInbox();
             RefreshCategoryPresentation();
             RefreshNotificationBadges();
@@ -97,6 +98,7 @@ namespace ProjectTruth.Applications.Mail
                 gameSession.MailReceived -= HandleMailReceived;
                 gameSession.MailReadStateChanged -= HandleReadStateChanged;
                 gameSession.UnreadMailCountChanged -= HandleUnreadCountChanged;
+                gameSession.SessionReset -= HandleSessionReset;
             }
 
             KillDetailTween();
@@ -133,6 +135,15 @@ namespace ProjectTruth.Applications.Mail
         private void HandleMailReceived(ReceivedMailEntry entry)
         {
             EnsureRow(entry, true);
+            RefreshNotificationBadges();
+        }
+
+        private void HandleSessionReset()
+        {
+            foreach (MailMessageListItemView row in rows.Values)
+                if (row != null) Destroy(row.gameObject);
+            rows.Clear();
+            ShowNoSelection();
             RefreshNotificationBadges();
         }
 

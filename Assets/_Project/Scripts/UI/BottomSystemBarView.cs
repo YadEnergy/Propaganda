@@ -28,6 +28,8 @@ namespace ProjectTruth.UI
 
             gameSession.CanEndDayChanged += HandleCanEndDayChanged;
             gameSession.DayChanged += HandleDayChanged;
+            gameSession.SessionReset += Synchronize;
+            Synchronize();
         }
 
         private void Start()
@@ -44,6 +46,7 @@ namespace ProjectTruth.UI
 
             gameSession.CanEndDayChanged -= HandleCanEndDayChanged;
             gameSession.DayChanged -= HandleDayChanged;
+            gameSession.SessionReset -= Synchronize;
         }
 
         public void BindEndDayRequest(Action request)

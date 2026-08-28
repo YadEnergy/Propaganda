@@ -144,6 +144,8 @@ namespace ProjectTruth.Applications.Notebook
             }
             else
             {
+                if (changedNarratives.Count > 0)
+                    GameAudioManager.Instance?.PlayNotebookNotification();
                 UpdateCombinedBadge(changedNarratives.Count);
             }
         }
@@ -160,6 +162,7 @@ namespace ProjectTruth.Applications.Notebook
 
         private void HandleDirectiveRecorded(DirectiveDefinition directive)
         {
+            GameAudioManager.Instance?.PlayNotebookNotification();
             RefreshDirectivePage();
             RefreshRestrictedWordsPage();
             RefreshTabBadges();

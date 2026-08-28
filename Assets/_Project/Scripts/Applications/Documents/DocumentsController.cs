@@ -285,6 +285,18 @@ namespace ProjectTruth.Applications.Documents
             }
             if (!changed)
                 return;
+            switch (activeTool)
+            {
+                case EditingTool.Pencil:
+                    GameAudioManager.Instance?.PlayPencilUse();
+                    break;
+                case EditingTool.Redaction:
+                    GameAudioManager.Instance?.PlayRedactionUse();
+                    break;
+                case EditingTool.Revert:
+                    GameAudioManager.Instance?.PlayRevertUse();
+                    break;
+            }
             RefreshEditor();
             PlayEditFeedback();
         }
@@ -298,6 +310,7 @@ namespace ProjectTruth.Applications.Documents
                 Debug.LogWarning($"Document print failed: {failureMessage}", this);
                 return;
             }
+            GameAudioManager.Instance?.PlayDocumentPrint();
             if (!gameSession.IsGameOver)
                 ShowList();
         }

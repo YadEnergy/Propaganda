@@ -80,11 +80,7 @@ namespace ProjectTruth.UI
         private bool terminal;
 
         public bool IsTransitioning => transitionSequence != null || terminal;
-
-        private void Start()
-        {
-            PlayInitialIntro();
-        }
+        public bool IsTerminal => terminal;
 
         private void OnDestroy()
         {
@@ -99,6 +95,7 @@ namespace ProjectTruth.UI
         public void PlayInitialIntro()
         {
             terminal = false;
+            BringOverlayToFront();
             PrepareBlackScreen();
 
             transitionSequence = DOTween.Sequence()
@@ -124,6 +121,7 @@ namespace ProjectTruth.UI
                 return false;
             }
 
+            BringOverlayToFront();
             fadeOverlayObject.SetActive(true);
             fadeOverlayCanvasGroup.blocksRaycasts = true;
             fadeOverlayCanvasGroup.interactable = true;
@@ -156,6 +154,7 @@ namespace ProjectTruth.UI
                 return false;
             }
 
+            BringOverlayToFront();
             fadeOverlayObject.SetActive(true);
             fadeOverlayCanvasGroup.blocksRaycasts = true;
             fadeOverlayCanvasGroup.interactable = true;
@@ -170,6 +169,37 @@ namespace ProjectTruth.UI
                     advanceAtBlack();
                     PlayReveal(desktopRestored);
                 });
+            return true;
+        }
+
+        public bool PlaySystemFade(Action atBlack, Action completed, bool revealAfterBlack)
+        {
+            if (transitionSequence != null) return false;
+            terminal = false;
+            BringOverlayToFront();
+            fadeOverlayObject.SetActive(true);
+            fadeOverlayCanvasGroup.blocksRaycasts = true;
+            fadeOverlayCanvasGroup.interactable = true;
+            transitionSequence = DOTween.Sequence().SetUpdate(true)
+                .Append(fadeOverlayCanvasGroup.DOFade(1f, 0.65f).SetEase(Ease.InOutSine))
+                .AppendCallback(() =>
+                {
+                    atBlack?.Invoke();
+                    BringOverlayToFront();
+                });
+            if (revealAfterBlack)
+                transitionSequence.Append(fadeOverlayCanvasGroup.DOFade(0f, 0.8f).SetEase(Ease.InOutSine));
+            transitionSequence.OnComplete(() =>
+            {
+                if (revealAfterBlack)
+                {
+                    fadeOverlayCanvasGroup.blocksRaycasts = false;
+                    fadeOverlayCanvasGroup.interactable = false;
+                    fadeOverlayObject.SetActive(false);
+                }
+                transitionSequence = null;
+                completed?.Invoke();
+            });
             return true;
         }
 
