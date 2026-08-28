@@ -310,10 +310,13 @@ namespace ProjectTruth.Editor
             GameObject root = Ui("NewspaperView", typeof(Image), typeof(CanvasGroup), typeof(NewspaperView));
             Stretch(root.GetComponent<RectTransform>()); root.GetComponent<Image>().color = DarkBackdrop;
             GameObject scrollObject = Ui("NewspaperScroll", typeof(ScrollRect)); scrollObject.transform.SetParent(root.transform, false);
-            SetInsets(scrollObject.GetComponent<RectTransform>(), 44f, 26f, 44f, 34f);
+            RectTransform scrollRect = scrollObject.GetComponent<RectTransform>();
+            scrollRect.anchorMin = scrollRect.anchorMax = scrollRect.pivot = Vector2.one * 0.5f;
+            scrollRect.anchoredPosition = Vector2.zero;
+            scrollRect.sizeDelta = new Vector2(1800f, 900f);
             GameObject viewport = Ui("Viewport", typeof(RectMask2D)); viewport.transform.SetParent(scrollObject.transform, false); Stretch(viewport.GetComponent<RectTransform>());
             GameObject page = Ui("NewspaperPage", typeof(Image)); page.transform.SetParent(viewport.transform, false);
-            RectTransform pageRect = page.GetComponent<RectTransform>(); pageRect.anchorMin = new Vector2(0.5f, 1f); pageRect.anchorMax = new Vector2(0.5f, 1f); pageRect.pivot = new Vector2(0.5f, 1f); pageRect.sizeDelta = new Vector2(780f, 1000f);
+            RectTransform pageRect = page.GetComponent<RectTransform>(); pageRect.anchorMin = pageRect.anchorMax = pageRect.pivot = Vector2.one * 0.5f; pageRect.sizeDelta = new Vector2(780f, 1000f); pageRect.localScale = Vector3.one * 0.868f;
             page.GetComponent<Image>().color = Paper;
             ScrollRect scroll = scrollObject.GetComponent<ScrollRect>(); scroll.viewport = viewport.GetComponent<RectTransform>(); scroll.content = pageRect; scroll.horizontal = true; scroll.vertical = true; scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 55f;
 
@@ -335,7 +338,7 @@ namespace ProjectTruth.Editor
             AddHorizontalRule(page.transform, "FooterRule", 20f, 958f, 740f);
 
             GameObject continueObject = Ui("ContinueButton", typeof(Image), typeof(Button), typeof(NewspaperContinueButtonView)); continueObject.transform.SetParent(root.transform, false);
-            RectTransform continueRect = continueObject.GetComponent<RectTransform>(); continueRect.anchorMin = Vector2.zero; continueRect.anchorMax = Vector2.zero; continueRect.pivot = Vector2.zero; continueRect.anchoredPosition = new Vector2(22f, 18f); continueRect.sizeDelta = new Vector2(190f, 52f);
+            RectTransform continueRect = continueObject.GetComponent<RectTransform>(); continueRect.anchorMin = Vector2.zero; continueRect.anchorMax = Vector2.zero; continueRect.pivot = Vector2.zero; continueRect.anchoredPosition = new Vector2(172f, 162f); continueRect.sizeDelta = new Vector2(190f, 52f);
             Image continueImage = continueObject.GetComponent<Image>(); continueImage.color = new Color32(108, 45, 35, 190); continueObject.GetComponent<Button>().targetGraphic = continueImage; continueObject.GetComponent<Button>().transition = Selectable.Transition.None;
             TMP_Text continueText = Text(continueObject.transform, "Label", "CONTINUE", 18f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center); Stretch(continueText.rectTransform);
             NewspaperContinueButtonView continueFeedback = continueObject.GetComponent<NewspaperContinueButtonView>();

@@ -11,6 +11,10 @@ namespace ProjectTruth.UI
     [DisallowMultipleComponent]
     public sealed class NewspaperView : MonoBehaviour
     {
+        private static readonly Vector2 MonitorSafeInsets = new Vector2(124f, 126f);
+        private static readonly Vector2 ContinueSafePadding = new Vector2(48f, 36f);
+        private const float PageSafePadding = 16f;
+
         [Header("State and Content")]
         [SerializeField] private GameSession gameSession;
         [SerializeField] private NewspaperContentDefinition contentDefinition;
@@ -53,7 +57,14 @@ namespace ProjectTruth.UI
             random = new System.Random(Guid.NewGuid().GetHashCode());
             continueButton.onClick.AddListener(HandleContinue);
             ConfigureExpandedSidebar();
+            ApplyResponsiveLayout();
             HideImmediate();
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled)
+                ApplyResponsiveLayout();
         }
 
         private void OnDestroy()
@@ -272,15 +283,57 @@ namespace ProjectTruth.UI
                 return;
             newspaperScroll.StopMovement();
             Canvas.ForceUpdateCanvases();
-            RectTransform paper = newspaperScroll.content;
-            paper.anchorMin = new Vector2(0.5f, 1f);
-            paper.anchorMax = new Vector2(0.5f, 1f);
-            paper.pivot = new Vector2(0.5f, 1f);
-            paper.localScale = Vector3.one;
-            paper.anchoredPosition = Vector2.zero;
+            ApplyResponsiveLayout();
             Canvas.ForceUpdateCanvases();
-            newspaperScroll.horizontalNormalizedPosition = 0.5f;
-            newspaperScroll.verticalNormalizedPosition = 1f;
+        }
+
+        private void ApplyResponsiveLayout()
+        {
+            if (
+                transform is not RectTransform root ||
+                newspaperScroll == null ||
+                newspaperScroll.transform is not RectTransform scrollRect ||
+                newspaperScroll.content == null)
+            {
+                return;
+            }
+
+            float safeWidth = root.rect.width - MonitorSafeInsets.x * 2f;
+            float safeHeight = root.rect.height - MonitorSafeInsets.y * 2f;
+            if (safeWidth <= 0f || safeHeight <= 0f)
+                return;
+
+            scrollRect.anchorMin = Vector2.one * 0.5f;
+            scrollRect.anchorMax = Vector2.one * 0.5f;
+            scrollRect.pivot = Vector2.one * 0.5f;
+            scrollRect.anchoredPosition = Vector2.zero;
+            scrollRect.sizeDelta = new Vector2(safeWidth, safeHeight);
+
+            RectTransform paper = newspaperScroll.content;
+            Vector2 paperSize = paper.sizeDelta;
+            float availableWidth = Mathf.Max(1f, safeWidth - PageSafePadding * 2f);
+            float availableHeight = Mathf.Max(1f, safeHeight - PageSafePadding * 2f);
+            float fitScale = Mathf.Min(
+                availableWidth / Mathf.Max(1f, paperSize.x),
+                availableHeight / Mathf.Max(1f, paperSize.y));
+
+            paper.anchorMin = Vector2.one * 0.5f;
+            paper.anchorMax = Vector2.one * 0.5f;
+            paper.pivot = Vector2.one * 0.5f;
+            paper.anchoredPosition = Vector2.zero;
+            paper.localScale = Vector3.one * fitScale;
+
+            if (continueButton != null && continueButton.transform is RectTransform continueRect)
+            {
+                float safeLeft = Mathf.Max(0f, (root.rect.width - safeWidth) * 0.5f);
+                float safeBottom = Mathf.Max(0f, (root.rect.height - safeHeight) * 0.5f);
+                continueRect.anchorMin = Vector2.zero;
+                continueRect.anchorMax = Vector2.zero;
+                continueRect.pivot = Vector2.zero;
+                continueRect.anchoredPosition = new Vector2(
+                    safeLeft + ContinueSafePadding.x,
+                    safeBottom + ContinueSafePadding.y);
+            }
         }
 
         private void SetContinueInteractable(bool interactable)
