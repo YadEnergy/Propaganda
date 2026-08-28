@@ -231,7 +231,9 @@ namespace ProjectTruth.Editor
                 return;
             }
 
-            windowRoot.offsetMin = new Vector2(windowRoot.offsetMin.x, BottomBarHeight);
+            windowRoot.anchorMin = windowRoot.anchorMax = windowRoot.pivot = new Vector2(0.5f, 0.5f);
+            windowRoot.anchoredPosition = new Vector2(0f, BottomBarHeight * 0.5f);
+            windowRoot.sizeDelta = new Vector2(1800f, 900f - BottomBarHeight);
 
             Transform existingBar = canvas.Find("BottomSystemBar");
             GameObject barObject = existingBar == null
@@ -241,11 +243,11 @@ namespace ProjectTruth.Editor
                 : existingBar.gameObject;
             barObject.name = "BottomSystemBar";
             RectTransform barRect = barObject.GetComponent<RectTransform>();
-            barRect.anchorMin = new Vector2(0f, 0f);
-            barRect.anchorMax = new Vector2(1f, 0f);
+            barRect.anchorMin = new Vector2(0.5f, 0.5f);
+            barRect.anchorMax = new Vector2(0.5f, 0.5f);
             barRect.pivot = new Vector2(0.5f, 0f);
-            barRect.anchoredPosition = Vector2.zero;
-            barRect.sizeDelta = new Vector2(0f, BottomBarHeight);
+            barRect.anchoredPosition = new Vector2(0f, -450f);
+            barRect.sizeDelta = new Vector2(1800f, BottomBarHeight);
 
             BottomSystemBarView bottomBar = barObject.GetComponent<BottomSystemBarView>();
             SerializedObject serializedBar = new SerializedObject(bottomBar);

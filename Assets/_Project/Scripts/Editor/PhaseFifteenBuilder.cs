@@ -22,6 +22,7 @@ namespace ProjectTruth.Editor
         private const string SettingsPath = PrefabRoot + "/SettingsOverlay.prefab";
         private const string SettingsIconPath = PrefabRoot + "/SettingsDesktopIcon.prefab";
         private const string OverlayArtPath = "Assets/_Project/Art/Overlay.png";
+        private static readonly Vector2 MonitorSafeAreaSize = new Vector2(1800f, 900f);
 
         private static readonly Color Dark = new Color32(18, 32, 35, 255);
         private static readonly Color Navy = new Color32(42, 73, 91, 255);
@@ -54,6 +55,7 @@ namespace ProjectTruth.Editor
                 BuildSettingsOverlayPrefab();
                 BuildSettingsDesktopIconPrefab();
                 AssetDatabase.SaveAssets();
+                ApplySafeAreaToLoadedScene();
                 WireScene();
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
@@ -84,7 +86,7 @@ namespace ProjectTruth.Editor
             GameObject settings = Button(content.transform, "SettingsButton", "SETTINGS", Muted, Color.white);
             RectTransform settingsRect = settings.GetComponent<RectTransform>();
             settingsRect.anchorMin = settingsRect.anchorMax = settingsRect.pivot = Vector2.one;
-            settingsRect.anchoredPosition = new Vector2(-56f, -48f); settingsRect.sizeDelta = new Vector2(150f, 52f);
+            settingsRect.anchoredPosition = new Vector2(-180f, -174f); settingsRect.sizeDelta = new Vector2(150f, 52f);
 
             SerializedObject so = new SerializedObject(root.GetComponent<MainMenuView>());
             Set(so, "contentCanvasGroup", content.GetComponent<CanvasGroup>());
@@ -160,11 +162,15 @@ namespace ProjectTruth.Editor
 
         private static void BuildSettingsDesktopIconPrefab()
         {
-            GameObject root = Ui("SettingsDesktopIcon", typeof(SettingsLauncher)); root.GetComponent<RectTransform>().sizeDelta = new Vector2(128f, 112f);
+            GameObject root = Ui("SettingsDesktopIcon", typeof(SettingsLauncher)); root.GetComponent<RectTransform>().sizeDelta = new Vector2(128f, 136f);
             GameObject button = Ui("Button", typeof(Image), typeof(Button)); button.transform.SetParent(root.transform, false); Stretch(button.GetComponent<RectTransform>());
-            button.GetComponent<Image>().color = Navy;
-            TMP_Text glyph = Text(button.transform, "Glyph", "S", 36f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center); SetRect(glyph.rectTransform, 0f, 3f, 128f, 62f);
-            TMP_Text label = Text(button.transform, "Label", "SETTINGS", 15f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center); SetRect(label.rectTransform, 0f, 68f, 128f, 34f);
+            button.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
+            GameObject icon = Ui("IconImage", typeof(Image)); icon.transform.SetParent(button.transform, false);
+            AnchorRect(icon.GetComponent<RectTransform>(), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(84f, 84f));
+            icon.GetComponent<Image>().color = Navy; icon.GetComponent<Image>().raycastTarget = false;
+            TMP_Text glyph = Text(icon.transform, "Glyph", "S", 36f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center); Stretch(glyph.rectTransform);
+            TMP_Text label = Text(button.transform, "Label", "SETTINGS", 20f, FontStyles.Normal, Color.white, TextAlignmentOptions.Center);
+            AnchorRect(label.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(0f, 38f));
             SerializedObject so = new SerializedObject(root.GetComponent<SettingsLauncher>()); Set(so, "button", button.GetComponent<Button>()); so.ApplyModifiedPropertiesWithoutUndo();
             Save(root, SettingsIconPath);
         }
@@ -203,7 +209,7 @@ namespace ProjectTruth.Editor
 
             GameObject settingsIcon = EnsurePrefab(desktop, SettingsIconPath, "SettingsIcon");
             RectTransform iconRect = settingsIcon.GetComponent<RectTransform>(); iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = Vector2.one;
-            iconRect.anchoredPosition = new Vector2(-56f, -52f); iconRect.sizeDelta = new Vector2(128f, 112f);
+            iconRect.anchoredPosition = new Vector2(-56f, -52f); iconRect.sizeDelta = new Vector2(128f, 136f);
             SerializedObject launcherSo = new SerializedObject(settingsIcon.GetComponent<SettingsLauncher>()); Set(launcherSo, "settings", settings); launcherSo.FindProperty("mainMenuContext").boolValue = false; launcherSo.ApplyModifiedPropertiesWithoutUndo();
 
             CursorController cursor = main.GetComponentInChildren<CursorController>(true);
@@ -218,9 +224,43 @@ namespace ProjectTruth.Editor
             ConfigureDesktopIcon(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(56f, -348f));
             ConfigureDesktopIcon(desktop.Find("NotebookIcon") as RectTransform, new Vector2(56f, -496f));
 
+            ConfigureSafeArea(desktop as RectTransform);
+            ConfigureSafeArea(canvas.Find("NotificationRoot") as RectTransform);
+            ConfigureWindowArea(canvas.Find("WindowRoot") as RectTransform);
+            ConfigureBottomBar(canvas.Find("BottomSystemBar") as RectTransform);
+
             settingsObject.transform.SetAsLastSibling(); menuObject.transform.SetAsLastSibling(); transitionRoot.SetAsLastSibling();
             EnsureGlobalOverlay(canvas).transform.SetAsLastSibling();
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); if (opened) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        private static void ApplySafeAreaToLoadedScene()
+        {
+            Scene scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.IsValid() || !scene.isLoaded) return;
+
+            Transform canvas = FindRoot(scene, "MainGame")?.Find("UI/Canvas");
+            Transform desktop = canvas?.Find("DesktopRoot");
+            if (canvas == null || desktop == null) return;
+
+            ConfigureDesktopIcon(desktop.Find("MailIcon") as RectTransform, new Vector2(56f, -52f));
+            ConfigureDesktopIcon(desktop.Find("BrowserIcon") as RectTransform, new Vector2(56f, -200f));
+            ConfigureDesktopIcon(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(56f, -348f));
+            ConfigureDesktopIcon(desktop.Find("NotebookIcon") as RectTransform, new Vector2(56f, -496f));
+
+            RectTransform settingsIcon = desktop.Find("SettingsIcon") as RectTransform;
+            if (settingsIcon != null)
+            {
+                settingsIcon.anchorMin = settingsIcon.anchorMax = settingsIcon.pivot = Vector2.one;
+                settingsIcon.anchoredPosition = new Vector2(-56f, -52f);
+                settingsIcon.sizeDelta = new Vector2(128f, 136f);
+            }
+
+            ConfigureSafeArea(desktop as RectTransform);
+            ConfigureSafeArea(canvas.Find("NotificationRoot") as RectTransform);
+            ConfigureWindowArea(canvas.Find("WindowRoot") as RectTransform);
+            ConfigureBottomBar(canvas.Find("BottomSystemBar") as RectTransform);
+            EditorSceneManager.MarkSceneDirty(scene);
         }
 
         private static GameObject EnsureGlobalOverlay(Transform canvas)
@@ -263,6 +303,31 @@ namespace ProjectTruth.Editor
             if (rect == null) return;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = position;
+        }
+
+        private static void ConfigureSafeArea(RectTransform rect)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = MonitorSafeAreaSize;
+        }
+
+        private static void ConfigureBottomBar(RectTransform rect)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.anchoredPosition = new Vector2(0f, -MonitorSafeAreaSize.y * 0.5f);
+            rect.sizeDelta = new Vector2(MonitorSafeAreaSize.x, 72f);
+        }
+
+        private static void ConfigureWindowArea(RectTransform rect)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(0f, 36f);
+            rect.sizeDelta = new Vector2(MonitorSafeAreaSize.x, MonitorSafeAreaSize.y - 72f);
         }
 
         private static GameObject ResolveAudioServicesRoot(Transform systems)

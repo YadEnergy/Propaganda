@@ -186,17 +186,19 @@ namespace ProjectTruth.Editor
                 return;
             }
 
-            Stretch(desktopRoot);
-            Stretch(windowRoot);
-            windowRoot.offsetMin = new Vector2(0f, BottomBarHeight);
-            windowRoot.offsetMax = Vector2.zero;
+            ConfigureSafeArea(desktopRoot);
+            windowRoot.anchorMin = windowRoot.anchorMax = windowRoot.pivot = new Vector2(0.5f, 0.5f);
+            windowRoot.anchoredPosition = new Vector2(0f, BottomBarHeight * 0.5f);
+            windowRoot.sizeDelta = new Vector2(1800f, 900f - BottomBarHeight);
             Stretch(transitionRoot);
 
-            bottomBar.anchorMin = new Vector2(0f, 0f);
-            bottomBar.anchorMax = new Vector2(1f, 0f);
+            bottomBar.anchorMin = new Vector2(0.5f, 0.5f);
+            bottomBar.anchorMax = new Vector2(0.5f, 0.5f);
             bottomBar.pivot = new Vector2(0.5f, 0f);
-            bottomBar.anchoredPosition = Vector2.zero;
-            bottomBar.sizeDelta = new Vector2(0f, BottomBarHeight);
+            bottomBar.anchoredPosition = new Vector2(0f, -450f);
+            bottomBar.sizeDelta = new Vector2(1800f, BottomBarHeight);
+
+            ConfigureSafeArea(canvasRect.Find("NotificationRoot") as RectTransform);
 
             RectTransform background = desktopRoot?.Find("DesktopBackground") as RectTransform;
             Stretch(background);
@@ -678,6 +680,14 @@ namespace ProjectTruth.Editor
             icon.anchorMax = new Vector2(0f, 1f);
             icon.pivot = new Vector2(0f, 1f);
             icon.anchoredPosition = anchoredPosition;
+        }
+
+        private static void ConfigureSafeArea(RectTransform rect)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(1800f, 900f);
         }
 
         private static void ConfigureCenteredOverlayLabel(RectTransform label, float width, float height, float y)
