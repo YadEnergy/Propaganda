@@ -26,7 +26,7 @@ namespace ProjectTruth.UI
         private void Awake()
         {
             startSurfaceButton.onClick.AddListener(RequestStart);
-            settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
+            settingsButton.onClick.AddListener(RequestSettings);
         }
 
         private void OnDestroy()
@@ -34,6 +34,7 @@ namespace ProjectTruth.UI
             fadeTween?.Kill();
             promptTween?.Kill();
             startSurfaceButton?.onClick.RemoveListener(RequestStart);
+            settingsButton?.onClick.RemoveListener(RequestSettings);
         }
 
         public void Show(bool animate)
@@ -74,6 +75,11 @@ namespace ProjectTruth.UI
         private void RequestStart()
         {
             if (!inputLocked) StartRequested?.Invoke();
+        }
+
+        private void RequestSettings()
+        {
+            SettingsRequested?.Invoke();
         }
 
         private void StartPromptPulse()

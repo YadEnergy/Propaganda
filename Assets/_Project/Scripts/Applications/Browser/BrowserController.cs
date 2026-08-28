@@ -273,7 +273,6 @@ namespace ProjectTruth.Applications.Browser
 
         private void OnValidate()
         {
-            ResolveAuthoredReferences();
             tabFadeDuration = Mathf.Max(0f, tabFadeDuration);
         }
     }

@@ -19,7 +19,7 @@ namespace ProjectTruth.UI
         private void OnEnable()
         {
             mainMenu.StartRequested += StartCampaign;
-            mainMenu.SettingsRequested += () => settings.Open(true);
+            mainMenu.SettingsRequested += OpenMainMenuSettings;
             settings.ReturnToMainMenuConfirmed += ReturnToMainMenu;
             settings.ExitGameConfirmed += ExitGame;
         }
@@ -34,8 +34,14 @@ namespace ProjectTruth.UI
         private void OnDisable()
         {
             mainMenu.StartRequested -= StartCampaign;
+            mainMenu.SettingsRequested -= OpenMainMenuSettings;
             settings.ReturnToMainMenuConfirmed -= ReturnToMainMenu;
             settings.ExitGameConfirmed -= ExitGame;
+        }
+
+        private void OpenMainMenuSettings()
+        {
+            settings.Open(true);
         }
 
         private void Update()

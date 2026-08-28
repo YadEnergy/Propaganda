@@ -20,8 +20,6 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private TMP_Text countryNameText;
         [SerializeField] private TMP_Text internalReportLabelText;
         [SerializeField] private TMP_Text classificationStampText;
-        [SerializeField] private GameObject metadataRoot;
-        [SerializeField] private TMP_Text metadataText;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
         [SerializeField] private TMP_Text signatoryRoleText;
@@ -62,10 +60,6 @@ namespace ProjectTruth.Applications.Browser
             if (!hasReport)
             {
                 progressText.text = string.Empty;
-                if (metadataRoot != null)
-                {
-                    metadataRoot.SetActive(false);
-                }
                 titleText.text = string.Empty;
                 bodyText.text = string.Empty;
                 SetText(signatoryRoleText, string.Empty);
@@ -129,8 +123,6 @@ namespace ProjectTruth.Applications.Browser
             internalReportLabelText = header?.Find("InternalReportLabelText")?.GetComponent<TMP_Text>();
             classificationStampText = header?.Find(
                 "ClassificationStamp/ClassificationStampText")?.GetComponent<TMP_Text>();
-            metadataRoot = null;
-            metadataText = null;
             titleText = main?.Find("TitleText")?.GetComponent<TMP_Text>();
             bodyText = main?.Find("BodyText")?.GetComponent<TMP_Text>();
             signatoryRoleText = signatory?.Find("SignatoryRoleText")?.GetComponent<TMP_Text>();
@@ -153,8 +145,6 @@ namespace ProjectTruth.Applications.Browser
             SetText(ministryNameText, "MINISTRY OF TRUTH");
             SetText(countryNameText, "DEMOCRATIC REPUBLIC OF KURVASTAN");
             SetText(internalReportLabelText, "INTERNAL REPORT");
-            if (metadataRoot != null)
-                metadataRoot.SetActive(false);
         }
 
         private void RefreshDocumentMetadata(GameSession session, ReportData report)

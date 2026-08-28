@@ -191,24 +191,5 @@ namespace ProjectTruth.UI
             showDuration = Mathf.Max(0f, showDuration);
             hideDuration = Mathf.Max(0f, hideDuration);
         }
-
-        [ContextMenu("Debug/Show Badge")]
-        private void DebugShow()
-        {
-            Show();
-        }
-
-        [ContextMenu("Debug/Hide Badge")]
-        private void DebugHide()
-        {
-            Hide();
-        }
-
-        [ContextMenu("Debug/Increment Badge Count")]
-        private void DebugIncrementCount()
-        {
-            SetCount(count + 1);
-            Show();
-        }
     }
 }

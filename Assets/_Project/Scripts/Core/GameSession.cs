@@ -251,7 +251,7 @@ namespace ProjectTruth.Core
             }
 
             MailMessageData directiveMail = currentDirective == null
-                ? currentDay.Directive
+                ? null
                 : currentDirective.MailMessage;
             if (directiveReceivedDayIndexes.Add(currentDayIndex) && directiveMail != null)
             {
@@ -827,7 +827,7 @@ namespace ProjectTruth.Core
                 }
                 else if (day != null)
                 {
-                    scheduled.AddRange(day.Reports);
+                    Debug.LogError($"Day '{day.name}' has no Report Pool assigned.", day);
                 }
 
                 resolvedDayReports.Add(scheduled);
@@ -1342,97 +1342,6 @@ namespace ProjectTruth.Core
             if (documentScoring == null)
                 documentScoring = new DocumentScoringTuning();
             documentScoring.Validate();
-        }
-
-        [ContextMenu("Debug/Start New Game")]
-        private void DebugStartNewGame()
-        {
-            StartNewGame();
-        }
-
-        [ContextMenu("Debug/Advance Report")]
-        private void DebugAdvanceReport()
-        {
-            AdvanceReport();
-        }
-
-        [ContextMenu("Debug/End Day")]
-        private void DebugEndDay()
-        {
-            EndDay();
-        }
-
-        [ContextMenu("Debug/Add 10 Public Trust")]
-        private void DebugAddTrust()
-        {
-            ApplyTrustChange(10);
-        }
-
-        [ContextMenu("Debug/Subtract 10 Public Trust")]
-        private void DebugSubtractTrust()
-        {
-            ApplyTrustChange(-10);
-        }
-
-        [ContextMenu("Debug/Add 10 Ministry Loyalty")]
-        private void DebugAddLoyalty()
-        {
-            ApplyLoyaltyChange(10);
-        }
-
-        [ContextMenu("Debug/Subtract 10 Ministry Loyalty")]
-        private void DebugSubtractLoyalty()
-        {
-            ApplyLoyaltyChange(-10);
-        }
-
-        [ContextMenu("Debug/Increase First Narrative")]
-        private void DebugIncreaseFirstNarrative()
-        {
-            if (narrativeStates.Count > 0)
-            {
-                ModifyNarrative(narrativeStates[0].Definition, 1);
-            }
-        }
-
-        [ContextMenu("Debug/Decrease First Narrative")]
-        private void DebugDecreaseFirstNarrative()
-        {
-            if (narrativeStates.Count > 0)
-            {
-                ModifyNarrative(narrativeStates[0].Definition, -1);
-            }
-        }
-
-        [ContextMenu("Debug/Publish First Choice From Every Section")]
-        private void DebugPublishFirstChoices()
-        {
-            if (currentReport == null)
-            {
-                Debug.LogWarning("No active Report is available for debug publication.", this);
-                return;
-            }
-
-            List<SectionChoiceSelection> selections = new List<SectionChoiceSelection>();
-            foreach (EditorSectionData section in currentReport.Sections)
-            {
-                if (section == null || section.Choices.Count == 0)
-                {
-                    Debug.LogWarning("The active Report cannot provide one debug Choice per Section.", this);
-                    return;
-                }
-
-                selections.Add(new SectionChoiceSelection(section, section.Choices[0]));
-            }
-
-            PublicationResult result = new PublicationProcessor().Calculate(
-                this,
-                new PublicationSelection(selections));
-
-            if (!TryApplyPublication(result, out string failureMessage))
-            {
-                Debug.LogWarning($"Debug publication failed: {failureMessage}", this);
-            }
         }
     }
 }
