@@ -45,10 +45,12 @@ namespace ProjectTruth.UI
         [SerializeField] private Ease revealEase = Ease.OutCubic;
 
         [Header("End Day Timing")]
-        [SerializeField, Min(0f)] private float fadeToBlackDuration = 0.45f;
+        [SerializeField, Min(0f)] private float fadeToBlackDuration = 1.5f;
         [SerializeField] private Ease fadeToBlackEase = Ease.InCubic;
-        [SerializeField, Min(0f), Tooltip("Total time the next-Day label remains on the black screen, including its fade in and out.")]
-        private float interDayBlackDuration = 7f;
+        [SerializeField, Min(0f), Tooltip("Black-screen delay between advancing GameSession and beginning the next-Day presentation.")]
+        private float interDayBlackDuration = 4f;
+        [SerializeField, Min(0f), Tooltip("Total duration of the final DAY N presentation and Desktop reveal stage.")]
+        private float newDayPresentationDuration = 1.5f;
         [SerializeField, Min(0f)] private float completionFadeInDuration = 0.4f;
         [SerializeField] private Ease completionFadeEase = Ease.OutCubic;
 
@@ -258,7 +260,20 @@ namespace ProjectTruth.UI
                 .OnComplete(() =>
                 {
                     transitionSequence = null;
-                    PlayPostNewspaperReveal(desktopRestored);
+                    if (gameSession != null && gameSession.IsCampaignComplete)
+                    {
+                        PlayPostNewspaperReveal(desktopRestored);
+                        return;
+                    }
+
+                    transitionSequence = DOTween.Sequence()
+                        .SetUpdate(true)
+                        .AppendInterval(interDayBlackDuration)
+                        .OnComplete(() =>
+                        {
+                            transitionSequence = null;
+                            PlayPostNewspaperReveal(desktopRestored);
+                        });
                 });
             return true;
         }
@@ -310,27 +325,19 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            BeginDayPresentation();
-            transitionSequence = DOTween.Sequence()
-                .SetUpdate(true)
-                .Append(dayLabelCanvasGroup.DOFade(1f, newspaperDayLabelFadeInDuration)
-                    .SetEase(newspaperTransitionEase))
-                .Join(warningLabelCanvasGroup.DOFade(1f, newspaperDayLabelFadeInDuration)
-                    .SetEase(newspaperTransitionEase))
-                .AppendInterval(newspaperDayLabelHoldDuration)
-                .Append(dayLabelCanvasGroup.DOFade(0f, newspaperDayLabelFadeOutDuration)
-                    .SetEase(newspaperTransitionEase))
-                .Join(warningLabelCanvasGroup.DOFade(0f, newspaperDayLabelFadeOutDuration)
-                    .SetEase(newspaperTransitionEase))
-                .Append(fadeOverlayCanvasGroup.DOFade(0f, newspaperDesktopRevealDuration)
-                    .SetEase(newspaperTransitionEase))
-                .Join(desktopCanvasGroup.DOFade(1f, newspaperDesktopRevealDuration)
-                    .SetEase(newspaperTransitionEase))
-                .OnComplete(() =>
-                {
-                    RestoreDesktopInteraction();
-                    desktopRestored?.Invoke();
-                });
+            transitionSequence = DOTween.Sequence().SetUpdate(true);
+            AppendNewDayPresentation(
+                transitionSequence,
+                newspaperDayLabelFadeInDuration,
+                newspaperDayLabelHoldDuration,
+                newspaperDayLabelFadeOutDuration,
+                newspaperDesktopRevealDuration,
+                newspaperTransitionEase);
+            transitionSequence.OnComplete(() =>
+            {
+                RestoreDesktopInteraction();
+                desktopRestored?.Invoke();
+            });
         }
 
         private void PlayReveal(Action desktopRestored)
@@ -347,24 +354,49 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            BeginDayPresentation();
-            float interDayLabelHold = Mathf.Max(
-                0f,
-                interDayBlackDuration - labelFadeInDuration - labelFadeOutDuration);
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
-                .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
-                .Join(warningLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
-                .AppendInterval(interDayLabelHold)
-                .Append(dayLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
-                .Join(warningLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
-                .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
-                .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration).SetEase(revealEase))
-                .OnComplete(() =>
-                {
-                    RestoreDesktopInteraction();
-                    desktopRestored?.Invoke();
-                });
+                .AppendInterval(interDayBlackDuration);
+            AppendNewDayPresentation(
+                transitionSequence,
+                labelFadeInDuration,
+                labelHoldDuration,
+                labelFadeOutDuration,
+                desktopRevealDuration,
+                revealEase);
+            transitionSequence.OnComplete(() =>
+            {
+                RestoreDesktopInteraction();
+                desktopRestored?.Invoke();
+            });
+        }
+
+        private void AppendNewDayPresentation(
+            Sequence sequence,
+            float fadeInDuration,
+            float holdDuration,
+            float fadeOutDuration,
+            float revealDuration,
+            Ease ease)
+        {
+            float authoredTotal = fadeInDuration + holdDuration + fadeOutDuration + revealDuration;
+            float scale = authoredTotal > 0f
+                ? newDayPresentationDuration / authoredTotal
+                : 0f;
+            float finalFadeIn = fadeInDuration * scale;
+            float finalHold = holdDuration * scale;
+            float finalFadeOut = fadeOutDuration * scale;
+            float finalReveal = revealDuration * scale;
+
+            sequence
+                .AppendCallback(BeginDayPresentation)
+                .Append(dayLabelCanvasGroup.DOFade(1f, finalFadeIn).SetEase(ease))
+                .Join(warningLabelCanvasGroup.DOFade(1f, finalFadeIn).SetEase(ease))
+                .AppendInterval(finalHold)
+                .Append(dayLabelCanvasGroup.DOFade(0f, finalFadeOut).SetEase(ease))
+                .Join(warningLabelCanvasGroup.DOFade(0f, finalFadeOut).SetEase(ease))
+                .Append(fadeOverlayCanvasGroup.DOFade(0f, finalReveal).SetEase(ease))
+                .Join(desktopCanvasGroup.DOFade(1f, finalReveal).SetEase(ease));
         }
 
         private void PrepareBlackScreen()
@@ -490,6 +522,7 @@ namespace ProjectTruth.UI
             desktopRevealDuration = Mathf.Max(0f, desktopRevealDuration);
             fadeToBlackDuration = Mathf.Max(0f, fadeToBlackDuration);
             interDayBlackDuration = Mathf.Max(0f, interDayBlackDuration);
+            newDayPresentationDuration = Mathf.Max(0f, newDayPresentationDuration);
             completionFadeInDuration = Mathf.Max(0f, completionFadeInDuration);
             newspaperEntryFadeToBlackDuration = Mathf.Max(0f, newspaperEntryFadeToBlackDuration);
             newspaperEntryBlackHoldDuration = Mathf.Max(0f, newspaperEntryBlackHoldDuration);
