@@ -22,6 +22,8 @@ namespace ProjectTruth.Editor
         private const string SettingsPath = PrefabRoot + "/SettingsOverlay.prefab";
         private const string SettingsIconPath = PrefabRoot + "/SettingsDesktopIcon.prefab";
         private const string OverlayArtPath = "Assets/_Project/Art/Overlay.png";
+        private const string CrtShaderPath = "Assets/_Project/Art/Shaders/SubtleCRT.shader";
+        private const string CrtMaterialPath = "Assets/_Project/Art/Shaders/SubtleCRT.mat";
         private static readonly Vector2 MonitorSafeAreaSize = new Vector2(1800f, 900f);
 
         private static readonly Color Dark = new Color32(18, 32, 35, 255);
@@ -50,6 +52,7 @@ namespace ProjectTruth.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             try
             {
+                BuildCrtEffectMaterial();
                 BuildMainMenuPrefab();
                 BuildConfirmationPopupPrefab();
                 BuildSettingsOverlayPrefab();
@@ -230,6 +233,7 @@ namespace ProjectTruth.Editor
             ConfigureBottomBar(canvas.Find("BottomSystemBar") as RectTransform);
 
             settingsObject.transform.SetAsLastSibling(); menuObject.transform.SetAsLastSibling(); transitionRoot.SetAsLastSibling();
+            EnsureCrtScreenEffect(canvas).transform.SetAsLastSibling();
             EnsureGlobalOverlay(canvas).transform.SetAsLastSibling();
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); if (opened) EditorSceneManager.CloseScene(scene, true);
         }
@@ -260,7 +264,70 @@ namespace ProjectTruth.Editor
             ConfigureSafeArea(canvas.Find("NotificationRoot") as RectTransform);
             ConfigureWindowArea(canvas.Find("WindowRoot") as RectTransform);
             ConfigureBottomBar(canvas.Find("BottomSystemBar") as RectTransform);
+            EnsureCrtScreenEffect(canvas).transform.SetAsLastSibling();
+            Transform overlay = canvas.Find("MonitorOverlayRoot");
+            if (overlay != null) overlay.SetAsLastSibling();
             EditorSceneManager.MarkSceneDirty(scene);
+        }
+
+        private static void BuildCrtEffectMaterial()
+        {
+            Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(CrtShaderPath);
+            if (shader == null) throw new InvalidOperationException($"CRT shader is missing at '{CrtShaderPath}'.");
+
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(CrtMaterialPath);
+            if (material == null)
+            {
+                material = new Material(shader) { name = "SubtleCRT" };
+                AssetDatabase.CreateAsset(material, CrtMaterialPath);
+            }
+            else
+            {
+                material.shader = shader;
+            }
+
+            material.SetColor("_TintColor", new Color(0.12f, 0.18f, 0.15f, 1f));
+            material.SetFloat("_BaseOpacity", 0.008f);
+            material.SetFloat("_ScanlineStrength", 0.035f);
+            material.SetFloat("_ScanlineSpacing", 3f);
+            material.SetFloat("_NoiseStrength", 0.012f);
+            material.SetFloat("_NoiseScale", 2f);
+            material.SetFloat("_NoiseSpeed", 12f);
+            material.SetFloat("_VignetteStrength", 0.11f);
+            material.SetFloat("_VignetteStart", 0.45f);
+            material.SetFloat("_VignetteEnd", 0.78f);
+            material.SetFloat("_FlickerStrength", 0.006f);
+            material.SetFloat("_FlickerSpeed", 6.5f);
+            EditorUtility.SetDirty(material);
+        }
+
+        private static GameObject EnsureCrtScreenEffect(Transform canvas)
+        {
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(CrtMaterialPath);
+            if (material == null) throw new InvalidOperationException($"CRT material is missing at '{CrtMaterialPath}'.");
+
+            GameObject root = EnsureUiChild(canvas, "CrtScreenEffectRoot");
+            Stretch(root.GetComponent<RectTransform>());
+
+            Canvas effectCanvas = EnsureComponent<Canvas>(root);
+            effectCanvas.overrideSorting = true;
+            effectCanvas.sortingOrder = short.MaxValue - 1;
+
+            CanvasGroup group = EnsureComponent<CanvasGroup>(root);
+            group.alpha = 1f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+
+            GameObject imageObject = EnsureUiChild(root.transform, "CrtScreenEffectImage");
+            Stretch(imageObject.GetComponent<RectTransform>());
+            Image image = EnsureComponent<Image>(imageObject);
+            image.sprite = null;
+            image.material = material;
+            image.color = Color.white;
+            image.type = Image.Type.Simple;
+            image.preserveAspect = false;
+            image.raycastTarget = false;
+            return root;
         }
 
         private static GameObject EnsureGlobalOverlay(Transform canvas)
