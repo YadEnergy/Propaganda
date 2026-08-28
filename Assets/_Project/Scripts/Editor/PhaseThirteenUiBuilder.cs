@@ -1164,10 +1164,10 @@ namespace ProjectTruth.Editor
 
             AppWindow documentWindow = EnsureWindow(windows);
             DesktopAppIcon icon = EnsureDocumentsIcon(desktop, documentWindow);
-            ConfigureIconPosition(desktop.Find("MailIcon") as RectTransform, new Vector2(30f, -30f));
-            ConfigureIconPosition(desktop.Find("BrowserIcon") as RectTransform, new Vector2(30f, -184f));
-            ConfigureIconPosition(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
-            ConfigureIconPosition(desktop.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
+            ConfigureIconPosition(desktop.Find("MailIcon") as RectTransform, new Vector2(56f, -52f));
+            ConfigureIconPosition(desktop.Find("BrowserIcon") as RectTransform, new Vector2(56f, -200f));
+            ConfigureIconPosition(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(56f, -348f));
+            ConfigureIconPosition(desktop.Find("NotebookIcon") as RectTransform, new Vector2(56f, -496f));
             WireIncomingReport(desktop, windows);
             WireBrowserEditor(desktop, windows);
             WireDocumentsController(icon, documentWindow, session);

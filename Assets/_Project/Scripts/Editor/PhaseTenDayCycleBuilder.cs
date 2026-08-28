@@ -131,7 +131,7 @@ namespace ProjectTruth.Editor
             buttonRect.anchorMin = new Vector2(0f, 0.5f);
             buttonRect.anchorMax = new Vector2(0f, 0.5f);
             buttonRect.pivot = new Vector2(0f, 0.5f);
-            buttonRect.anchoredPosition = new Vector2(18f, 0f);
+            buttonRect.anchoredPosition = new Vector2(40f, 0f);
             buttonRect.sizeDelta = new Vector2(210f, 48f);
             Button button = endDay.GetComponent<Button>();
             button.transition = Selectable.Transition.None;
@@ -156,7 +156,7 @@ namespace ProjectTruth.Editor
             dateRect.anchorMin = new Vector2(1f, 0f);
             dateRect.anchorMax = new Vector2(1f, 1f);
             dateRect.pivot = new Vector2(1f, 0.5f);
-            dateRect.anchoredPosition = new Vector2(-24f, 0f);
+            dateRect.anchoredPosition = new Vector2(-44f, 0f);
             dateRect.sizeDelta = new Vector2(260f, 0f);
             dateObject.GetComponent<TextMeshProUGUI>().raycastTarget = false;
 

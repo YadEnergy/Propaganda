@@ -21,6 +21,7 @@ namespace ProjectTruth.Editor
         private const string PopupPath = PrefabRoot + "/ConfirmationPopup.prefab";
         private const string SettingsPath = PrefabRoot + "/SettingsOverlay.prefab";
         private const string SettingsIconPath = PrefabRoot + "/SettingsDesktopIcon.prefab";
+        private const string OverlayArtPath = "Assets/_Project/Art/Overlay.png";
 
         private static readonly Color Dark = new Color32(18, 32, 35, 255);
         private static readonly Color Navy = new Color32(42, 73, 91, 255);
@@ -83,7 +84,7 @@ namespace ProjectTruth.Editor
             GameObject settings = Button(content.transform, "SettingsButton", "SETTINGS", Muted, Color.white);
             RectTransform settingsRect = settings.GetComponent<RectTransform>();
             settingsRect.anchorMin = settingsRect.anchorMax = settingsRect.pivot = Vector2.one;
-            settingsRect.anchoredPosition = new Vector2(-30f, -30f); settingsRect.sizeDelta = new Vector2(150f, 52f);
+            settingsRect.anchoredPosition = new Vector2(-56f, -48f); settingsRect.sizeDelta = new Vector2(150f, 52f);
 
             SerializedObject so = new SerializedObject(root.GetComponent<MainMenuView>());
             Set(so, "contentCanvasGroup", content.GetComponent<CanvasGroup>());
@@ -179,6 +180,13 @@ namespace ProjectTruth.Editor
             GameSession session = systems?.GetComponentInChildren<GameSession>(true); DayTransitionView transition = transitionRoot?.GetComponent<DayTransitionView>();
             if (systems == null || canvas == null || desktop == null || session == null || transition == null) throw new InvalidOperationException("Phase 15 scene foundation is missing.");
 
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler == null) throw new InvalidOperationException("MainGame CanvasScaler is missing.");
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(2048f, 1152f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
             GameObject services = ResolveAudioServicesRoot(systems);
             UserSettingsService preferences = EnsureComponent<UserSettingsService>(services);
             GameAudioManager audio = EnsureComponent<GameAudioManager>(services);
@@ -195,7 +203,7 @@ namespace ProjectTruth.Editor
 
             GameObject settingsIcon = EnsurePrefab(desktop, SettingsIconPath, "SettingsIcon");
             RectTransform iconRect = settingsIcon.GetComponent<RectTransform>(); iconRect.anchorMin = iconRect.anchorMax = iconRect.pivot = Vector2.one;
-            iconRect.anchoredPosition = new Vector2(-28f, -28f); iconRect.sizeDelta = new Vector2(128f, 112f);
+            iconRect.anchoredPosition = new Vector2(-56f, -52f); iconRect.sizeDelta = new Vector2(128f, 112f);
             SerializedObject launcherSo = new SerializedObject(settingsIcon.GetComponent<SettingsLauncher>()); Set(launcherSo, "settings", settings); launcherSo.FindProperty("mainMenuContext").boolValue = false; launcherSo.ApplyModifiedPropertiesWithoutUndo();
 
             CursorController cursor = main.GetComponentInChildren<CursorController>(true);
@@ -205,8 +213,56 @@ namespace ProjectTruth.Editor
             SerializedObject shellSo = new SerializedObject(shell); Set(shellSo, "gameSession", session); Set(shellSo, "mainMenu", menu); Set(shellSo, "settings", settings); Set(shellSo, "dayTransition", transition); Set(shellSo, "audioManager", audio); Set(shellSo, "cursorController", cursor); SetArray(shellSo.FindProperty("applicationWindows"), windows); shellSo.ApplyModifiedPropertiesWithoutUndo();
             DayFlowController flow = systems.GetComponentInChildren<DayFlowController>(true); if (flow != null) { SerializedObject flowSo = new SerializedObject(flow); Set(flowSo, "audioManager", audio); flowSo.ApplyModifiedPropertiesWithoutUndo(); }
 
+            ConfigureDesktopIcon(desktop.Find("MailIcon") as RectTransform, new Vector2(56f, -52f));
+            ConfigureDesktopIcon(desktop.Find("BrowserIcon") as RectTransform, new Vector2(56f, -200f));
+            ConfigureDesktopIcon(desktop.Find("DocumentsIcon") as RectTransform, new Vector2(56f, -348f));
+            ConfigureDesktopIcon(desktop.Find("NotebookIcon") as RectTransform, new Vector2(56f, -496f));
+
             settingsObject.transform.SetAsLastSibling(); menuObject.transform.SetAsLastSibling(); transitionRoot.SetAsLastSibling();
+            EnsureGlobalOverlay(canvas).transform.SetAsLastSibling();
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); if (opened) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        private static GameObject EnsureGlobalOverlay(Transform canvas)
+        {
+            GameObject root = EnsureUiChild(canvas, "MonitorOverlayRoot");
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            Stretch(rootRect);
+
+            Canvas overlayCanvas = EnsureComponent<Canvas>(root);
+            overlayCanvas.overrideSorting = true;
+            overlayCanvas.sortingOrder = short.MaxValue;
+
+            CanvasGroup group = EnsureComponent<CanvasGroup>(root);
+            group.alpha = 1f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+
+            GameObject imageObject = EnsureUiChild(root.transform, "MonitorOverlayImage");
+            RectTransform imageRect = imageObject.GetComponent<RectTransform>();
+            Stretch(imageRect);
+            Image overlayImage = EnsureComponent<Image>(imageObject);
+            overlayImage.sprite = LoadFirstSprite(OverlayArtPath);
+            overlayImage.type = Image.Type.Simple;
+            overlayImage.preserveAspect = false;
+            overlayImage.color = Color.white;
+            overlayImage.raycastTarget = false;
+            return root;
+        }
+
+        private static Sprite LoadFirstSprite(string path)
+        {
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (asset is Sprite sprite)
+                    return sprite;
+            throw new InvalidOperationException($"No Sprite sub-asset was found at '{path}'.");
+        }
+
+        private static void ConfigureDesktopIcon(RectTransform rect, Vector2 position)
+        {
+            if (rect == null) return;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = position;
         }
 
         private static GameObject ResolveAudioServicesRoot(Transform systems)
@@ -241,6 +297,7 @@ namespace ProjectTruth.Editor
             GameObject child = EnsureChild(parent, name); AudioSource source = EnsureComponent<AudioSource>(child); source.playOnAwake = false; return source;
         }
         private static GameObject EnsureChild(Transform parent, string name) { Transform child = parent.Find(name); if (child != null) return child.gameObject; GameObject result = new GameObject(name); result.transform.SetParent(parent, false); return result; }
+        private static GameObject EnsureUiChild(Transform parent, string name) { Transform child = parent.Find(name); if (child != null) return child.gameObject; GameObject result = new GameObject(name, typeof(RectTransform)); result.transform.SetParent(parent, false); return result; }
         private static T EnsureComponent<T>(GameObject root) where T : Component { T value = root.GetComponent<T>(); return value == null ? root.AddComponent<T>() : value; }
         private static GameObject EnsurePrefab(Transform parent, string path, string name) { Transform existing = parent.Find(name); if (existing != null) return existing.gameObject; GameObject value = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), parent); value.name = name; return value; }
         private static Slider Slider(Transform parent, string name)

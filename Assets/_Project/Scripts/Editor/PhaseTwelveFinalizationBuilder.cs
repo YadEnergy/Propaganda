@@ -171,7 +171,7 @@ namespace ProjectTruth.Editor
             CanvasScaler scaler = canvasRect.GetComponent<CanvasScaler>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.referenceResolution = new Vector2(2048f, 1152f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
 
@@ -200,10 +200,10 @@ namespace ProjectTruth.Editor
 
             RectTransform background = desktopRoot?.Find("DesktopBackground") as RectTransform;
             Stretch(background);
-            ConfigureDesktopIcon(desktopRoot?.Find("MailIcon") as RectTransform, new Vector2(30f, -30f));
-            ConfigureDesktopIcon(desktopRoot?.Find("BrowserIcon") as RectTransform, new Vector2(30f, -184f));
-            ConfigureDesktopIcon(desktopRoot?.Find("DocumentsIcon") as RectTransform, new Vector2(30f, -338f));
-            ConfigureDesktopIcon(desktopRoot?.Find("NotebookIcon") as RectTransform, new Vector2(30f, -492f));
+            ConfigureDesktopIcon(desktopRoot?.Find("MailIcon") as RectTransform, new Vector2(56f, -52f));
+            ConfigureDesktopIcon(desktopRoot?.Find("BrowserIcon") as RectTransform, new Vector2(56f, -200f));
+            ConfigureDesktopIcon(desktopRoot?.Find("DocumentsIcon") as RectTransform, new Vector2(56f, -348f));
+            ConfigureDesktopIcon(desktopRoot?.Find("NotebookIcon") as RectTransform, new Vector2(56f, -496f));
 
             RectTransform fadeOverlay = transitionRoot?.Find("FadeOverlay") as RectTransform;
             Stretch(fadeOverlay);
@@ -545,7 +545,7 @@ namespace ProjectTruth.Editor
             errors += Require(canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay,
                 "Canvas must use Screen Space Overlay.");
             errors += Require(scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
-                scaler.referenceResolution == new Vector2(1920f, 1080f) &&
+                scaler.referenceResolution == new Vector2(2048f, 1152f) &&
                 Mathf.Approximately(scaler.matchWidthOrHeight, 0.5f),
                 "Canvas Scaler configuration is invalid.");
             RectTransform windowRoot = canvasTransform?.Find("WindowRoot") as RectTransform;

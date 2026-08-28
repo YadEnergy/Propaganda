@@ -183,7 +183,9 @@ namespace ProjectTruth.Editor
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            // Keep the authored UI on a 16:9 reference while giving fixed-size
+            // windows and desktop controls a small amount of breathing room.
+            scaler.referenceResolution = new Vector2(2048f, 1152f);
             scaler.matchWidthOrHeight = 0.5f;
 
             RectTransform desktopRoot = CreateLayerRoot("DesktopRoot", canvasObject.transform);

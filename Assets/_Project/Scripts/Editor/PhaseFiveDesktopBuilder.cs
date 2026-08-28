@@ -342,21 +342,21 @@ namespace ProjectTruth.Editor
                 "MailIcon",
                 "MAIL",
                 new Color32(215, 221, 207, 255),
-                new Vector2(30f, -30f),
+                new Vector2(56f, -52f),
                 mailWindow);
             EnsureIcon(
                 desktopRoot,
                 "BrowserIcon",
                 "BROWSER",
                 new Color32(112, 170, 180, 255),
-                new Vector2(30f, -184f),
+                new Vector2(56f, -200f),
                 browserWindow);
             EnsureIcon(
                 desktopRoot,
                 "NotebookIcon",
                 "NOTEBOOK",
                 new Color32(190, 158, 96, 255),
-                new Vector2(30f, -338f),
+                new Vector2(56f, -348f),
                 notebookWindow);
 
             ConfigureTransition(transitionRoot, session, desktopCanvasGroup);
