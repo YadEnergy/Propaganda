@@ -9,6 +9,8 @@ namespace ProjectTruth.UI
     [DisallowMultipleComponent]
     public sealed class DayTransitionView : MonoBehaviour
     {
+        public event Action DayPresentationStarted;
+
         [Header("Authored References")]
         [SerializeField] private GameSession gameSession;
         [SerializeField] private CanvasGroup desktopCanvasGroup;
@@ -101,7 +103,7 @@ namespace ProjectTruth.UI
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .AppendInterval(initialBlackHold)
-                .AppendCallback(UpdateDayPresentation)
+                .AppendCallback(BeginDayPresentation)
                 .Append(dayLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
                 .Join(warningLabelCanvasGroup.DOFade(1f, labelFadeInDuration))
                 .AppendInterval(labelHoldDuration)
@@ -308,7 +310,7 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            UpdateDayPresentation();
+            BeginDayPresentation();
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .Append(dayLabelCanvasGroup.DOFade(1f, newspaperDayLabelFadeInDuration)
@@ -345,7 +347,7 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            UpdateDayPresentation();
+            BeginDayPresentation();
             float interDayLabelHold = Mathf.Max(
                 0f,
                 interDayBlackDuration - labelFadeInDuration - labelFadeOutDuration);
@@ -448,6 +450,12 @@ namespace ProjectTruth.UI
             warningLabel.text = warning;
             warningLabelObject.SetActive(!string.IsNullOrEmpty(warning));
             warningLabelCanvasGroup.alpha = 0f;
+        }
+
+        private void BeginDayPresentation()
+        {
+            UpdateDayPresentation();
+            DayPresentationStarted?.Invoke();
         }
 
         private string GetFailureText(GameFailureReason reason)

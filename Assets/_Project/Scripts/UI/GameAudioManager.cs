@@ -17,6 +17,7 @@ namespace ProjectTruth.UI
         [Header("Services")]
         [SerializeField] private GameSession gameSession;
         [SerializeField] private UserSettingsService settings;
+        [SerializeField] private DayTransitionView dayTransition;
 
         [Header("Authored Sources")]
         [SerializeField] private AudioSource musicSource;
@@ -60,6 +61,9 @@ namespace ProjectTruth.UI
         private bool campaignAudioActive;
         private int nextWorkdayTrack;
         private int lastNotebookNotificationFrame = -1;
+        private int pendingDayIndex = -1;
+        private int lastPresentedDayIndex = -1;
+        private bool suppressDayStartNotifications;
 
         private float MusicVolume => settings == null ? 1f : settings.MusicVolume;
         private float SoundVolume => settings == null ? 1f : settings.SoundVolume;
@@ -82,6 +86,7 @@ namespace ProjectTruth.UI
         private void OnEnable()
         {
             if (settings != null) settings.SettingsChanged += HandleSettingsChanged;
+            if (dayTransition != null) dayTransition.DayPresentationStarted += HandleDayPresentationStarted;
             if (gameSession != null)
             {
                 gameSession.MailReceived += HandleMailReceived;
@@ -94,6 +99,7 @@ namespace ProjectTruth.UI
         private void OnDisable()
         {
             if (settings != null) settings.SettingsChanged -= HandleSettingsChanged;
+            if (dayTransition != null) dayTransition.DayPresentationStarted -= HandleDayPresentationStarted;
             if (gameSession != null)
             {
                 gameSession.MailReceived -= HandleMailReceived;
@@ -123,6 +129,9 @@ namespace ProjectTruth.UI
         public void BeginCampaign()
         {
             campaignAudioActive = true;
+            pendingDayIndex = -1;
+            lastPresentedDayIndex = -1;
+            suppressDayStartNotifications = true;
             StartAmbient();
         }
 
@@ -140,6 +149,7 @@ namespace ProjectTruth.UI
         public void ReturnToMainMenuAudio()
         {
             campaignAudioActive = false;
+            suppressDayStartNotifications = false;
             StopAmbient(true);
             FadeOutMusic();
         }
@@ -147,6 +157,7 @@ namespace ProjectTruth.UI
         public void StopAllForQuit()
         {
             campaignAudioActive = false;
+            suppressDayStartNotifications = false;
             StopAmbient(true);
             FadeOutMusic();
         }
@@ -154,6 +165,7 @@ namespace ProjectTruth.UI
         public void PlayGenericClick() => PlayOneShot(genericClickSfx);
         public void PlayNotebookNotification()
         {
+            if (suppressDayStartNotifications) return;
             if (lastNotebookNotificationFrame == Time.frameCount) return;
             lastNotebookNotificationFrame = Time.frameCount;
             PlayOneShot(notebookNotificationSfx);
@@ -175,6 +187,24 @@ namespace ProjectTruth.UI
         private void HandleDayChanged(DayDefinition day, int dayIndex)
         {
             if (!campaignAudioActive) return;
+            pendingDayIndex = dayIndex;
+            suppressDayStartNotifications = true;
+        }
+
+        private void HandleDayPresentationStarted()
+        {
+            suppressDayStartNotifications = false;
+            if (!campaignAudioActive || gameSession == null || gameSession.IsCampaignComplete)
+                return;
+
+            int dayIndex = pendingDayIndex >= 0 ? pendingDayIndex : gameSession.CurrentDayIndex;
+            if (dayIndex < 0 || dayIndex == lastPresentedDayIndex) return;
+            lastPresentedDayIndex = dayIndex;
+            pendingDayIndex = -1;
+
+            // The day title is the hand-off point between shutdown and startup audio.
+            // Stop any remaining one-shot so those two authored cues can never overlap.
+            if (sfxSource != null) sfxSource.Stop();
             PlayOneShot(newDaySfx);
             nextWorkdayTrack = Random.Range(0, 2);
             musicMode = MusicMode.Workday;
@@ -183,12 +213,14 @@ namespace ProjectTruth.UI
 
         private void HandleMailReceived(ReceivedMailEntry entry)
         {
-            if (campaignAudioActive && entry != null) PlayOneShot(mailNotificationSfx);
+            if (campaignAudioActive && !suppressDayStartNotifications && entry != null)
+                PlayOneShot(mailNotificationSfx);
         }
 
         private void HandleGameOver(GameFailureReason reason)
         {
             campaignAudioActive = false;
+            suppressDayStartNotifications = false;
             StopAmbient(true);
             PlayMusic(failureMusic, MusicMode.Failure, true, musicFadeInDuration);
         }
@@ -196,6 +228,7 @@ namespace ProjectTruth.UI
         private void HandleCampaignCompleted()
         {
             campaignAudioActive = false;
+            suppressDayStartNotifications = false;
             StopAmbient(true);
             PlayMusic(victoryMusic, MusicMode.Victory, true, musicFadeInDuration);
         }

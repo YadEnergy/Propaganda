@@ -30,7 +30,17 @@ namespace ProjectTruth.Editor
         private static readonly Color Danger = new Color32(151, 52, 49, 255);
         private static readonly Color Ink = new Color32(39, 47, 48, 255);
 
-        static PhaseFifteenBuilder() => EditorApplication.delayCall += Build;
+        static PhaseFifteenBuilder()
+        {
+            EditorApplication.delayCall += Build;
+            EditorApplication.playModeStateChanged += HandlePlayModeStateChanged;
+        }
+
+        private static void HandlePlayModeStateChanged(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.EnteredEditMode)
+                EditorApplication.delayCall += Build;
+        }
 
         [MenuItem("Tools/Project Truth/Build Phase 15 Menu, Settings & Audio")]
         public static void Build()
@@ -169,7 +179,7 @@ namespace ProjectTruth.Editor
             GameSession session = systems?.GetComponentInChildren<GameSession>(true); DayTransitionView transition = transitionRoot?.GetComponent<DayTransitionView>();
             if (systems == null || canvas == null || desktop == null || session == null || transition == null) throw new InvalidOperationException("Phase 15 scene foundation is missing.");
 
-            GameObject services = EnsureChild(systems, "Phase15Services");
+            GameObject services = ResolveAudioServicesRoot(systems);
             UserSettingsService preferences = EnsureComponent<UserSettingsService>(services);
             GameAudioManager audio = EnsureComponent<GameAudioManager>(services);
             UiClickAudioRouter clickRouter = EnsureComponent<UiClickAudioRouter>(services);
@@ -189,7 +199,7 @@ namespace ProjectTruth.Editor
             SerializedObject launcherSo = new SerializedObject(settingsIcon.GetComponent<SettingsLauncher>()); Set(launcherSo, "settings", settings); launcherSo.FindProperty("mainMenuContext").boolValue = false; launcherSo.ApplyModifiedPropertiesWithoutUndo();
 
             CursorController cursor = main.GetComponentInChildren<CursorController>(true);
-            SerializedObject audioSo = new SerializedObject(audio); Set(audioSo, "gameSession", session); Set(audioSo, "settings", preferences); Set(audioSo, "musicSource", music); Set(audioSo, "sfxSource", sfx); Set(audioSo, "ambientSource", ambient); audioSo.ApplyModifiedPropertiesWithoutUndo();
+            SerializedObject audioSo = new SerializedObject(audio); Set(audioSo, "gameSession", session); Set(audioSo, "settings", preferences); Set(audioSo, "dayTransition", transition); Set(audioSo, "musicSource", music); Set(audioSo, "sfxSource", sfx); Set(audioSo, "ambientSource", ambient); audioSo.ApplyModifiedPropertiesWithoutUndo();
             SerializedObject routerSo = new SerializedObject(clickRouter); Set(routerSo, "cursorController", cursor); routerSo.ApplyModifiedPropertiesWithoutUndo();
             AppWindow[] windows = canvas.Find("WindowRoot")?.GetComponentsInChildren<AppWindow>(true) ?? Array.Empty<AppWindow>();
             SerializedObject shellSo = new SerializedObject(shell); Set(shellSo, "gameSession", session); Set(shellSo, "mainMenu", menu); Set(shellSo, "settings", settings); Set(shellSo, "dayTransition", transition); Set(shellSo, "audioManager", audio); Set(shellSo, "cursorController", cursor); SetArray(shellSo.FindProperty("applicationWindows"), windows); shellSo.ApplyModifiedPropertiesWithoutUndo();
@@ -197,6 +207,33 @@ namespace ProjectTruth.Editor
 
             settingsObject.transform.SetAsLastSibling(); menuObject.transform.SetAsLastSibling(); transitionRoot.SetAsLastSibling();
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); if (opened) EditorSceneManager.CloseScene(scene, true);
+        }
+
+        private static GameObject ResolveAudioServicesRoot(Transform systems)
+        {
+            GameAudioManager[] managers = systems.GetComponentsInChildren<GameAudioManager>(true);
+            GameAudioManager canonical = null;
+            foreach (GameAudioManager manager in managers)
+            {
+                if (manager != null && manager.gameObject.name == "Audio")
+                {
+                    canonical = manager;
+                    break;
+                }
+            }
+            if (canonical == null && managers.Length > 0) canonical = managers[0];
+
+            GameObject services = canonical == null
+                ? EnsureChild(systems, "Audio")
+                : canonical.gameObject;
+
+            foreach (GameAudioManager manager in managers)
+            {
+                if (manager == null || manager.gameObject == services) continue;
+                Debug.LogWarning($"[ProjectTruth] Removing duplicate audio service root '{manager.gameObject.name}'.");
+                UnityEngine.Object.DestroyImmediate(manager.gameObject);
+            }
+            return services;
         }
 
         private static AudioSource EnsureAudioSource(Transform parent, string name)
