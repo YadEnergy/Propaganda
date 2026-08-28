@@ -24,7 +24,8 @@ namespace ProjectTruth.Editor
         private const string OverlayArtPath = "Assets/_Project/Art/Overlay.png";
         private const string CrtShaderPath = "Assets/_Project/Art/Shaders/SubtleCRT.shader";
         private const string CrtMaterialPath = "Assets/_Project/Art/Shaders/SubtleCRT.mat";
-        private static readonly Vector2 MonitorSafeAreaSize = new Vector2(1800f, 900f);
+        private static readonly Vector2 MonitorSafeAnchorMin = new Vector2(124f / 2048f, 126f / 1152f);
+        private static readonly Vector2 MonitorSafeAnchorMax = Vector2.one - MonitorSafeAnchorMin;
 
         private static readonly Color Dark = new Color32(18, 32, 35, 255);
         private static readonly Color Navy = new Color32(42, 73, 91, 255);
@@ -80,7 +81,7 @@ namespace ProjectTruth.Editor
 
             GameObject content = Ui("MenuContent", typeof(CanvasGroup));
             content.transform.SetParent(root.transform, false);
-            AnchorRect(content.GetComponent<RectTransform>(), Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, MonitorSafeAreaSize);
+            AnchorRect(content.GetComponent<RectTransform>(), MonitorSafeAnchorMin, MonitorSafeAnchorMax, Vector2.one * 0.5f, Vector2.zero, Vector2.zero);
             TMP_Text title = Text(content.transform, "Title", "INSIDE JOB", 72f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
             AnchorRect(title.rectTransform, new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 130f));
             GameObject promptObject = Ui("Prompt", typeof(CanvasGroup)); promptObject.transform.SetParent(content.transform, false);
@@ -376,26 +377,31 @@ namespace ProjectTruth.Editor
         private static void ConfigureSafeArea(RectTransform rect)
         {
             if (rect == null) return;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchorMin = MonitorSafeAnchorMin;
+            rect.anchorMax = MonitorSafeAnchorMax;
+            rect.pivot = Vector2.one * 0.5f;
             rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = MonitorSafeAreaSize;
+            rect.sizeDelta = Vector2.zero;
         }
 
         private static void ConfigureBottomBar(RectTransform rect)
         {
             if (rect == null) return;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchorMin = new Vector2(MonitorSafeAnchorMin.x, MonitorSafeAnchorMin.y);
+            rect.anchorMax = new Vector2(MonitorSafeAnchorMax.x, MonitorSafeAnchorMin.y);
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, -MonitorSafeAreaSize.y * 0.5f);
-            rect.sizeDelta = new Vector2(MonitorSafeAreaSize.x, 72f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(0f, 72f);
         }
 
         private static void ConfigureWindowArea(RectTransform rect)
         {
             if (rect == null) return;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchorMin = MonitorSafeAnchorMin;
+            rect.anchorMax = MonitorSafeAnchorMax;
+            rect.pivot = Vector2.one * 0.5f;
             rect.anchoredPosition = new Vector2(0f, 36f);
-            rect.sizeDelta = new Vector2(MonitorSafeAreaSize.x, MonitorSafeAreaSize.y - 72f);
+            rect.sizeDelta = new Vector2(0f, -72f);
         }
 
         private static GameObject ResolveAudioServicesRoot(Transform systems)

@@ -11,7 +11,10 @@ namespace ProjectTruth.UI
     [DisallowMultipleComponent]
     public sealed class NewspaperView : MonoBehaviour
     {
-        private static readonly Vector2 MonitorSafeInsets = new Vector2(124f, 126f);
+        private static readonly Vector2 MonitorSafeAnchorMin = new Vector2(
+            124f / 2048f,
+            126f / 1152f);
+        private static readonly Vector2 MonitorSafeAnchorMax = Vector2.one - MonitorSafeAnchorMin;
         private static readonly Vector2 ContinueSafePadding = new Vector2(48f, 36f);
         private const float PageSafePadding = 16f;
 
@@ -298,16 +301,16 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            float safeWidth = root.rect.width - MonitorSafeInsets.x * 2f;
-            float safeHeight = root.rect.height - MonitorSafeInsets.y * 2f;
+            float safeWidth = root.rect.width * (MonitorSafeAnchorMax.x - MonitorSafeAnchorMin.x);
+            float safeHeight = root.rect.height * (MonitorSafeAnchorMax.y - MonitorSafeAnchorMin.y);
             if (safeWidth <= 0f || safeHeight <= 0f)
                 return;
 
-            scrollRect.anchorMin = Vector2.one * 0.5f;
-            scrollRect.anchorMax = Vector2.one * 0.5f;
+            scrollRect.anchorMin = MonitorSafeAnchorMin;
+            scrollRect.anchorMax = MonitorSafeAnchorMax;
             scrollRect.pivot = Vector2.one * 0.5f;
             scrollRect.anchoredPosition = Vector2.zero;
-            scrollRect.sizeDelta = new Vector2(safeWidth, safeHeight);
+            scrollRect.sizeDelta = Vector2.zero;
 
             RectTransform paper = newspaperScroll.content;
             Vector2 paperSize = paper.sizeDelta;
@@ -325,14 +328,10 @@ namespace ProjectTruth.UI
 
             if (continueButton != null && continueButton.transform is RectTransform continueRect)
             {
-                float safeLeft = Mathf.Max(0f, (root.rect.width - safeWidth) * 0.5f);
-                float safeBottom = Mathf.Max(0f, (root.rect.height - safeHeight) * 0.5f);
-                continueRect.anchorMin = Vector2.zero;
-                continueRect.anchorMax = Vector2.zero;
+                continueRect.anchorMin = MonitorSafeAnchorMin;
+                continueRect.anchorMax = MonitorSafeAnchorMin;
                 continueRect.pivot = Vector2.zero;
-                continueRect.anchoredPosition = new Vector2(
-                    safeLeft + ContinueSafePadding.x,
-                    safeBottom + ContinueSafePadding.y);
+                continueRect.anchoredPosition = ContinueSafePadding;
             }
         }
 

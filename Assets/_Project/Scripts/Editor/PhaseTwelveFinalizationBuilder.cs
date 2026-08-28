@@ -23,6 +23,8 @@ namespace ProjectTruth.Editor
         private const string MainScenePath = "Assets/_Project/Scenes/MainGame.unity";
         private const string CampaignPath = "Assets/_Project/Data/Tests/Test_Campaign.asset";
         private const float BottomBarHeight = 72f;
+        private static readonly Vector2 MonitorSafeAnchorMin = new Vector2(124f / 2048f, 126f / 1152f);
+        private static readonly Vector2 MonitorSafeAnchorMax = Vector2.one - MonitorSafeAnchorMin;
 
         private static readonly string[] ResponsivePrefabPaths =
         {
@@ -187,16 +189,18 @@ namespace ProjectTruth.Editor
             }
 
             ConfigureSafeArea(desktopRoot);
-            windowRoot.anchorMin = windowRoot.anchorMax = windowRoot.pivot = new Vector2(0.5f, 0.5f);
+            windowRoot.anchorMin = MonitorSafeAnchorMin;
+            windowRoot.anchorMax = MonitorSafeAnchorMax;
+            windowRoot.pivot = Vector2.one * 0.5f;
             windowRoot.anchoredPosition = new Vector2(0f, BottomBarHeight * 0.5f);
-            windowRoot.sizeDelta = new Vector2(1800f, 900f - BottomBarHeight);
+            windowRoot.sizeDelta = new Vector2(0f, -BottomBarHeight);
             Stretch(transitionRoot);
 
-            bottomBar.anchorMin = new Vector2(0.5f, 0.5f);
-            bottomBar.anchorMax = new Vector2(0.5f, 0.5f);
+            bottomBar.anchorMin = new Vector2(MonitorSafeAnchorMin.x, MonitorSafeAnchorMin.y);
+            bottomBar.anchorMax = new Vector2(MonitorSafeAnchorMax.x, MonitorSafeAnchorMin.y);
             bottomBar.pivot = new Vector2(0.5f, 0f);
-            bottomBar.anchoredPosition = new Vector2(0f, -450f);
-            bottomBar.sizeDelta = new Vector2(1800f, BottomBarHeight);
+            bottomBar.anchoredPosition = Vector2.zero;
+            bottomBar.sizeDelta = new Vector2(0f, BottomBarHeight);
 
             ConfigureSafeArea(canvasRect.Find("NotificationRoot") as RectTransform);
 
@@ -685,9 +689,11 @@ namespace ProjectTruth.Editor
         private static void ConfigureSafeArea(RectTransform rect)
         {
             if (rect == null) return;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchorMin = MonitorSafeAnchorMin;
+            rect.anchorMax = MonitorSafeAnchorMax;
+            rect.pivot = Vector2.one * 0.5f;
             rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(1800f, 900f);
+            rect.sizeDelta = Vector2.zero;
         }
 
         private static void ConfigureCenteredOverlayLabel(RectTransform label, float width, float height, float y)
