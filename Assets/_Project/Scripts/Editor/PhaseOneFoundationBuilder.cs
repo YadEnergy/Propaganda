@@ -186,6 +186,7 @@ namespace ProjectTruth.Editor
             // Keep the authored UI on a 16:9 reference while giving fixed-size
             // windows and desktop controls a small amount of breathing room.
             scaler.referenceResolution = new Vector2(2048f, 1152f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 0.5f;
 
             RectTransform desktopRoot = CreateLayerRoot("DesktopRoot", canvasObject.transform);

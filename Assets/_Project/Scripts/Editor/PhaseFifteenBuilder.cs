@@ -79,7 +79,8 @@ namespace ProjectTruth.Editor
             start.GetComponent<Button>().transition = Selectable.Transition.None;
 
             GameObject content = Ui("MenuContent", typeof(CanvasGroup));
-            content.transform.SetParent(root.transform, false); Stretch(content.GetComponent<RectTransform>());
+            content.transform.SetParent(root.transform, false);
+            AnchorRect(content.GetComponent<RectTransform>(), Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, MonitorSafeAreaSize);
             TMP_Text title = Text(content.transform, "Title", "INSIDE JOB", 72f, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
             AnchorRect(title.rectTransform, new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 130f));
             GameObject promptObject = Ui("Prompt", typeof(CanvasGroup)); promptObject.transform.SetParent(content.transform, false);
@@ -89,7 +90,7 @@ namespace ProjectTruth.Editor
             GameObject settings = Button(content.transform, "SettingsButton", "SETTINGS", Muted, Color.white);
             RectTransform settingsRect = settings.GetComponent<RectTransform>();
             settingsRect.anchorMin = settingsRect.anchorMax = settingsRect.pivot = Vector2.one;
-            settingsRect.anchoredPosition = new Vector2(-180f, -174f); settingsRect.sizeDelta = new Vector2(150f, 52f);
+            settingsRect.anchoredPosition = new Vector2(-56f, -48f); settingsRect.sizeDelta = new Vector2(150f, 52f);
 
             SerializedObject so = new SerializedObject(root.GetComponent<MainMenuView>());
             Set(so, "contentCanvasGroup", content.GetComponent<CanvasGroup>());
@@ -193,7 +194,7 @@ namespace ProjectTruth.Editor
             if (scaler == null) throw new InvalidOperationException("MainGame CanvasScaler is missing.");
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(2048f, 1152f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 0.5f;
 
             GameObject services = ResolveAudioServicesRoot(systems);
@@ -286,17 +287,17 @@ namespace ProjectTruth.Editor
                 material.shader = shader;
             }
 
-            material.SetColor("_TintColor", new Color(0.12f, 0.18f, 0.15f, 1f));
-            material.SetFloat("_BaseOpacity", 0.008f);
-            material.SetFloat("_ScanlineStrength", 0.035f);
+            material.SetColor("_TintColor", new Color(0.18f, 0.28f, 0.22f, 1f));
+            material.SetFloat("_BaseOpacity", 0.025f);
+            material.SetFloat("_ScanlineStrength", 0.075f);
             material.SetFloat("_ScanlineSpacing", 3f);
-            material.SetFloat("_NoiseStrength", 0.012f);
+            material.SetFloat("_NoiseStrength", 0.025f);
             material.SetFloat("_NoiseScale", 2f);
             material.SetFloat("_NoiseSpeed", 12f);
-            material.SetFloat("_VignetteStrength", 0.11f);
-            material.SetFloat("_VignetteStart", 0.45f);
-            material.SetFloat("_VignetteEnd", 0.78f);
-            material.SetFloat("_FlickerStrength", 0.006f);
+            material.SetFloat("_VignetteStrength", 0.16f);
+            material.SetFloat("_VignetteStart", 0.42f);
+            material.SetFloat("_VignetteEnd", 0.8f);
+            material.SetFloat("_FlickerStrength", 0.015f);
             material.SetFloat("_FlickerSpeed", 6.5f);
             EditorUtility.SetDirty(material);
         }

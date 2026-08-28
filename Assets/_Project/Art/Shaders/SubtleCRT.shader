@@ -3,17 +3,17 @@ Shader "ProjectTruth/UI/Subtle CRT Overlay"
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        _TintColor ("Tint", Color) = (0.12, 0.18, 0.15, 1)
-        _BaseOpacity ("Base Opacity", Range(0, 0.1)) = 0.008
-        _ScanlineStrength ("Scanline Strength", Range(0, 0.15)) = 0.035
+        _TintColor ("Tint", Color) = (0.18, 0.28, 0.22, 1)
+        _BaseOpacity ("Base Opacity", Range(0, 0.1)) = 0.025
+        _ScanlineStrength ("Scanline Strength", Range(0, 0.15)) = 0.075
         _ScanlineSpacing ("Scanline Spacing", Range(1, 8)) = 3
-        _NoiseStrength ("Noise Strength", Range(0, 0.08)) = 0.012
+        _NoiseStrength ("Noise Strength", Range(0, 0.08)) = 0.025
         _NoiseScale ("Noise Pixel Size", Range(1, 8)) = 2
         _NoiseSpeed ("Noise Speed", Range(0, 30)) = 12
-        _VignetteStrength ("Vignette Strength", Range(0, 0.3)) = 0.11
-        _VignetteStart ("Vignette Start", Range(0, 1)) = 0.45
-        _VignetteEnd ("Vignette End", Range(0, 1)) = 0.78
-        _FlickerStrength ("Flicker Strength", Range(0, 0.04)) = 0.006
+        _VignetteStrength ("Vignette Strength", Range(0, 0.3)) = 0.16
+        _VignetteStart ("Vignette Start", Range(0, 1)) = 0.42
+        _VignetteEnd ("Vignette End", Range(0, 1)) = 0.8
+        _FlickerStrength ("Flicker Strength", Range(0, 0.04)) = 0.015
         _FlickerSpeed ("Flicker Speed", Range(0, 20)) = 6.5
 
         [HideInInspector] _StencilComp ("Stencil Comparison", Float) = 8

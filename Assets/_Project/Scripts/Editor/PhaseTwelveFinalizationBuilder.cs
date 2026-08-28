@@ -172,7 +172,7 @@ namespace ProjectTruth.Editor
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(2048f, 1152f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             scaler.matchWidthOrHeight = 0.5f;
 
             RectTransform desktopRoot = canvasRect.Find("DesktopRoot") as RectTransform;
@@ -548,7 +548,7 @@ namespace ProjectTruth.Editor
                 "Canvas must use Screen Space Overlay.");
             errors += Require(scaler != null && scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
                 scaler.referenceResolution == new Vector2(2048f, 1152f) &&
-                Mathf.Approximately(scaler.matchWidthOrHeight, 0.5f),
+                scaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand,
                 "Canvas Scaler configuration is invalid.");
             RectTransform windowRoot = canvasTransform?.Find("WindowRoot") as RectTransform;
             errors += Require(windowRoot != null && windowRoot.GetComponent<DesktopWorkArea>() != null,
