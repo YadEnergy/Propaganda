@@ -205,7 +205,13 @@ namespace ProjectTruth.Editor
             ConfigureSafeArea(canvasRect.Find("NotificationRoot") as RectTransform);
 
             RectTransform background = desktopRoot?.Find("DesktopBackground") as RectTransform;
-            Stretch(background);
+            if (background != null)
+            {
+                background.anchorMin = Vector2.zero;
+                background.anchorMax = Vector2.one;
+                background.offsetMin = Vector2.one * 8f;
+                background.offsetMax = Vector2.one * -8f;
+            }
             ConfigureDesktopIcon(desktopRoot?.Find("MailIcon") as RectTransform, new Vector2(56f, -52f));
             ConfigureDesktopIcon(desktopRoot?.Find("BrowserIcon") as RectTransform, new Vector2(56f, -200f));
             ConfigureDesktopIcon(desktopRoot?.Find("DocumentsIcon") as RectTransform, new Vector2(56f, -348f));

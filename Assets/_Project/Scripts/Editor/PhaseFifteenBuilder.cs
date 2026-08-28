@@ -22,6 +22,9 @@ namespace ProjectTruth.Editor
         private const string SettingsPath = PrefabRoot + "/SettingsOverlay.prefab";
         private const string SettingsIconPath = PrefabRoot + "/SettingsDesktopIcon.prefab";
         private const string OverlayArtPath = "Assets/_Project/Art/Overlay.png";
+        private const string DesktopMainBackgroundPath = "Assets/_Project/Art/MainMuneImage.png";
+        private const string DesktopPanelBackgroundPath = "Assets/_Project/Art/Курвастан.png";
+        private const string RoundedDesktopMaterialPath = "Assets/_Project/Art/Shaders/RoundedDesktopPanel.mat";
         private const string CrtShaderPath = "Assets/_Project/Art/Shaders/SubtleCRT.shader";
         private const string CrtMaterialPath = "Assets/_Project/Art/Shaders/SubtleCRT.mat";
         private static readonly Vector2 MonitorSafeAnchorMin = new Vector2(124f / 2048f, 126f / 1152f);
@@ -230,6 +233,7 @@ namespace ProjectTruth.Editor
             ConfigureDesktopIcon(desktop.Find("NotebookIcon") as RectTransform, new Vector2(56f, -496f));
 
             ConfigureSafeArea(desktop as RectTransform);
+            ConfigureDesktopVisuals(canvas, desktop);
             ConfigureSafeArea(canvas.Find("NotificationRoot") as RectTransform);
             ConfigureWindowArea(canvas.Find("WindowRoot") as RectTransform);
             ConfigureBottomBar(canvas.Find("BottomSystemBar") as RectTransform);
@@ -263,6 +267,7 @@ namespace ProjectTruth.Editor
             }
 
             ConfigureSafeArea(desktop as RectTransform);
+            ConfigureDesktopVisuals(canvas, desktop);
             ConfigureSafeArea(canvas.Find("NotificationRoot") as RectTransform);
             ConfigureWindowArea(canvas.Find("WindowRoot") as RectTransform);
             ConfigureBottomBar(canvas.Find("BottomSystemBar") as RectTransform);
@@ -382,6 +387,42 @@ namespace ProjectTruth.Editor
             rect.pivot = Vector2.one * 0.5f;
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = Vector2.zero;
+        }
+
+        private static void ConfigureDesktopVisuals(Transform canvas, Transform desktop)
+        {
+            if (canvas == null || desktop == null) return;
+
+            Sprite mainBackground = AssetDatabase.LoadAssetAtPath<Sprite>(DesktopMainBackgroundPath);
+            Sprite panelBackground = AssetDatabase.LoadAssetAtPath<Sprite>(DesktopPanelBackgroundPath);
+            Material roundedMaterial = AssetDatabase.LoadAssetAtPath<Material>(RoundedDesktopMaterialPath);
+
+            Transform existingMain = canvas.Find("DesktopMainBackground");
+            GameObject mainObject = existingMain == null
+                ? Ui("DesktopMainBackground", typeof(Image))
+                : existingMain.gameObject;
+            if (existingMain == null) mainObject.transform.SetParent(canvas, false);
+            Stretch(mainObject.GetComponent<RectTransform>());
+            Image mainImage = mainObject.GetComponent<Image>();
+            mainImage.sprite = mainBackground;
+            mainImage.color = Color.white;
+            mainImage.preserveAspect = true;
+            mainImage.raycastTarget = false;
+            mainObject.transform.SetAsFirstSibling();
+
+            if (desktop.Find("DesktopBackground") is not RectTransform panelRect) return;
+            panelRect.anchorMin = Vector2.zero;
+            panelRect.anchorMax = Vector2.one;
+            panelRect.offsetMin = Vector2.one * 8f;
+            panelRect.offsetMax = Vector2.one * -8f;
+            panelRect.SetAsFirstSibling();
+            Image panelImage = panelRect.GetComponent<Image>();
+            if (panelImage == null) return;
+            panelImage.sprite = panelBackground;
+            panelImage.material = roundedMaterial;
+            panelImage.color = Color.white;
+            panelImage.preserveAspect = false;
+            panelImage.raycastTarget = false;
         }
 
         private static void ConfigureBottomBar(RectTransform rect)
