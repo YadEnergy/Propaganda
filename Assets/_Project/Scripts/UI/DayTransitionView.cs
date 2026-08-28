@@ -116,6 +116,72 @@ namespace ProjectTruth.UI
                 .OnComplete(RestoreDesktopInteraction);
         }
 
+        public bool RevealDesktopForTutorial(Action revealed)
+        {
+            if (IsTransitioning)
+            {
+                return false;
+            }
+
+            terminal = false;
+            BringOverlayToFront();
+            PrepareBlackScreen();
+            transitionSequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration)
+                    .SetEase(revealEase))
+                .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration)
+                    .SetEase(revealEase))
+                .OnComplete(() =>
+                {
+                    RestoreDesktopInteraction();
+                    revealed?.Invoke();
+                });
+            return true;
+        }
+
+        public bool PlayTutorialToInitialDay(Action cleanupAtBlack, Action desktopRestored)
+        {
+            if (IsTransitioning)
+            {
+                return false;
+            }
+
+            BringOverlayToFront();
+            fadeOverlayObject.SetActive(true);
+            fadeOverlayCanvasGroup.alpha = 0f;
+            fadeOverlayCanvasGroup.blocksRaycasts = true;
+            fadeOverlayCanvasGroup.interactable = true;
+            dayLabelCanvasGroup.alpha = 0f;
+            warningLabelCanvasGroup.alpha = 0f;
+
+            transitionSequence = DOTween.Sequence()
+                .SetUpdate(true)
+                .Append(fadeOverlayCanvasGroup.DOFade(1f, fadeToBlackDuration)
+                    .SetEase(fadeToBlackEase))
+                .Join(desktopCanvasGroup.DOFade(0f, fadeToBlackDuration)
+                    .SetEase(fadeToBlackEase))
+                .AppendCallback(() =>
+                {
+                    cleanupAtBlack?.Invoke();
+                    UpdateDayPresentation();
+                })
+                .AppendInterval(initialBlackHold);
+            AppendNewDayPresentation(
+                transitionSequence,
+                labelFadeInDuration,
+                labelHoldDuration,
+                labelFadeOutDuration,
+                desktopRevealDuration,
+                revealEase);
+            transitionSequence.OnComplete(() =>
+            {
+                RestoreDesktopInteraction();
+                desktopRestored?.Invoke();
+            });
+            return true;
+        }
+
         public bool PlayFailure(
             GameFailureReason reason,
             Action resetAtBlack)

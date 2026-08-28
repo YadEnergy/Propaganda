@@ -227,6 +227,29 @@ namespace ProjectTruth.Applications.Mail
             RefreshCategoryPresentation();
         }
 
+        public bool OpenCurrentDirectiveForTutorial()
+        {
+            if (gameSession == null || gameSession.CurrentDirective == null || mailWindow == null)
+            {
+                return false;
+            }
+
+            SynchronizeInbox();
+            SelectCategory(MailInboxCategory.Important);
+            foreach (ReceivedMailEntry entry in gameSession.ReceivedMail)
+            {
+                if (entry != null && entry.SourceDirective == gameSession.CurrentDirective)
+                {
+                    mailWindow.Open();
+                    SelectEntry(entry);
+                    return true;
+                }
+            }
+
+            Debug.LogError("The current Directive has no matching real Mail entry.", this);
+            return false;
+        }
+
         private void SelectGeneralCategory()
         {
             SelectCategory(MailInboxCategory.General);

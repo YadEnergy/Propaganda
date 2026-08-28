@@ -13,6 +13,7 @@ namespace ProjectTruth.UI
         [SerializeField] private DayTransitionView dayTransition;
         [SerializeField] private GameAudioManager audioManager;
         [SerializeField] private CursorController cursorController;
+        [SerializeField] private Day1TutorialController day1Tutorial;
         [SerializeField] private AppWindow[] applicationWindows;
         private bool startingCampaign;
 
@@ -46,7 +47,8 @@ namespace ProjectTruth.UI
 
         private void Update()
         {
-            if (dayTransition.IsTransitioning || gameSession.IsGameOver || gameSession.IsCampaignComplete)
+            if (dayTransition.IsTransitioning || (day1Tutorial != null && day1Tutorial.IsRunning) ||
+                gameSession.IsGameOver || gameSession.IsCampaignComplete)
                 return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
@@ -77,7 +79,18 @@ namespace ProjectTruth.UI
                     return;
                 }
                 mainMenu.HideImmediate();
-                dayTransition.PlayInitialIntro();
+                if (day1Tutorial != null && day1Tutorial.BeginIntro())
+                {
+                    if (!dayTransition.RevealDesktopForTutorial(day1Tutorial.ActivateIntroInput))
+                    {
+                        day1Tutorial.CancelImmediate();
+                        dayTransition.PlayInitialIntro();
+                    }
+                }
+                else
+                {
+                    dayTransition.PlayInitialIntro();
+                }
                 startingCampaign = false;
             });
         }
@@ -85,6 +98,7 @@ namespace ProjectTruth.UI
         private void ReturnToMainMenu()
         {
             settings.CloseImmediateForTransition();
+            day1Tutorial?.CancelImmediate();
             cursorController?.RestoreDefault();
             audioManager.ReturnToMainMenuAudio();
             dayTransition.PlaySystemFade(

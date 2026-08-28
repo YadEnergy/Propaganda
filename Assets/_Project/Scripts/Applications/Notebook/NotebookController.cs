@@ -406,6 +406,20 @@ namespace ProjectTruth.Applications.Notebook
             }
         }
 
+        public void ShowNarrativeStateForTutorial()
+        {
+            SelectPage(NotebookPage.State, false);
+        }
+
+        public void ShowRecordedDirectivesForTutorial()
+        {
+            SelectPage(NotebookPage.Directives, true);
+        }
+
+        public RectTransform DirectivesTabTransform => directivesButton == null
+            ? null
+            : directivesButton.transform as RectTransform;
+
         private void RefreshTabBadges()
         {
             int directiveCount = gameSession == null

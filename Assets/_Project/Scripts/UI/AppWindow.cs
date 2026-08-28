@@ -17,6 +17,7 @@ namespace ProjectTruth.UI
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private Button closeButton;
         [SerializeField] private RectTransform contentRoot;
+        [SerializeField] private AppWindowDragHandle dragHandle;
 
         [Header("Initial State")]
         [SerializeField] private bool openOnStart;
@@ -44,6 +45,9 @@ namespace ProjectTruth.UI
 
         public RectTransform ContentRoot => contentRoot;
         public RectTransform WindowTransform => windowTransform;
+        public RectTransform CloseButtonTransform => closeButton == null
+            ? null
+            : closeButton.transform as RectTransform;
         public bool IsOpen => gameObject.activeSelf && canvasGroup != null && canvasGroup.alpha > 0f;
         public bool IsFrontMost =>
             IsOpen &&
@@ -178,6 +182,37 @@ namespace ProjectTruth.UI
             KillPresentationTween();
             openAnchoredPosition = defaultAnchoredPosition;
             windowTransform.anchoredPosition = defaultAnchoredPosition;
+        }
+
+        public void SetTutorialPresentation(bool active, RectTransform safeArea)
+        {
+            InitializeIfNeeded();
+            if (dragHandle == null)
+            {
+                dragHandle = GetComponentInChildren<AppWindowDragHandle>(true);
+            }
+
+            if (dragHandle != null)
+            {
+                dragHandle.enabled = !active;
+            }
+
+            if (!active)
+            {
+                ResetToDefaultPosition();
+                return;
+            }
+
+            RectTransform parentRect = windowTransform.parent as RectTransform;
+            if (safeArea == null || parentRect == null)
+            {
+                SetRestingPosition(Vector2.zero);
+                return;
+            }
+
+            Vector3 safeWorldCenter = safeArea.TransformPoint(safeArea.rect.center);
+            Vector3 parentLocalCenter = parentRect.InverseTransformPoint(safeWorldCenter);
+            SetRestingPosition(parentLocalCenter);
         }
 
         public void ForceCloseAndReset()

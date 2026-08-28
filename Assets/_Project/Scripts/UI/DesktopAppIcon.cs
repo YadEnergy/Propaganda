@@ -22,6 +22,7 @@ namespace ProjectTruth.UI
         public RectTransform NotificationAnchor => notificationAnchor;
         public NotificationBadge NotificationBadge => notificationBadge;
         public AppWindow TargetWindow => targetWindow;
+        public RectTransform RectTransform => transform as RectTransform;
 
         private void Awake()
         {

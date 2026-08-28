@@ -145,6 +145,29 @@ namespace ProjectTruth.Applications.Browser
             RefreshNotifications();
         }
 
+        public void ShowIncomingReportForTutorial()
+        {
+            ApplyTab(BrowserTab.IncomingReport, false);
+        }
+
+        public void ShowEditorForTutorial()
+        {
+            ApplyTab(BrowserTab.Editor, true);
+        }
+
+        public void ShowPublicWebsiteForTutorial()
+        {
+            ApplyTab(BrowserTab.PublicWebsite, true);
+        }
+
+        public RectTransform EditorTabTransform => editorTabButton == null
+            ? null
+            : editorTabButton.transform as RectTransform;
+
+        public RectTransform PublicWebsiteTabTransform => publicWebsiteTabButton == null
+            ? null
+            : publicWebsiteTabButton.transform as RectTransform;
+
         private void ApplyTab(BrowserTab tab, bool animate)
         {
             activeTab = tab;

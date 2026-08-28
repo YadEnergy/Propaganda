@@ -40,6 +40,9 @@ namespace ProjectTruth.UI
             if (raycastResults.Count == 0) return false;
 
             GameObject target = raycastResults[0].gameObject;
+            TutorialOverlayView tutorial = target.GetComponentInParent<TutorialOverlayView>();
+            if (tutorial != null && tutorial.TargetUsesDedicatedAudio)
+                return true;
             if (target.GetComponentInParent<EndDayButtonView>() != null ||
                 target.GetComponentInParent<DesktopAppIcon>() != null ||
                 target.GetComponentInParent<PublishButtonView>() != null)
