@@ -31,6 +31,8 @@ namespace ProjectTruth.Gameplay
             int incorrectEdits = 0;
             int unnecessaryEdits = 0;
             int unnecessaryRedactions = 0;
+            int editedSegments = 0;
+            int originalSegments = 0;
 
             if (document != null)
             {
@@ -41,6 +43,10 @@ namespace ProjectTruth.Gameplay
                         continue;
 
                     DocumentSegmentEditState state = runtimeState.GetSegmentState(index);
+                    if (state == DocumentSegmentEditState.Original)
+                        originalSegments++;
+                    else
+                        editedSegments++;
                     LanguageRuleDefinition rule = segment.RequiredLanguageRule;
                     bool requiredToday = rule != null && activeRules.Contains(rule);
                     if (!requiredToday)
@@ -85,12 +91,15 @@ namespace ProjectTruth.Gameplay
             }
 
             List<DocumentRuleEvaluation> perRule = new List<DocumentRuleEvaluation>();
+            // Publication consequences are based exclusively on the segment's final
+            // state. Compliance is evaluated separately below, so reverting an edit
+            // restores the original outcome and repeated editing cannot farm points.
             int loyalty =
-                correctEdits * tuning.CorrectRequiredLoyaltyDelta +
-                (missedEdits + incorrectEdits) * tuning.NonCompliantRequiredLoyaltyDelta;
+                editedSegments * tuning.FinalEditedLoyaltyDelta +
+                originalSegments * tuning.FinalOriginalLoyaltyDelta;
             int trust =
-                correctEdits * tuning.CorrectRequiredTrustDelta +
-                (missedEdits + incorrectEdits) * tuning.NonCompliantRequiredTrustDelta;
+                editedSegments * tuning.FinalEditedTrustDelta +
+                originalSegments * tuning.FinalOriginalTrustDelta;
             if (directive != null)
             {
                 foreach (LanguageRuleDefinition rule in directive.LanguageRules)
@@ -103,10 +112,6 @@ namespace ProjectTruth.Gameplay
                 }
             }
 
-            int unnecessaryPencils = unnecessaryEdits - unnecessaryRedactions;
-            loyalty -= unnecessaryPencils * tuning.UnnecessaryPencilLoyaltyPenalty;
-            loyalty -= unnecessaryRedactions * tuning.UnnecessaryRedactionLoyaltyPenalty;
-            trust -= unnecessaryRedactions * tuning.UnnecessaryRedactionTrustPenalty;
             loyalty = Mathf.Clamp(
                 loyalty,
                 tuning.MinimumLoyaltyModifier,
@@ -116,8 +121,8 @@ namespace ProjectTruth.Gameplay
                 tuning.MinimumTrustModifier,
                 tuning.MaximumTrustModifier);
             // Directive compliance only concerns edits required by the active rules.
-            // Unnecessary edits retain their ordinary trust/loyalty penalties above,
-            // but they are not themselves a directive violation.
+            // Optional edits still use the ordinary final-state tradeoff, but are not
+            // themselves a directive violation.
             bool violated = missedEdits > 0 || incorrectEdits > 0;
 
             return new DocumentEvaluationResult(

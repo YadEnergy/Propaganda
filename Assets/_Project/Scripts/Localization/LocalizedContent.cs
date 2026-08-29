@@ -97,7 +97,7 @@ namespace ProjectTruth.Localization
                 // The metadata is enabled on the loaded locale entry, so future translations
                 // can freely reorder arguments or introduce plural selectors.
                 entry.IsSmart = true;
-                value = entry.GetLocalizedString(CultureInfo.InvariantCulture, arguments);
+                value = entry.GetLocalizedString(GetCulture(localeCode), arguments);
             }
             else
             {
@@ -122,7 +122,7 @@ namespace ProjectTruth.Localization
         {
             return TryResolveEnglishValue(fallback, out string table, out string key)
                 ? Get(table, key, fallback, arguments)
-                : FormatFallback(fallback, arguments);
+                : FormatFallback(fallback, arguments, GetCulture(localeCode));
         }
 
         public static string NormalizeCode(string code)
@@ -144,7 +144,20 @@ namespace ProjectTruth.Localization
             LocaleChanged?.Invoke();
         }
 
-        private static string FormatFallback(string fallback, IReadOnlyList<object> arguments)
+        private static CultureInfo GetCulture(string code)
+        {
+            return code switch
+            {
+                RussianCode => CultureInfo.GetCultureInfo("ru-RU"),
+                UkrainianCode => CultureInfo.GetCultureInfo("uk-UA"),
+                _ => CultureInfo.GetCultureInfo("en-US")
+            };
+        }
+
+        private static string FormatFallback(
+            string fallback,
+            IReadOnlyList<object> arguments,
+            CultureInfo culture = null)
         {
             if (string.IsNullOrEmpty(fallback) || arguments == null || arguments.Count == 0)
                 return fallback ?? string.Empty;
@@ -157,7 +170,7 @@ namespace ProjectTruth.Localization
                     values[index] = arguments[index];
             }
 
-            return string.Format(CultureInfo.InvariantCulture, fallback, values);
+            return string.Format(culture ?? GetCulture(localeCode), fallback, values);
         }
     }
 }

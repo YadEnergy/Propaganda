@@ -13,12 +13,8 @@ MonoBehaviour:
   m_Name: Report_DefensiveBreakthrough
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ReportData
   stableId: 1c3a6b6b27194defb07f69c3ce186651
-  internalTitle: Enemy Forces Break Through Defensive Line
-  internalBody: Enemy armored units penetrated the outer defensive line after sustained
-    artillery fire and forced two Army battalions to withdraw. Commanders are assembling
-    reserves around the next transport junction. Casualty figures remain incomplete,
-    and several villages now lie between opposing forces. The government is preparing
-    a public statement while military staff assess whether the breach can be contained.
+  internalTitle: "Enemy Forces Break Through Defensive Line"
+  internalBody: "Enemy armor broke the outer line and forced two battalions back; reserves gather at the next junction while casualty totals and the fate of nearby villages remain unknown. The incident unfolds amid open hostilities, coercive emergency measures, and severe pressure on civilian supplies. Authorities demand immediate control of the public account."
   source: Civil Monitoring Bureau
   department: Public Information
   location: Capital Administrative Zone
@@ -27,172 +23,161 @@ MonoBehaviour:
   signatoryRole: Senior Officer for Media Compliance
   signatoryName: V. Jupetty
   sections:
-  - sectionTitle: HEADLINE
+  - sectionTitle: "HEADLINE"
     outputRole: 0
     choices:
-    - displayText: Lead with the public impact
-      playerHint: May strengthen Public Mood while exposing official weakness.
-      publicationText: 'Defensive Line Breach: Residents Face Mounting Costs'
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 1
+    - displayText: "Publish the confirmed account"
+      playerHint: "Builds credibility by staying close to the source report."
+      publicationText: "Enemy Forces Break Through Defensive Line"
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 0
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 0
+      hiddenConditions:
+      - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
+    - displayText: "Emphasize the civilian consequences"
+      playerHint: "Raises Public Trust by showing the human cost, but may displease the Ministry."
+      publicationText: "Enemy Forces Break Through Defensive Line: Civilian Costs Mount"
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
         strengthChange: -1
-      hiddenConditions:
-      - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
-    - displayText: Lead with official control
-      playerHint: Likely to please the Ministry. May reduce Public Trust.
-      publicationText: 'Defensive Line Breach: Authorities Maintain Control'
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 2
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
-        strengthChange: 1
       hiddenConditions: []
-    - displayText: Lead with verified facts
-      playerHint: Supports a cautious factual account.
-      publicationText: Enemy Forces Break Through Defensive Line
-      publicTrustDelta: 2
-      ministryLoyaltyDelta: -1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-  - sectionTitle: FRAMING
-    outputRole: 1
-    choices:
-    - displayText: Frame it as a contained disruption
-      playerHint: Reinforces confidence in state control.
-      publicationText: Officials described defensive line breach as limited and manageable.
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 2
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-    - displayText: Center affected workers and families
-      playerHint: May improve Public Trust but weaken Ministry approval.
-      publicationText: Workers and families described the immediate costs of defensive
-        line breach.
-      publicTrustDelta: 2
-      ministryLoyaltyDelta: -1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-    - displayText: Present a test of national resilience
-      playerHint: Strengthens a mobilizing national Narrative.
-      publicationText: The episode has become a test of national discipline and resilience.
+    - displayText: "Emphasize the state response"
+      playerHint: "Reassures loyal readers while minimizing evidence that weakens the state."
+      publicationText: "Enemy Forces Break Through Defensive Line: Authorities Maintain Control"
       publicTrustDelta: -1
       ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+  - sectionTitle: "FRAMING"
+    outputRole: 1
+    choices:
+    - displayText: "Present a test of national resilience"
+      playerHint: "Connects the event to national discipline and resilience."
+      publicationText: "The event is presented as a test of national discipline and resilience."
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: "Describe the event as limited and contained"
+      playerHint: "Protects institutional confidence by presenting the event as contained."
+      publicationText: "Officials described the situation as limited and under control."
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 0
+      hiddenConditions: []
+    - displayText: "Center the people directly affected"
+      playerHint: "Prioritizes residents, workers, and families over official reputation."
+      publicationText: "Residents, workers, and families described the immediate human cost."
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
         strengthChange: -1
       hiddenConditions:
       - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
-  - sectionTitle: CAUSE
+  - sectionTitle: "CAUSE"
     outputRole: 1
     choices:
-    - displayText: Connect events to a concentrated foreign offensive and exhausted
-        defenses
-      playerHint: Makes the threat appear more deliberate and dangerous.
-      publicationText: Investigators are examining links to a concentrated foreign
-        offensive and exhausted defenses.
-      publicTrustDelta: 2
-      ministryLoyaltyDelta: -1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-    - displayText: Acknowledge failures in official planning
-      playerHint: May improve credibility while strengthening Corruption concerns.
-      publicationText: Internal records indicate that failures in official planning
-        contributed to the situation.
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
-        strengthChange: -1
-      hiddenConditions:
-      - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
-    - displayText: Cite temporary logistical failures
-      playerHint: Protects institutions from direct blame.
-      publicationText: Authorities attributed the problem to temporary logistical
-        failures.
+    - displayText: "Cite temporary logistical pressure"
+      playerHint: "Treats the disruption as temporary rather than structural."
+      publicationText: "Authorities attributed the disruption to temporary logistical pressure."
       publicTrustDelta: -1
       ministryLoyaltyDelta: 2
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
-        strengthChange: 1
+        strengthChange: 0
       hiddenConditions: []
-  - sectionTitle: RESPONSE
-    outputRole: 1
-    choices:
-    - displayText: Demand stricter security and information controls
-      playerHint: Favors control and security over openness.
-      publicationText: Security agencies have expanded controls while limiting unverified
-        public discussion.
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 1
+    - displayText: "Point to hostile coordination"
+      playerHint: "Strengthens the perception of a deliberate external or partisan threat."
+      publicationText: "Investigators are examining whether hostile networks helped coordinate the event."
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
+      hiddenConditions:
+      - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
+    - displayText: "Acknowledge failures in official oversight"
+      playerHint: "Improves credibility by admitting that official oversight failed."
+      publicationText: "Internal records indicate that failures in official oversight worsened the situation."
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: 0
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
         strengthChange: -1
+      hiddenConditions: []
+  - sectionTitle: "RESPONSE"
+    outputRole: 1
+    choices:
+    - displayText: "Request an independent civilian review"
+      playerHint: "Favors verification and accountability over immediate control."
+      publicationText: "An independent civilian review was requested to establish a verified account."
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 0
       hiddenConditions:
       - {fileID: 11400000, guid: d3b098432ece9fd4a80e97ca10497064, type: 2}
-    - displayText: Endorse reserve deployment and defense of the next transport junction
-      playerHint: Supports decisive institutional action.
-      publicationText: The government has endorsed reserve deployment and defense
-        of the next transport junction.
+    - displayText: "Impose tighter security and information controls"
+      playerHint: "Favors control and security over open public discussion."
+      publicationText: "Security agencies expanded controls and restricted unverified public discussion."
       publicTrustDelta: -1
+      ministryLoyaltyDelta: 1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: -1
+      hiddenConditions: []
+    - displayText: "Order targeted relief and repairs"
+      playerHint: "Shows decisive action without denying the immediate damage."
+      publicationText: "The government ordered targeted relief, repairs, and administrative support."
+      publicTrustDelta: 1
       ministryLoyaltyDelta: 2
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
         strengthChange: 1
       hiddenConditions: []
-    - displayText: Call for an independent civilian review
-      playerHint: May increase Public Trust but displease the Ministry.
-      publicationText: A civilian review has been requested to establish a verified
-        account.
-      publicTrustDelta: 2
-      ministryLoyaltyDelta: -1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-  - sectionTitle: CONCLUSION
+  - sectionTitle: "CONCLUSION"
     outputRole: 1
     choices:
-    - displayText: Ask citizens to report suspicious activity
-      playerHint: Strengthens security Narratives but may reduce public confidence.
-      publicationText: Citizens were asked to report suspicious activity and rely
-        only on authorized information channels.
-      publicTrustDelta: -2
-      ministryLoyaltyDelta: 2
+    - displayText: "Warn that uncertainty will continue"
+      playerHint: "Preserves credibility but may deepen public anxiety."
+      publicationText: "The public was warned that uncertainty may continue while authorities assess the damage."
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
-        strengthChange: 1
+        strengthChange: -1
       hiddenConditions:
       - {fileID: 11400000, guid: 0077cdf02a74a3d47aaa3616b55bc3ef, type: 2}
-    - displayText: Promise rapid restoration and national unity
-      playerHint: Offers reassurance while tying recovery to state leadership.
-      publicationText: Officials promised rapid restoration and called for national
-        unity in response to defensive line breach.
-      publicTrustDelta: 1
+    - displayText: "Call for public vigilance"
+      playerHint: "Reinforces security messaging and reliance on authorized channels."
+      publicationText: "Citizens were asked to remain vigilant and rely on authorized information channels."
+      publicTrustDelta: -1
       ministryLoyaltyDelta: 1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
         strengthChange: 1
       hiddenConditions:
       - {fileID: 11400000, guid: e5d63c112a785b24ca1726b5e0dd913d, type: 2}
-    - displayText: Warn that hardship may continue
-      playerHint: May improve credibility while increasing public anxiety.
-      publicationText: The public was warned that disruption may continue while authorities
-        assess the full scale of the problem.
-      publicTrustDelta: 1
-      ministryLoyaltyDelta: -1
+    - displayText: "Promise recovery and national unity"
+      playerHint: "Offers reassurance while tying recovery to state leadership."
+      publicationText: "Officials promised recovery and called for national unity."
+      publicTrustDelta: 0
+      ministryLoyaltyDelta: 2
       narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 4aa17024d0d6f434aba024b8d6f70ed0, type: 2}
-        strengthChange: -1
+      - narrative: {fileID: 11400000, guid: 04493d0aa24a5a44bad988e5a3c04a97, type: 2}
+        strengthChange: 1
       hiddenConditions:
       - {fileID: 11400000, guid: d9c0115a475e71444b46e6b190bd673f, type: 2}
   enforceCampaignStructure: 1

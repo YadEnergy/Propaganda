@@ -28,6 +28,7 @@ namespace ProjectTruth.UI
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private ScrollRect newspaperScroll;
         [SerializeField] private Image ministryEmblem;
+        [SerializeField] private TMP_Text subtitleText;
         [SerializeField] private TMP_Text issueText;
         [SerializeField] private TMP_Text dateText;
         [SerializeField] private TMP_Text circulationText;
@@ -52,6 +53,7 @@ namespace ProjectTruth.UI
         private int resolvedCurrencyDayIndex = -1;
         private bool continueConsumed;
         private TopNewsDefinition selectedTopNews;
+        private readonly HashSet<TMP_Text> boundedTexts = new HashSet<TMP_Text>();
 
         public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0.5f;
 
@@ -60,6 +62,7 @@ namespace ProjectTruth.UI
             random = new System.Random(Guid.NewGuid().GetHashCode());
             continueButton.onClick.AddListener(HandleContinue);
             ConfigureExpandedSidebar();
+            ConfigureBoundedNewspaperText();
             ApplyResponsiveLayout();
             HideImmediate();
         }
@@ -104,6 +107,7 @@ namespace ProjectTruth.UI
             BindWeather();
             BindPlayerArticles();
             bottomSloganText.text = contentDefinition.BottomSlogan;
+            ConfigureBoundedNewspaperText();
             gameObject.SetActive(true);
             canvasGroup.alpha = 1f;
             canvasGroup.interactable = true;
@@ -131,6 +135,14 @@ namespace ProjectTruth.UI
 
         private void BindHeader()
         {
+            if (subtitleText != null)
+            {
+                subtitleText.text = LocalizedContent.Get(
+                    "UI",
+                    "ui.serialized.prefabs.newspaper.newspaperview..013",
+                    "'OFFICIAL ORGAN OF THE MINISTRY OF TRUTH\n" +
+                    "OF THE DEMOCRATIC REPUBLIC\nOF KURVASTAN");
+            }
             int dayNumber = gameSession.CurrentDayIndex + 1;
             issueText.text = LocalizedContent.Get(
                 "UI", "ui.newspaper.issue", "No. {0}  ({1})", 60 + dayNumber, 2448 + dayNumber);
@@ -165,6 +177,7 @@ namespace ProjectTruth.UI
             RefreshCurrencyText();
             BindWeather();
             bottomSloganText.text = contentDefinition.BottomSlogan;
+            ConfigureBoundedNewspaperText();
         }
 
         private void RefreshCurrencyText()
@@ -310,6 +323,26 @@ namespace ProjectTruth.UI
                 NewspaperPlayerArticleView article = Instantiate(playerArticlePrefab, playerArticlesRoot);
                 article.Bind(results[index], index);
                 spawnedArticles.Add(article.gameObject);
+            }
+            ConfigureBoundedNewspaperText();
+        }
+
+        private void ConfigureBoundedNewspaperText()
+        {
+            if (newspaperScroll == null || newspaperScroll.content == null)
+                return;
+
+            foreach (TMP_Text text in newspaperScroll.content.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text == null || !boundedTexts.Add(text))
+                    continue;
+
+                float authoredSize = Mathf.Max(1f, text.fontSize);
+                text.enableAutoSizing = true;
+                text.fontSizeMax = authoredSize;
+                text.fontSizeMin = Mathf.Max(5f, authoredSize * 0.55f);
+                text.textWrappingMode = TextWrappingModes.Normal;
+                text.overflowMode = TextOverflowModes.Truncate;
             }
         }
 

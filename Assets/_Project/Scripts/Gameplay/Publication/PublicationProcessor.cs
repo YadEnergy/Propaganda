@@ -460,9 +460,10 @@ namespace ProjectTruth.Gameplay
             int trustModifier = supports
                 ? resolvedState.SupportingTrustModifier
                 : resolvedState.ContradictingTrustModifier;
-            int loyaltyModifier = supports
-                ? resolvedState.SupportingLoyaltyModifier
-                : resolvedState.ContradictingLoyaltyModifier;
+            // Narrative alignment represents the public's established expectations.
+            // It modifies Public Trust only; Ministry Loyalty remains exclusively
+            // driven by authored choices, Directives, Documents, and Conditions.
+            const int loyaltyModifier = 0;
 
             return new NarrativeEvaluationResult(
                 narrative,

@@ -24,17 +24,17 @@ MonoBehaviour:
     displayText: The army is broken.
     visibleInNotebook: 1
     supportingTrustModifier: 2
-    supportingLoyaltyModifier: 1
-    contradictingTrustModifier: -3
-    contradictingLoyaltyModifier: -2
+    supportingLoyaltyModifier: 0
+    contradictingTrustModifier: -1
+    contradictingLoyaltyModifier: 0
   - minStrength: -6
     maxStrength: -3
     displayText: The army is weakened.
     visibleInNotebook: 1
-    supportingTrustModifier: 1
-    supportingLoyaltyModifier: 1
-    contradictingTrustModifier: -2
-    contradictingLoyaltyModifier: -1
+    supportingTrustModifier: 2
+    supportingLoyaltyModifier: 0
+    contradictingTrustModifier: -1
+    contradictingLoyaltyModifier: 0
   - minStrength: -2
     maxStrength: 2
     displayText: 
@@ -47,15 +47,15 @@ MonoBehaviour:
     maxStrength: 6
     displayText: The army is gaining strength.
     visibleInNotebook: 1
-    supportingTrustModifier: 1
-    supportingLoyaltyModifier: 1
-    contradictingTrustModifier: -2
-    contradictingLoyaltyModifier: -1
+    supportingTrustModifier: 2
+    supportingLoyaltyModifier: 0
+    contradictingTrustModifier: -1
+    contradictingLoyaltyModifier: 0
   - minStrength: 7
     maxStrength: 10
     displayText: The army is strong.
     visibleInNotebook: 1
     supportingTrustModifier: 2
-    supportingLoyaltyModifier: 1
-    contradictingTrustModifier: -3
-    contradictingLoyaltyModifier: -2
+    supportingLoyaltyModifier: 0
+    contradictingTrustModifier: -1
+    contradictingLoyaltyModifier: 0

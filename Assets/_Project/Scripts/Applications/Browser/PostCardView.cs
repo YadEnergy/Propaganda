@@ -1,5 +1,7 @@
 using DG.Tweening;
 using ProjectTruth.Gameplay;
+using ProjectTruth.Localization;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -24,8 +26,20 @@ namespace ProjectTruth.Applications.Browser
 
         private Tween appearTween;
         private bool hasAppeared;
+        private readonly List<(TMP_Text target, string fallback)> staticLabels = new();
 
         public PublishedPost Post { get; private set; }
+
+        private void Awake()
+        {
+            foreach (TMP_Text target in GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (target == null || !IsPublicWebsiteLabel(target.text))
+                    continue;
+
+                staticLabels.Add((target, target.text));
+            }
+        }
 
         public void Bind(PublishedPost post)
         {
@@ -48,6 +62,21 @@ namespace ProjectTruth.Applications.Browser
             likesCountText.text = post == null ? "0" : post.LikesCount.ToString();
             commentsCountText.text = post == null ? "0" : post.CommentsCount.ToString();
             sharesCountText.text = post == null ? "0" : post.SharesCount.ToString();
+            foreach ((TMP_Text target, string fallback) in staticLabels)
+            {
+                if (target != null)
+                    target.text = LocalizedContent.GetByEnglish(fallback);
+            }
+        }
+
+        private static bool IsPublicWebsiteLabel(string value)
+        {
+            return value == "CONSEQUENCES" ||
+                value == "LIKES" ||
+                value == "COMMENTS" ||
+                value == "SHARES" ||
+                value == "Today" ||
+                value == "MINISTRY NEWS";
         }
 
         public void Show()

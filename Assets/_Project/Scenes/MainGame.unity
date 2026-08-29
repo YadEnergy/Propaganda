@@ -16512,13 +16512,10 @@ MonoBehaviour:
   pendingDocumentResultsApplied: 0
   pendingNewspaperFailureReason: 0
   documentScoring:
-    correctRequiredTrustDelta: -1
-    correctRequiredLoyaltyDelta: 1
-    nonCompliantRequiredTrustDelta: 1
-    nonCompliantRequiredLoyaltyDelta: -1
-    unnecessaryPencilLoyaltyPenalty: 1
-    unnecessaryRedactionLoyaltyPenalty: 1
-    unnecessaryRedactionTrustPenalty: 1
+    finalEditedTrustDelta: -1
+    finalEditedLoyaltyDelta: 1
+    finalOriginalTrustDelta: 1
+    finalOriginalLoyaltyDelta: 0
     minimumLoyaltyModifier: -12
     maximumLoyaltyModifier: 12
     minimumTrustModifier: -12

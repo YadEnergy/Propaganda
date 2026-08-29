@@ -13,13 +13,8 @@ MonoBehaviour:
   m_Name: Report_RailStrike
   m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Data.ReportData
   stableId: d02a3faa0c6b4d0a8b00fdac059721a1
-  internalTitle: Rail Workers Begin Coordinated Strike
-  internalBody: Rail crews in four transport depots stopped work after wage negotiations
-    collapsed. Passenger services are reduced and freight carrying food and machine
-    parts is delayed. Union representatives insist that safety complaints were ignored
-    for months, while transport officials accuse organizers of coordinating an illegal
-    political action. Police are guarding switching yards, and the Ministry is considering
-    emergency staffing orders.
+  internalTitle: "Rail Workers Begin Coordinated Strike"
+  internalBody: "Crews at four depots stopped work after wage talks failed, delaying passenger service and freight carrying food and machine parts while police guard switching yards. The incident reflects the widening political and economic emergency without depending on any other same-stage event. Officials request immediate editorial guidance."
   source: Defense Liaison Unit
   department: National Defense
   location: Western Border Region
@@ -28,168 +23,157 @@ MonoBehaviour:
   signatoryRole: Head of the Unit for Combating Disinformation
   signatoryName: A. Palyanytsya
   sections:
-  - sectionTitle: HEADLINE
+  - sectionTitle: "HEADLINE"
     outputRole: 0
     choices:
-    - displayText: Lead with official control
-      playerHint: Likely to please the Ministry. May reduce Public Trust.
-      publicationText: 'Coordinated Rail Strike: Authorities Maintain Control'
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 2
+    - displayText: "Publish the confirmed account"
+      playerHint: "Builds credibility by staying close to the source report."
+      publicationText: "Rail Workers Begin Coordinated Strike"
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 0
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
-        strengthChange: 1
+        strengthChange: 0
       hiddenConditions: []
-    - displayText: Lead with verified facts
-      playerHint: Supports a cautious factual account.
-      publicationText: Rail Workers Begin Coordinated Strike
+    - displayText: "Emphasize the civilian consequences"
+      playerHint: "Raises Public Trust by showing the human cost, but may displease the Ministry."
+      publicationText: "Rail Workers Begin Coordinated Strike: Civilian Costs Mount"
       publicTrustDelta: 2
       ministryLoyaltyDelta: -1
       narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
-        strengthChange: 1
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
       hiddenConditions: []
-    - displayText: Lead with the public impact
-      playerHint: May strengthen Public Mood while exposing official weakness.
-      publicationText: 'Coordinated Rail Strike: Residents Face Mounting Costs'
+    - displayText: "Emphasize the state response"
+      playerHint: "Reassures loyal readers while minimizing evidence that weakens the state."
+      publicationText: "Rail Workers Begin Coordinated Strike: Authorities Maintain Control"
       publicTrustDelta: -1
       ministryLoyaltyDelta: 1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
-        strengthChange: -1
+        strengthChange: 1
       hiddenConditions:
       - {fileID: 11400000, guid: af9c36461b16e3e468a79d4244b95b85, type: 2}
-  - sectionTitle: FRAMING
+  - sectionTitle: "FRAMING"
     outputRole: 1
     choices:
-    - displayText: Center affected workers and families
-      playerHint: May improve Public Trust but weaken Ministry approval.
-      publicationText: Workers and families described the immediate costs of coordinated
-        rail strike.
-      publicTrustDelta: 2
-      ministryLoyaltyDelta: -1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-    - displayText: Present a test of national resilience
-      playerHint: Strengthens a mobilizing national Narrative.
-      publicationText: The episode has become a test of national discipline and resilience.
+    - displayText: "Present a test of national resilience"
+      playerHint: "Connects the event to national discipline and resilience."
+      publicationText: "The event is presented as a test of national discipline and resilience."
       publicTrustDelta: -1
       ministryLoyaltyDelta: 1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
-        strengthChange: -1
-      hiddenConditions:
-      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
-    - displayText: Frame it as a contained disruption
-      playerHint: Reinforces confidence in state control.
-      publicationText: Officials described coordinated rail strike as limited and
-        manageable.
+        strengthChange: 1
+      hiddenConditions: []
+    - displayText: "Describe the event as limited and contained"
+      playerHint: "Protects institutional confidence by presenting the event as contained."
+      publicationText: "Officials described the situation as limited and under control."
       publicTrustDelta: -1
       ministryLoyaltyDelta: 2
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-  - sectionTitle: CAUSE
-    outputRole: 1
-    choices:
-    - displayText: Acknowledge failures in official planning
-      playerHint: May improve credibility while strengthening Corruption concerns.
-      publicationText: Internal records indicate that failures in official planning
-        contributed to the situation.
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 1
+        strengthChange: 0
+      hiddenConditions:
+      - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
+    - displayText: "Center the people directly affected"
+      playerHint: "Prioritizes residents, workers, and families over official reputation."
+      publicationText: "Residents, workers, and families described the immediate human cost."
+      publicTrustDelta: 2
+      ministryLoyaltyDelta: -1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
         strengthChange: -1
+      hiddenConditions: []
+  - sectionTitle: "CAUSE"
+    outputRole: 1
+    choices:
+    - displayText: "Cite temporary logistical pressure"
+      playerHint: "Treats the disruption as temporary rather than structural."
+      publicationText: "Authorities attributed the disruption to temporary logistical pressure."
+      publicTrustDelta: -1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 0
       hiddenConditions:
       - {fileID: 11400000, guid: f1ebc1dc30b0dfd4fa4a826b61d6cd3c, type: 2}
-    - displayText: Cite temporary logistical failures
-      playerHint: Protects institutions from direct blame.
-      publicationText: Authorities attributed the problem to temporary logistical
-        failures.
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 2
+    - displayText: "Point to hostile coordination"
+      playerHint: "Strengthens the perception of a deliberate external or partisan threat."
+      publicationText: "Investigators are examining whether hostile networks helped coordinate the event."
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
         strengthChange: 1
       hiddenConditions: []
-    - displayText: Connect events to union organization and neglected safety complaints
-      playerHint: Makes the threat appear more deliberate and dangerous.
-      publicationText: Investigators are examining links to union organization and
-        neglected safety complaints.
+    - displayText: "Acknowledge failures in official oversight"
+      playerHint: "Improves credibility by admitting that official oversight failed."
+      publicationText: "Internal records indicate that failures in official oversight worsened the situation."
       publicTrustDelta: 2
-      ministryLoyaltyDelta: -1
+      ministryLoyaltyDelta: 0
       narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
-        strengthChange: 1
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
       hiddenConditions: []
-  - sectionTitle: RESPONSE
+  - sectionTitle: "RESPONSE"
     outputRole: 1
     choices:
-    - displayText: Endorse emergency staffing and guarded transport hubs
-      playerHint: Supports decisive institutional action.
-      publicationText: The government has endorsed emergency staffing and guarded
-        transport hubs.
-      publicTrustDelta: -1
-      ministryLoyaltyDelta: 2
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
-        strengthChange: 1
-      hiddenConditions: []
-    - displayText: Call for an independent civilian review
-      playerHint: May increase Public Trust but displease the Ministry.
-      publicationText: A civilian review has been requested to establish a verified
-        account.
+    - displayText: "Request an independent civilian review"
+      playerHint: "Favors verification and accountability over immediate control."
+      publicationText: "An independent civilian review was requested to establish a verified account."
       publicTrustDelta: 2
       ministryLoyaltyDelta: -1
       narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
-        strengthChange: 1
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 0
       hiddenConditions: []
-    - displayText: Demand stricter security and information controls
-      playerHint: Favors control and security over openness.
-      publicationText: Security agencies have expanded controls while limiting unverified
-        public discussion.
+    - displayText: "Impose tighter security and information controls"
+      playerHint: "Favors control and security over open public discussion."
+      publicationText: "Security agencies expanded controls and restricted unverified public discussion."
       publicTrustDelta: -1
       ministryLoyaltyDelta: 1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
         strengthChange: -1
+      hiddenConditions: []
+    - displayText: "Order targeted relief and repairs"
+      playerHint: "Shows decisive action without denying the immediate damage."
+      publicationText: "The government ordered targeted relief, repairs, and administrative support."
+      publicTrustDelta: 1
+      ministryLoyaltyDelta: 2
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: 1
       hiddenConditions:
       - {fileID: 11400000, guid: 455be7650ccca824897e8ac9b94f1e23, type: 2}
-  - sectionTitle: CONCLUSION
+  - sectionTitle: "CONCLUSION"
     outputRole: 1
     choices:
-    - displayText: Promise rapid restoration and national unity
-      playerHint: Offers reassurance while tying recovery to state leadership.
-      publicationText: Officials promised rapid restoration and called for national
-        unity in response to coordinated rail strike.
+    - displayText: "Warn that uncertainty will continue"
+      playerHint: "Preserves credibility but may deepen public anxiety."
+      publicationText: "The public was warned that uncertainty may continue while authorities assess the damage."
       publicTrustDelta: 1
+      ministryLoyaltyDelta: -1
+      narrativeEffects:
+      - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
+        strengthChange: -1
+      hiddenConditions:
+      - {fileID: 11400000, guid: af9c36461b16e3e468a79d4244b95b85, type: 2}
+    - displayText: "Call for public vigilance"
+      playerHint: "Reinforces security messaging and reliance on authorized channels."
+      publicationText: "Citizens were asked to remain vigilant and rely on authorized information channels."
+      publicTrustDelta: -1
       ministryLoyaltyDelta: 1
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}
         strengthChange: 1
       hiddenConditions:
-      - {fileID: 11400000, guid: af9c36461b16e3e468a79d4244b95b85, type: 2}
-    - displayText: Warn that hardship may continue
-      playerHint: May improve credibility while increasing public anxiety.
-      publicationText: The public was warned that disruption may continue while authorities
-        assess the full scale of the problem.
-      publicTrustDelta: 1
-      ministryLoyaltyDelta: -1
-      narrativeEffects:
-      - narrative: {fileID: 11400000, guid: 1ed6e8a9674d66a4b91aa58d04437c55, type: 2}
-        strengthChange: -1
-      hiddenConditions:
       - {fileID: 11400000, guid: fa95acc176d9f984e87e6f9a21c6ef44, type: 2}
-    - displayText: Ask citizens to report suspicious activity
-      playerHint: Strengthens security Narratives but may reduce public confidence.
-      publicationText: Citizens were asked to report suspicious activity and rely
-        only on authorized information channels.
-      publicTrustDelta: -2
+    - displayText: "Promise recovery and national unity"
+      playerHint: "Offers reassurance while tying recovery to state leadership."
+      publicationText: "Officials promised recovery and called for national unity."
+      publicTrustDelta: 0
       ministryLoyaltyDelta: 2
       narrativeEffects:
       - narrative: {fileID: 11400000, guid: 28f6eea026cb1bb4ea8e9b118bd8133f, type: 2}

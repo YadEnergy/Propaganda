@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -47,6 +48,18 @@ namespace ProjectTruth.UI
             settingsButton.onClick.AddListener(RequestSettings);
             InitializePromptMaterial();
             ResetScreenFade();
+            RefreshLocalizedPrompt();
+        }
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshLocalizedPrompt;
+            RefreshLocalizedPrompt();
+        }
+
+        private void OnDisable()
+        {
+            LocalizedContent.LocaleChanged -= RefreshLocalizedPrompt;
         }
 
         private void OnDestroy()
@@ -182,6 +195,17 @@ namespace ProjectTruth.UI
             if (promptMaterial != null && promptMaterial.HasProperty(GlowIntensityId))
             {
                 promptMaterial.SetFloat(GlowIntensityId, promptGlowMaximum);
+            }
+        }
+
+        private void RefreshLocalizedPrompt()
+        {
+            if (promptText != null)
+            {
+                promptText.text = LocalizedContent.Get(
+                    "UI",
+                    "ui.serialized.prefabs.ui.mainmenu..002",
+                    "PRESS ANY KEY TO BEGIN");
             }
         }
 
