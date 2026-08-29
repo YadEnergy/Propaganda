@@ -18,6 +18,10 @@ namespace ProjectTruth.UI
         private static readonly Vector2 MonitorSafeAnchorMax = Vector2.one - MonitorSafeAnchorMin;
         private static readonly Vector2 ContinueSafePadding = new Vector2(48f, 36f);
         private const float PageSafePadding = 16f;
+        private const string EnglishTitleFontResourcePath =
+            "Fonts & Materials/BernardMTCondensed SDF";
+        private const string CyrillicTitleFontResourcePath =
+            "Fonts & Materials/LibreCaslonTextCyrillic-Bold SDF";
 
         [Header("State and Content")]
         [SerializeField] private GameSession gameSession;
@@ -54,6 +58,8 @@ namespace ProjectTruth.UI
         private bool continueConsumed;
         private TopNewsDefinition selectedTopNews;
         private readonly HashSet<TMP_Text> boundedTexts = new HashSet<TMP_Text>();
+        private TMP_FontAsset englishTitleFont;
+        private TMP_FontAsset cyrillicTitleFont;
 
         public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0.5f;
 
@@ -334,7 +340,11 @@ namespace ProjectTruth.UI
 
             foreach (TMP_Text text in newspaperScroll.content.GetComponentsInChildren<TMP_Text>(true))
             {
-                if (text == null || !boundedTexts.Add(text))
+                if (text == null)
+                    continue;
+
+                ApplyLocalizedTitleFont(text);
+                if (!boundedTexts.Add(text))
                     continue;
 
                 float authoredSize = Mathf.Max(1f, text.fontSize);
@@ -344,6 +354,45 @@ namespace ProjectTruth.UI
                 text.textWrappingMode = TextWrappingModes.Normal;
                 text.overflowMode = TextOverflowModes.Truncate;
             }
+        }
+
+        private void ApplyLocalizedTitleFont(TMP_Text text)
+        {
+            if (englishTitleFont == null)
+            {
+                englishTitleFont =
+                    Resources.Load<TMP_FontAsset>(EnglishTitleFontResourcePath);
+            }
+            if (cyrillicTitleFont == null)
+            {
+                cyrillicTitleFont =
+                    Resources.Load<TMP_FontAsset>(CyrillicTitleFontResourcePath);
+            }
+
+            if (
+                text.font != englishTitleFont &&
+                text.font != cyrillicTitleFont)
+            {
+                return;
+            }
+
+            bool useCyrillic =
+                LocalizedContent.LocaleCode == LocalizedContent.RussianCode ||
+                LocalizedContent.LocaleCode == LocalizedContent.UkrainianCode;
+            TMP_FontAsset selectedFont =
+                useCyrillic ? cyrillicTitleFont : englishTitleFont;
+            if (selectedFont == null)
+                return;
+            if (
+                text.font == selectedFont &&
+                text.fontSharedMaterial == selectedFont.material)
+            {
+                return;
+            }
+
+            text.font = selectedFont;
+            text.fontSharedMaterial = selectedFont.material;
+            text.SetAllDirty();
         }
 
         private void HandleContinue()
