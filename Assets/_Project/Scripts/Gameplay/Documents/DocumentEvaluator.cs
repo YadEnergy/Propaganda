@@ -31,6 +31,7 @@ namespace ProjectTruth.Gameplay
             int incorrectEdits = 0;
             int unnecessaryEdits = 0;
             int unnecessaryRedactions = 0;
+            int missedRequiredLoyaltyPenalty = 0;
             int editedSegments = 0;
             int originalSegments = 0;
 
@@ -82,6 +83,7 @@ namespace ProjectTruth.Gameplay
                     else if (state == DocumentSegmentEditState.Original)
                     {
                         missedEdits++;
+                        missedRequiredLoyaltyPenalty += rule.ViolationLoyaltyPenalty;
                     }
                     else
                     {
@@ -96,7 +98,8 @@ namespace ProjectTruth.Gameplay
             // restores the original outcome and repeated editing cannot farm points.
             int loyalty =
                 editedSegments * tuning.FinalEditedLoyaltyDelta +
-                originalSegments * tuning.FinalOriginalLoyaltyDelta;
+                originalSegments * tuning.FinalOriginalLoyaltyDelta -
+                missedRequiredLoyaltyPenalty;
             int trust =
                 editedSegments * tuning.FinalEditedTrustDelta +
                 originalSegments * tuning.FinalOriginalTrustDelta;
