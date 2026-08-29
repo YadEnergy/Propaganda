@@ -26,12 +26,29 @@ namespace ProjectTruth.Applications.Browser
 
         private Tween appearTween;
         private bool hasAppeared;
+        private bool staticLabelsDiscovered;
         private readonly List<(TMP_Text target, string fallback)> staticLabels = new();
 
         public PublishedPost Post { get; private set; }
 
         private void Awake()
         {
+            EnsureStaticLabelsDiscovered();
+        }
+
+        private void OnEnable()
+        {
+            EnsureStaticLabelsDiscovered();
+            if (Post != null)
+                RefreshLocalizedText();
+        }
+
+        private void EnsureStaticLabelsDiscovered()
+        {
+            if (staticLabelsDiscovered)
+                return;
+
+            staticLabelsDiscovered = true;
             foreach (TMP_Text target in GetComponentsInChildren<TMP_Text>(true))
             {
                 if (target == null || !IsPublicWebsiteLabel(target.text))
@@ -51,6 +68,7 @@ namespace ProjectTruth.Applications.Browser
 
         public void RefreshLocalizedText()
         {
+            EnsureStaticLabelsDiscovered();
             PublishedPost post = Post;
             headlineText.text = post == null ? string.Empty : post.Headline;
             bodyText.text = post == null ? string.Empty : post.Body;
