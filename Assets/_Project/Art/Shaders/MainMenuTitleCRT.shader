@@ -3,18 +3,18 @@ Shader "ProjectTruth/TextMeshPro/Main Menu Title CRT"
     Properties
     {
         _FaceColor ("Face Color", Color) = (1,1,1,1)
-        _FaceDilate ("Face Dilate", Range(-1,1)) = 0
+        _FaceDilate ("Face Dilate", Range(-1,1)) = 0.06
         _OutlineColor ("Outline Color", Color) = (0,0,0,1)
         _OutlineWidth ("Outline Thickness", Range(0,1)) = 0
         _OutlineSoftness ("Outline Softness", Range(0,1)) = 0
-        [HDR] _CRTTint ("CRT Tint", Color) = (0.88,0.96,0.86,1)
-        _GlowIntensity ("Glow Intensity", Range(0,2)) = 0.6
-        _GlowWidth ("Glow Width", Range(0,0.35)) = 0.1
-        _ScanlineStrength ("Scanline Strength", Range(0,0.5)) = 0.18
-        _ScanlineDensity ("Scanline Density", Range(1,12)) = 3
-        _FlickerStrength ("Flicker Strength", Range(0,0.15)) = 0.025
-        _NoiseStrength ("Noise Strength", Range(0,0.2)) = 0.045
-        _JitterStrength ("Jitter Strength", Range(0,1)) = 0.12
+        [HDR] _CRTTint ("CRT Tint", Color) = (0.92,1.04,0.92,1)
+        _GlowIntensity ("Glow Intensity", Range(0,2)) = 0.82
+        _GlowWidth ("Glow Width", Range(0,0.35)) = 0.14
+        _ScanlineStrength ("Scanline Strength", Range(0,0.5)) = 0.28
+        _ScanlineDensity ("Scanline Density", Range(1,12)) = 3.2
+        _FlickerStrength ("Flicker Strength", Range(0,0.15)) = 0.012
+        _NoiseStrength ("Noise Strength", Range(0,0.2)) = 0.035
+        _JitterStrength ("Jitter Strength", Range(0,1)) = 0.025
         _WeightNormal ("Weight Normal", Float) = 0
         _WeightBold ("Weight Bold", Float) = 0.75
         _ScaleRatioA ("Scale Ratio A", Float) = 1
