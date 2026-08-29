@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using ProjectTruth.Core;
+using ProjectTruth.Localization;
 using ProjectTruth.UI;
 using TMPro;
 using UnityEngine;
@@ -132,6 +133,7 @@ namespace ProjectTruth.Applications.Documents
                 documentsWindow.Opened += HandleWindowOpened;
                 documentsWindow.Closed += HandleWindowClosed;
             }
+            LocalizedContent.LocaleChanged += RefreshLocalizedPresentation;
         }
 
         private void Start()
@@ -155,6 +157,7 @@ namespace ProjectTruth.Applications.Documents
                 documentsWindow.Opened -= HandleWindowOpened;
                 documentsWindow.Closed -= HandleWindowClosed;
             }
+            LocalizedContent.LocaleChanged -= RefreshLocalizedPresentation;
             ResetToolSelection(false);
             KillTweens();
         }
@@ -282,8 +285,11 @@ namespace ProjectTruth.Applications.Documents
             {
                 listEmptyText.gameObject.SetActive(cards.Count == 0);
                 listEmptyText.text = gameSession != null && gameSession.DocumentsWorkUnlocked
-                    ? "NO DOCUMENTS ASSIGNED."
-                    : "DOCUMENT REVIEW IS NOT ACTIVE TODAY.";
+                    ? LocalizedContent.Get(
+                        "UI", "ui.documents.no_assigned", "NO DOCUMENTS ASSIGNED.")
+                    : LocalizedContent.Get(
+                        "UI", "ui.notebook.documents_inactive",
+                        "DOCUMENT REVIEW IS NOT ACTIVE TODAY.");
             }
             RefreshNotification();
         }
@@ -323,6 +329,23 @@ namespace ProjectTruth.Applications.Documents
             documentTextView.Display(activeDocument, HandleSegmentClicked);
             printButton.interactable = !activeDocument.Printed;
             Canvas.ForceUpdateCanvases();
+        }
+
+        private void RefreshLocalizedPresentation()
+        {
+            foreach (DocumentSheetCardView card in cards.Values)
+                card?.Refresh(false);
+            if (activeDocument != null)
+                RefreshEditor();
+            if (listEmptyText != null && listEmptyText.gameObject.activeSelf)
+            {
+                listEmptyText.text = gameSession != null && gameSession.DocumentsWorkUnlocked
+                    ? LocalizedContent.Get(
+                        "UI", "ui.documents.no_assigned", "NO DOCUMENTS ASSIGNED.")
+                    : LocalizedContent.Get(
+                        "UI", "ui.notebook.documents_inactive",
+                        "DOCUMENT REVIEW IS NOT ACTIVE TODAY.");
+            }
         }
 
         private void HandleSegmentClicked(int segmentIndex)

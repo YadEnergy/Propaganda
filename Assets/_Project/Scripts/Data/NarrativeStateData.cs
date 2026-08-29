@@ -1,4 +1,5 @@
 using System;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -24,12 +25,21 @@ namespace ProjectTruth.Data
 
         public int MinStrength => minStrength;
         public int MaxStrength => maxStrength;
-        public string DisplayText => displayText;
+        [NonSerialized] private string localizationKey;
+
+        public string DisplayText => string.IsNullOrEmpty(localizationKey)
+            ? displayText
+            : LocalizedContent.Get("Notebook", localizationKey, displayText);
         public bool VisibleInNotebook => visibleInNotebook;
         public int SupportingTrustModifier => supportingTrustModifier;
         public int ContradictingTrustModifier => contradictingTrustModifier;
         public int SupportingLoyaltyModifier => supportingLoyaltyModifier;
         public int ContradictingLoyaltyModifier => contradictingLoyaltyModifier;
+
+        internal void BindLocalizationContext(string narrativeId, int stateIndex)
+        {
+            localizationKey = $"narrative.{narrativeId}.state.{stateIndex + 1:00}";
+        }
 
         public NarrativeStateData()
         {

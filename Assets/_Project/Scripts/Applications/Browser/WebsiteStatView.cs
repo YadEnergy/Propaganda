@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using ProjectTruth.Localization;
 
 namespace ProjectTruth.Applications.Browser
 {
@@ -13,7 +14,8 @@ namespace ProjectTruth.Applications.Browser
 
         public void Display(int currentValue, int previousValue)
         {
-            valueText.text = $"{Mathf.Clamp(currentValue, 0, 100)}%";
+            valueText.text = LocalizedContent.Get(
+                "UI", "ui.value.percent", "{0}%", Mathf.Clamp(currentValue, 0, 100));
             upVisual.SetActive(currentValue > previousValue);
             downVisual.SetActive(currentValue < previousValue);
             neutralVisual.SetActive(currentValue == previousValue);

@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using ProjectTruth.Localization;
 
 namespace ProjectTruth.UI
 {
@@ -93,9 +94,13 @@ namespace ProjectTruth.UI
         }
 
         private void RequestReturnToMenu() =>
-            confirmationPopup.Show(progressWarning, () => ReturnToMainMenuConfirmed?.Invoke());
+            confirmationPopup.Show(
+                LocalizedContent.GetByEnglish(progressWarning),
+                () => ReturnToMainMenuConfirmed?.Invoke());
         private void RequestExitGame() =>
-            confirmationPopup.Show(quitWarning, () => ExitGameConfirmed?.Invoke());
+            confirmationPopup.Show(
+                LocalizedContent.GetByEnglish(quitWarning),
+                () => ExitGameConfirmed?.Invoke());
         private void SelectLanguage(UserLanguage value) { settings.SetLanguage(value); Refresh(); }
         private void HandleClosed() => modalBlocker.SetActive(false);
 
@@ -103,8 +108,10 @@ namespace ProjectTruth.UI
         {
             soundSlider.SetValueWithoutNotify(settings.SoundVolumeStep);
             musicSlider.SetValueWithoutNotify(settings.MusicVolumeStep);
-            soundPercentText.text = $"{settings.SoundVolumeStep * 20}%";
-            musicPercentText.text = $"{settings.MusicVolumeStep * 20}%";
+            soundPercentText.text = LocalizedContent.Get(
+                "UI", "ui.value.percent", "{0}%", settings.SoundVolumeStep * 20);
+            musicPercentText.text = LocalizedContent.Get(
+                "UI", "ui.value.percent", "{0}%", settings.MusicVolumeStep * 20);
             englishVisual.color = settings.Language == UserLanguage.English ? languageSelectedColor : languageNormalColor;
             russianVisual.color = settings.Language == UserLanguage.Russian ? languageSelectedColor : languageNormalColor;
             ukrainianVisual.color = settings.Language == UserLanguage.Ukrainian ? languageSelectedColor : languageNormalColor;

@@ -588,6 +588,7 @@ namespace ProjectTruth.Core
             PublishedPost post = new PublishedPost(
                 result.Headline,
                 result.Body,
+                result.PublishedChoices,
                 currentDayIndex,
                 GetNextPublicationOrderForCurrentDay(),
                 currentDay,

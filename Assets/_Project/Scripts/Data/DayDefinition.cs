@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -19,12 +20,14 @@ namespace ProjectTruth.Data
         [Header("Notebook Flavor")]
         [SerializeField, TextArea(3, 8)] private string personalNotebookEntry;
 
-        public string DisplayName => displayName;
+        public string DisplayName => LocalizedContent.Get(
+            "UI", $"day.{StableId}.display_name", displayName);
         public ReportPoolDefinition ReportPool => reportPool;
         public int ReportsToDraw => reportsToDraw;
         public int DocumentsToProcess => documentsToProcess;
         public IReadOnlyList<MailMessageData> StartOfDayMail => startOfDayMail;
-        public string PersonalNotebookEntry => personalNotebookEntry;
+        public string PersonalNotebookEntry => LocalizedContent.Get(
+            "Notebook", $"day.{StableId}.diary", personalNotebookEntry);
 
         protected override void OnValidate()
         {

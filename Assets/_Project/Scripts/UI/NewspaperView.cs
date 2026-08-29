@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -52,6 +53,7 @@ namespace ProjectTruth.UI
         private int preparedDayIndex = -1;
         private int resolvedCurrencyDayIndex = -1;
         private bool continueConsumed;
+        private TopNewsDefinition selectedTopNews;
 
         public bool IsVisible => canvasGroup != null && canvasGroup.alpha > 0.5f;
 
@@ -62,6 +64,16 @@ namespace ProjectTruth.UI
             ConfigureExpandedSidebar();
             ApplyResponsiveLayout();
             HideImmediate();
+        }
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshLocalizedPresentation;
+        }
+
+        private void OnDisable()
+        {
+            LocalizedContent.LocaleChanged -= RefreshLocalizedPresentation;
         }
 
         private void OnRectTransformDimensionsChange()
@@ -125,12 +137,18 @@ namespace ProjectTruth.UI
         private void BindHeader()
         {
             int dayNumber = gameSession.CurrentDayIndex + 1;
-            issueText.text = $"No. {60 + dayNumber}  ({2448 + dayNumber})";
+            issueText.text = LocalizedContent.Get(
+                "UI", "ui.newspaper.issue", "No. {0}  ({1})", 60 + dayNumber, 2448 + dayNumber);
             DateTime date = gameSession.Campaign.GetStartDateOrFallback().AddDays(gameSession.CurrentDayIndex);
-            dateText.text = date.ToString("dddd, d MMMM yyyy").ToUpperInvariant();
-            circulationText.text = $"CIRCULATION {72000 + dayNumber * 1100:N0} COPIES";
-            publicTrustText.text = $"{gameSession.PublicTrust}%";
-            ministryLoyaltyText.text = $"{gameSession.MinistryLoyalty}%";
+            dateText.text = LocalizedContent.Get(
+                "UI", "ui.date.newspaper", "{0:dddd, d MMMM yyyy}", date).ToUpperInvariant();
+            circulationText.text = LocalizedContent.Get(
+                "UI", "ui.newspaper.circulation", "CIRCULATION {0:N0} COPIES",
+                72000 + dayNumber * 1100);
+            publicTrustText.text = LocalizedContent.Get(
+                "UI", "ui.value.percent", "{0}%", gameSession.PublicTrust);
+            ministryLoyaltyText.text = LocalizedContent.Get(
+                "UI", "ui.value.percent", "{0}%", gameSession.MinistryLoyalty);
             ministryEmblem.preserveAspect = true;
         }
 
@@ -145,7 +163,45 @@ namespace ProjectTruth.UI
             int selectedIndex = random.Next(unusedTopNews.Count);
             TopNewsDefinition selected = unusedTopNews[selectedIndex];
             unusedTopNews.RemoveAt(selectedIndex);
+            selectedTopNews = selected;
             topNewsView.Bind(selected, placeholderSprite);
+        }
+
+        private void RefreshLocalizedPresentation()
+        {
+            if (!IsVisible || gameSession == null || contentDefinition == null)
+                return;
+
+            BindHeader();
+            if (selectedTopNews != null)
+                topNewsView.Bind(selectedTopNews, placeholderSprite);
+            RefreshCurrencyText();
+            BindWeather();
+            bottomSloganText.text = contentDefinition.BottomSlogan;
+        }
+
+        private void RefreshCurrencyText()
+        {
+            ResolveCurrencyRatesForCurrentDay();
+            int rowIndex = 0;
+            for (int index = 0; index < contentDefinition.Currencies.Count; index++)
+            {
+                CurrencyRateDefinition currency = contentDefinition.Currencies[index];
+                if (currency == null)
+                    continue;
+                if (rowIndex >= spawnedRows.Count ||
+                    spawnedRows[rowIndex] == null ||
+                    !spawnedRows[rowIndex].TryGetComponent(out NewspaperCurrencyRowView row))
+                {
+                    return;
+                }
+                row.Bind(
+                    currency.CurrencyName,
+                    currency.IconSprite == null ? placeholderSprite : currency.IconSprite,
+                    resolvedCurrencyRates[index],
+                    currency.GetBaseline(gameSession.CurrentDayIndex));
+                rowIndex++;
+            }
         }
 
         private void BindCurrency()

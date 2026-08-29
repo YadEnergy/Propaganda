@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -16,7 +17,8 @@ namespace ProjectTruth.Data
         public IReadOnlyList<ConditionDefinition> RequiredConditions => requiredConditions;
         public int PublicTrustDelta => publicTrustDelta;
         public int MinistryLoyaltyDelta => ministryLoyaltyDelta;
-        public string ConsequenceText => consequenceText;
+        public string ConsequenceText => LocalizedContent.Get(
+            "Reports", $"condition.{StableId}.consequence", consequenceText);
 
         protected override void OnValidate()
         {

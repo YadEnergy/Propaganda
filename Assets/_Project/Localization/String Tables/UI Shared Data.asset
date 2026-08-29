@@ -1,0 +1,780 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: b1000000000000000000000000000001
+  m_Entries:
+  - m_Id: 1
+    m_Key: ui.serialized.prefabs.applications.browserwindow..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2
+    m_Key: ui.serialized.prefabs.applications.browserwindow..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3
+    m_Key: ui.serialized.prefabs.applications.browserwindow..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4
+    m_Key: ui.serialized.prefabs.applications.browserwindow..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5
+    m_Key: ui.serialized.prefabs.applications.browserwindow..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6
+    m_Key: ui.serialized.prefabs.applications.browserwindow..006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7
+    m_Key: ui.serialized.prefabs.applications.browserwindow..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8
+    m_Key: ui.serialized.prefabs.applications.browserwindow..008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Key: ui.serialized.prefabs.applications.browserwindow..009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Key: ui.serialized.prefabs.applications.browserwindow..010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Key: ui.serialized.prefabs.applications.browserwindow..012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Key: ui.serialized.prefabs.applications.browserwindow..013
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Key: ui.serialized.prefabs.applications.browserwindow..014
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Key: ui.serialized.prefabs.applications.browserwindow..015
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Key: ui.serialized.prefabs.applications.browserwindow..016
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Key: ui.serialized.prefabs.applications.browserwindow..017
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17
+    m_Key: ui.serialized.prefabs.applications.browserwindow..018
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18
+    m_Key: ui.serialized.prefabs.applications.browserwindow..019
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19
+    m_Key: ui.serialized.prefabs.applications.browserwindow..020
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20
+    m_Key: ui.serialized.prefabs.applications.browserwindow..021
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21
+    m_Key: ui.serialized.prefabs.applications.browserwindow..022
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22
+    m_Key: ui.serialized.prefabs.applications.browserwindow..023
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23
+    m_Key: ui.serialized.prefabs.applications.browserwindow..024
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24
+    m_Key: ui.serialized.prefabs.applications.browserwindow..025
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25
+    m_Key: ui.serialized.prefabs.applications.browserwindow..026
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26
+    m_Key: ui.serialized.prefabs.applications.browserwindow..027
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27
+    m_Key: ui.serialized.prefabs.applications.browserwindow..028
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28
+    m_Key: ui.serialized.prefabs.applications.browserwindow..029
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29
+    m_Key: ui.serialized.prefabs.applications.browserwindow..030
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30
+    m_Key: ui.serialized.prefabs.applications.choiceoption..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31
+    m_Key: ui.serialized.prefabs.applications.choiceoption..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32
+    m_Key: ui.serialized.prefabs.applications.documentsheetcard..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33
+    m_Key: ui.serialized.prefabs.applications.documentsheetcard..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34
+    m_Key: ui.serialized.prefabs.applications.documentsheetcard..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35
+    m_Key: ui.serialized.prefabs.applications.documentsheetcard..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36
+    m_Key: ui.serialized.prefabs.applications.documentsheetcard..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37
+    m_Key: ui.serialized.prefabs.applications.documentswindow..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38
+    m_Key: ui.serialized.prefabs.applications.documentswindow..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39
+    m_Key: ui.serialized.prefabs.applications.documentswindow..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40
+    m_Key: ui.serialized.prefabs.applications.documentswindow..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41
+    m_Key: ui.serialized.prefabs.applications.documentswindow..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42
+    m_Key: ui.serialized.prefabs.applications.documentswindow..006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43
+    m_Key: ui.serialized.prefabs.applications.documentswindow..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44
+    m_Key: ui.serialized.prefabs.applications.documentswindow..008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45
+    m_Key: ui.serialized.prefabs.applications.documentswindow..009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46
+    m_Key: ui.serialized.prefabs.applications.documentswindow..010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47
+    m_Key: ui.serialized.prefabs.applications.documentswindow..011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48
+    m_Key: ui.serialized.prefabs.applications.documentswindow..012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49
+    m_Key: ui.serialized.prefabs.applications.documentswindow..013
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50
+    m_Key: ui.serialized.prefabs.applications.editorsection..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51
+    m_Key: ui.serialized.prefabs.applications.mailmessagelistitem..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52
+    m_Key: ui.serialized.prefabs.applications.mailmessagelistitem..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Key: ui.serialized.prefabs.applications.mailwindow..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 54
+    m_Key: ui.serialized.prefabs.applications.mailwindow..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55
+    m_Key: ui.serialized.prefabs.applications.mailwindow..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56
+    m_Key: ui.serialized.prefabs.applications.mailwindow..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 57
+    m_Key: ui.serialized.prefabs.applications.mailwindow..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58
+    m_Key: ui.serialized.prefabs.applications.mailwindow..006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59
+    m_Key: ui.serialized.prefabs.applications.mailwindow..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60
+    m_Key: ui.serialized.prefabs.applications.mailwindow..008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61
+    m_Key: ui.serialized.prefabs.applications.mailwindow..009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62
+    m_Key: ui.serialized.prefabs.applications.mailwindow..010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63
+    m_Key: ui.serialized.prefabs.applications.narrativeitem..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64
+    m_Key: ui.serialized.prefabs.applications.narrativeitem..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71
+    m_Key: ui.serialized.prefabs.applications.notebookwindow..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72
+    m_Key: ui.serialized.prefabs.applications.postcard..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73
+    m_Key: ui.serialized.prefabs.applications.postcard..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 74
+    m_Key: ui.serialized.prefabs.applications.postcard..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75
+    m_Key: ui.serialized.prefabs.applications.postcard..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76
+    m_Key: ui.serialized.prefabs.applications.postcard..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77
+    m_Key: ui.serialized.prefabs.applications.postcard..009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78
+    m_Key: ui.serialized.prefabs.applications.postcard..011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79
+    m_Key: ui.serialized.prefabs.applications.postcard..012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80
+    m_Key: ui.serialized.prefabs.newspaper.calltoactionblock..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81
+    m_Key: ui.serialized.prefabs.newspaper.calltoactionblock..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 82
+    m_Key: ui.serialized.prefabs.newspaper.currencyrow..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83
+    m_Key: ui.serialized.prefabs.newspaper.currencyrow..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 84
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 85
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 86
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 87
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 91
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 92
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 93
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..013
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..014
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96
+    m_Key: ui.serialized.prefabs.newspaper.newspaperview..015
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 100
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103
+    m_Key: ui.serialized.prefabs.newspaper.playerarticleblock..007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104
+    m_Key: ui.serialized.prefabs.newspaper.topnewsblock..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105
+    m_Key: ui.serialized.prefabs.newspaper.topnewsblock..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106
+    m_Key: ui.serialized.prefabs.newspaper.topnewsblock..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107
+    m_Key: ui.serialized.prefabs.newspaper.topnewsblock..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108
+    m_Key: ui.serialized.prefabs.newspaper.weatherblock..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 109
+    m_Key: ui.serialized.prefabs.newspaper.weatherblock..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110
+    m_Key: ui.serialized.prefabs.newspaper.weatherblock..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111
+    m_Key: ui.serialized.prefabs.newspaper.weatherblock..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 112
+    m_Key: ui.serialized.prefabs.ui.appwindow..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 113
+    m_Key: ui.serialized.prefabs.ui.appwindow..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 114
+    m_Key: ui.serialized.prefabs.ui.appwindow..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115
+    m_Key: ui.serialized.prefabs.ui.bottomsystembar..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 116
+    m_Key: ui.serialized.prefabs.ui.bottomsystembar..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117
+    m_Key: ui.serialized.prefabs.ui.confirmationpopup..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118
+    m_Key: ui.serialized.prefabs.ui.confirmationpopup..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119
+    m_Key: ui.serialized.prefabs.ui.confirmationpopup..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 120
+    m_Key: ui.serialized.prefabs.ui.confirmationpopup..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121
+    m_Key: ui.serialized.prefabs.ui.desktopappicon..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 122
+    m_Key: ui.serialized.prefabs.ui.mainmenu..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 123
+    m_Key: ui.serialized.prefabs.ui.mainmenu..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 124
+    m_Key: ui.serialized.prefabs.ui.settingsdesktopicon..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 125
+    m_Key: ui.serialized.prefabs.ui.settingsdesktopicon..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 126
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 130
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 131
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 132
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 133
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135
+    m_Key: ui.serialized.prefabs.ui.settingsoverlay..012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 136
+    m_Key: ui.serialized.prefabs.ui.tutorialoverlay..002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 137
+    m_Key: ui.serialized.prefabs.ui.tutorialoverlay..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 138
+    m_Key: ui.serialized.scenes.maingame..003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139
+    m_Key: day.75d5184b51224e99b280dff3419e19a6.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140
+    m_Key: day.2f3cd5aaed1e4958a2dbcd0d39eb6e17.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141
+    m_Key: day.036643bea5b74c15b9663c6bc7d4d7ad.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 142
+    m_Key: day.37e465a8ca6e42c997b6dca8892f1fb6.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 143
+    m_Key: day.d92163191442407fa23c2d6387243858.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 144
+    m_Key: day.710afd4a78e74cf6851a2c053ca0908d.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 145
+    m_Key: day.74ef64f5228947a388870a5a979dd081.display_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 146
+    m_Key: ui.day.format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 147
+    m_Key: ui.report.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148
+    m_Key: ui.documents.remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149
+    m_Key: ui.settings.progress_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 150
+    m_Key: ui.settings.quit_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 151
+    m_Key: ui.notification.mail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152
+    m_Key: ui.notification.notebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 153
+    m_Key: ui.browser.complete_sections
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154
+    m_Key: ui.browser.no_report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 155
+    m_Key: ui.newspaper.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 156
+    m_Key: ui.newspaper.article_label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 157
+    m_Key: ui.newspaper.public_trust_result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 158
+    m_Key: ui.newspaper.ministry_loyalty_result
+    m_Metadata:
+      m_Items: []
+  - m_Id: 159
+    m_Key: ui.newspaper.directive_violated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 160
+    m_Key: ui.newspaper.issue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 161
+    m_Key: ui.newspaper.circulation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 162
+    m_Key: ui.value.percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 163
+    m_Key: ui.browser.ministry_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 164
+    m_Key: ui.browser.country_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165
+    m_Key: ui.browser.internal_report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166
+    m_Key: ui.browser.date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 167
+    m_Key: ui.browser.report_number
+    m_Metadata:
+      m_Items: []
+  - m_Id: 168
+    m_Key: ui.browser.classification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169
+    m_Key: ui.browser.classification_stamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170
+    m_Key: ui.browser.invalid_section
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171
+    m_Key: ui.notebook.day_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 172
+    m_Key: ui.notebook.documents_inactive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 173
+    m_Key: ui.notebook.restricted_policy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174
+    m_Key: ui.notebook.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175
+    m_Key: ui.date.desktop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 176
+    m_Key: ui.date.newspaper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 177
+    m_Key: ui.mail.language_restrictions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 178
+    m_Key: ui.mail.compliance_required
+    m_Metadata:
+      m_Items: []
+  - m_Id: 179
+    m_Key: ui.notebook.no_directives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180
+    m_Key: ui.notebook.unread_policy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 181
+    m_Key: ui.documents.no_assigned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182
+    m_Key: ui.documents.status.printed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183
+    m_Key: ui.documents.status.editing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 184
+    m_Key: ui.documents.status.unreviewed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 185
+    m_Key: ui.newspaper.untitled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 186
+    m_Key: ui.browser.classified
+    m_Metadata:
+      m_Items: []
+  - m_Id: 187
+    m_Key: ui.value.signed_percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 188
+    m_Key: ui.date.report
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 0
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1767225600000

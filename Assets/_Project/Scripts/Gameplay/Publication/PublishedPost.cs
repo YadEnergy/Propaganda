@@ -18,9 +18,12 @@ namespace ProjectTruth.Gameplay
         [SerializeField] private int commentsCount;
         [SerializeField] private int sharesCount;
         [SerializeField] private List<string> consequences = new List<string>();
+        [SerializeField] private List<ChoiceData> publishedChoices = new List<ChoiceData>();
+        [SerializeField] private List<ConditionCombinationDefinition> consequenceSources =
+            new List<ConditionCombinationDefinition>();
 
-        public string Headline => headline;
-        public string Body => body;
+        public string Headline => BuildLocalizedPublication(PublicationOutputRole.Headline, headline);
+        public string Body => BuildLocalizedPublication(PublicationOutputRole.Body, body);
         public int DayIndex => dayIndex;
         public int PublicationOrder => publicationOrder;
         public DayDefinition Day => day;
@@ -28,11 +31,24 @@ namespace ProjectTruth.Gameplay
         public int LikesCount => likesCount;
         public int CommentsCount => commentsCount;
         public int SharesCount => sharesCount;
-        public IReadOnlyList<string> Consequences => consequences;
+        public IReadOnlyList<string> Consequences
+        {
+            get
+            {
+                if (consequenceSources.Count == 0)
+                    return consequences;
+                List<string> localized = new List<string>(consequenceSources.Count);
+                foreach (ConditionCombinationDefinition source in consequenceSources)
+                    if (source != null && !string.IsNullOrWhiteSpace(source.ConsequenceText))
+                        localized.Add(source.ConsequenceText);
+                return localized;
+            }
+        }
 
         public PublishedPost(
             string headline,
             string body,
+            IEnumerable<ChoiceData> publishedChoices,
             int dayIndex,
             int publicationOrder,
             DayDefinition day,
@@ -43,6 +59,8 @@ namespace ProjectTruth.Gameplay
         {
             this.headline = headline;
             this.body = body;
+            if (publishedChoices != null)
+                this.publishedChoices.AddRange(publishedChoices);
             this.dayIndex = dayIndex;
             this.publicationOrder = publicationOrder;
             this.day = day;
@@ -54,11 +72,31 @@ namespace ProjectTruth.Gameplay
                     if (consequence != null && !string.IsNullOrWhiteSpace(consequence.ConsequenceText))
                     {
                         consequences.Add(consequence.ConsequenceText);
+                        if (consequence.Source != null)
+                            consequenceSources.Add(consequence.Source);
                     }
                 }
             }
 
             GenerateReactionCounts(publicTrustDelta, ministryLoyaltyDelta);
+        }
+
+        private string BuildLocalizedPublication(PublicationOutputRole role, string fallback)
+        {
+            if (sourceReport == null || publishedChoices.Count != sourceReport.Sections.Count)
+                return fallback;
+
+            List<string> fragments = new List<string>();
+            for (int index = 0; index < sourceReport.Sections.Count; index++)
+            {
+                EditorSectionData section = sourceReport.Sections[index];
+                ChoiceData choice = publishedChoices[index];
+                if (section == null || choice == null || section.OutputRole != role ||
+                    string.IsNullOrWhiteSpace(choice.PublicationText))
+                    continue;
+                fragments.Add(choice.PublicationText);
+            }
+            return fragments.Count == 0 ? fallback : string.Join(" ", fragments);
         }
 
         private void GenerateReactionCounts(int publicTrustDelta, int ministryLoyaltyDelta)

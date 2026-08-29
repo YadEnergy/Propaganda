@@ -61,8 +61,8 @@ namespace ProjectTruth.Gameplay
                         (rule.RuleType == LanguageRuleType.Replace &&
                             state == DocumentSegmentEditState.Replaced &&
                             string.Equals(
-                                segment.PencilAlternativeText?.Trim(),
-                                rule.ReplacementText?.Trim(),
+                                segment.RawPencilAlternativeText?.Trim(),
+                                rule.RawReplacementText?.Trim(),
                                 System.StringComparison.Ordinal)) ||
                         (rule.RuleType == LanguageRuleType.Redact &&
                             state == DocumentSegmentEditState.Redacted);

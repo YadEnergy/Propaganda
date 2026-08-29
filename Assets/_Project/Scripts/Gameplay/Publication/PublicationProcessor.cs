@@ -227,6 +227,7 @@ namespace ProjectTruth.Gameplay
                 sourceReportIndex,
                 headline,
                 string.Join(" ", bodyFragments),
+                orderedChoices,
                 (int)baseTrust,
                 (int)baseLoyalty,
                 (int)narrativeTrustModifier,

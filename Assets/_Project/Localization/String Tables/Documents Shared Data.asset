@@ -1,0 +1,2156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Documents Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: Documents
+  m_TableCollectionNameGuidString: f1000000000000000000000000000001
+  m_Entries:
+  - m_Id: 1
+    m_Key: document.phase13_document_01.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2
+    m_Key: document.phase13_document_01.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3
+    m_Key: document.phase13_document_01.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4
+    m_Key: document.phase13_document_01.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5
+    m_Key: document.phase13_document_01.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6
+    m_Key: document.phase13_document_01.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7
+    m_Key: document.phase13_document_01.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8
+    m_Key: document.phase13_document_01.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Key: document.phase13_document_01.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Key: document.phase13_document_01.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Key: document.phase13_document_01.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Key: document.phase13_document_01.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Key: document.phase13_document_01.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Key: document.phase13_document_01.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Key: document.phase13_document_01.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Key: document.phase13_document_01.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17
+    m_Key: document.phase13_document_01.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18
+    m_Key: document.phase13_document_01.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19
+    m_Key: document.phase13_document_01.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20
+    m_Key: document.phase13_document_01.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21
+    m_Key: document.phase13_document_01.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22
+    m_Key: document.phase13_document_01.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23
+    m_Key: document.phase13_document_01.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24
+    m_Key: document.phase13_document_01.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25
+    m_Key: document.phase13_document_01.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26
+    m_Key: document.phase13_document_02.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27
+    m_Key: document.phase13_document_02.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28
+    m_Key: document.phase13_document_02.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29
+    m_Key: document.phase13_document_02.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30
+    m_Key: document.phase13_document_02.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31
+    m_Key: document.phase13_document_02.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32
+    m_Key: document.phase13_document_02.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33
+    m_Key: document.phase13_document_02.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34
+    m_Key: document.phase13_document_02.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35
+    m_Key: document.phase13_document_02.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36
+    m_Key: document.phase13_document_02.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37
+    m_Key: document.phase13_document_02.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38
+    m_Key: document.phase13_document_02.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39
+    m_Key: document.phase13_document_02.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40
+    m_Key: document.phase13_document_02.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41
+    m_Key: document.phase13_document_02.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42
+    m_Key: document.phase13_document_02.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43
+    m_Key: document.phase13_document_02.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44
+    m_Key: document.phase13_document_02.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45
+    m_Key: document.phase13_document_02.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46
+    m_Key: document.phase13_document_02.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47
+    m_Key: document.phase13_document_02.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48
+    m_Key: document.phase13_document_02.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49
+    m_Key: document.phase13_document_02.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50
+    m_Key: document.phase13_document_02.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51
+    m_Key: document.phase13_document_02.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52
+    m_Key: document.phase13_document_02.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Key: document.phase13_document_02.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 54
+    m_Key: document.phase13_document_02.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55
+    m_Key: document.phase13_document_03.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56
+    m_Key: document.phase13_document_03.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 57
+    m_Key: document.phase13_document_03.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58
+    m_Key: document.phase13_document_03.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59
+    m_Key: document.phase13_document_03.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60
+    m_Key: document.phase13_document_03.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61
+    m_Key: document.phase13_document_03.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62
+    m_Key: document.phase13_document_03.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63
+    m_Key: document.phase13_document_03.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64
+    m_Key: document.phase13_document_03.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65
+    m_Key: document.phase13_document_03.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66
+    m_Key: document.phase13_document_03.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67
+    m_Key: document.phase13_document_03.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68
+    m_Key: document.phase13_document_03.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69
+    m_Key: document.phase13_document_03.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70
+    m_Key: document.phase13_document_03.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71
+    m_Key: document.phase13_document_03.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72
+    m_Key: document.phase13_document_03.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73
+    m_Key: document.phase13_document_03.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 74
+    m_Key: document.phase13_document_03.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75
+    m_Key: document.phase13_document_03.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76
+    m_Key: document.phase13_document_03.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77
+    m_Key: document.phase13_document_03.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78
+    m_Key: document.phase13_document_03.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79
+    m_Key: document.phase13_document_03.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80
+    m_Key: document.phase13_document_03.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81
+    m_Key: document.phase13_document_03.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 82
+    m_Key: document.phase13_document_03.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83
+    m_Key: document.phase13_document_03.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 84
+    m_Key: document.phase13_document_04.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 85
+    m_Key: document.phase13_document_04.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 86
+    m_Key: document.phase13_document_04.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 87
+    m_Key: document.phase13_document_04.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88
+    m_Key: document.phase13_document_04.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89
+    m_Key: document.phase13_document_04.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90
+    m_Key: document.phase13_document_04.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 91
+    m_Key: document.phase13_document_04.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 92
+    m_Key: document.phase13_document_04.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 93
+    m_Key: document.phase13_document_04.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94
+    m_Key: document.phase13_document_04.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95
+    m_Key: document.phase13_document_04.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96
+    m_Key: document.phase13_document_04.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97
+    m_Key: document.phase13_document_04.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98
+    m_Key: document.phase13_document_04.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99
+    m_Key: document.phase13_document_04.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 100
+    m_Key: document.phase13_document_04.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101
+    m_Key: document.phase13_document_04.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102
+    m_Key: document.phase13_document_04.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103
+    m_Key: document.phase13_document_04.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104
+    m_Key: document.phase13_document_04.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 105
+    m_Key: document.phase13_document_04.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106
+    m_Key: document.phase13_document_04.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107
+    m_Key: document.phase13_document_04.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108
+    m_Key: document.phase13_document_04.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 109
+    m_Key: document.phase13_document_05.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 110
+    m_Key: document.phase13_document_05.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 111
+    m_Key: document.phase13_document_05.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 112
+    m_Key: document.phase13_document_05.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 113
+    m_Key: document.phase13_document_05.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 114
+    m_Key: document.phase13_document_05.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 115
+    m_Key: document.phase13_document_05.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 116
+    m_Key: document.phase13_document_05.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117
+    m_Key: document.phase13_document_05.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118
+    m_Key: document.phase13_document_05.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119
+    m_Key: document.phase13_document_05.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 120
+    m_Key: document.phase13_document_05.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121
+    m_Key: document.phase13_document_05.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 122
+    m_Key: document.phase13_document_05.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 123
+    m_Key: document.phase13_document_05.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 124
+    m_Key: document.phase13_document_05.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 125
+    m_Key: document.phase13_document_05.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 126
+    m_Key: document.phase13_document_05.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127
+    m_Key: document.phase13_document_05.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128
+    m_Key: document.phase13_document_05.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129
+    m_Key: document.phase13_document_05.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 130
+    m_Key: document.phase13_document_05.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 131
+    m_Key: document.phase13_document_05.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 132
+    m_Key: document.phase13_document_05.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 133
+    m_Key: document.phase13_document_05.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134
+    m_Key: document.phase13_document_06.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135
+    m_Key: document.phase13_document_06.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 136
+    m_Key: document.phase13_document_06.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 137
+    m_Key: document.phase13_document_06.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 138
+    m_Key: document.phase13_document_06.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139
+    m_Key: document.phase13_document_06.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140
+    m_Key: document.phase13_document_06.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141
+    m_Key: document.phase13_document_06.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 142
+    m_Key: document.phase13_document_06.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 143
+    m_Key: document.phase13_document_06.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 144
+    m_Key: document.phase13_document_06.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 145
+    m_Key: document.phase13_document_06.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 146
+    m_Key: document.phase13_document_06.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 147
+    m_Key: document.phase13_document_06.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 148
+    m_Key: document.phase13_document_06.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149
+    m_Key: document.phase13_document_06.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 150
+    m_Key: document.phase13_document_06.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 151
+    m_Key: document.phase13_document_06.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152
+    m_Key: document.phase13_document_06.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 153
+    m_Key: document.phase13_document_06.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 154
+    m_Key: document.phase13_document_06.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 155
+    m_Key: document.phase13_document_06.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 156
+    m_Key: document.phase13_document_06.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 157
+    m_Key: document.phase13_document_06.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 158
+    m_Key: document.phase13_document_06.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 159
+    m_Key: document.phase13_document_07.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 160
+    m_Key: document.phase13_document_07.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 161
+    m_Key: document.phase13_document_07.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 162
+    m_Key: document.phase13_document_07.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 163
+    m_Key: document.phase13_document_07.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 164
+    m_Key: document.phase13_document_07.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 165
+    m_Key: document.phase13_document_07.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 166
+    m_Key: document.phase13_document_07.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 167
+    m_Key: document.phase13_document_07.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 168
+    m_Key: document.phase13_document_07.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169
+    m_Key: document.phase13_document_07.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170
+    m_Key: document.phase13_document_07.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171
+    m_Key: document.phase13_document_07.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 172
+    m_Key: document.phase13_document_07.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 173
+    m_Key: document.phase13_document_07.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 174
+    m_Key: document.phase13_document_07.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175
+    m_Key: document.phase13_document_07.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 176
+    m_Key: document.phase13_document_07.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 177
+    m_Key: document.phase13_document_07.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 178
+    m_Key: document.phase13_document_07.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 179
+    m_Key: document.phase13_document_07.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180
+    m_Key: document.phase13_document_07.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 181
+    m_Key: document.phase13_document_07.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182
+    m_Key: document.phase13_document_07.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 183
+    m_Key: document.phase13_document_07.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 184
+    m_Key: document.phase13_document_07.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 185
+    m_Key: document.phase13_document_07.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 186
+    m_Key: document.phase13_document_07.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 187
+    m_Key: document.phase13_document_07.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 188
+    m_Key: document.phase13_document_08.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189
+    m_Key: document.phase13_document_08.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 190
+    m_Key: document.phase13_document_08.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 191
+    m_Key: document.phase13_document_08.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 192
+    m_Key: document.phase13_document_08.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 193
+    m_Key: document.phase13_document_08.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 194
+    m_Key: document.phase13_document_08.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195
+    m_Key: document.phase13_document_08.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 196
+    m_Key: document.phase13_document_08.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197
+    m_Key: document.phase13_document_08.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 198
+    m_Key: document.phase13_document_08.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 199
+    m_Key: document.phase13_document_08.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 200
+    m_Key: document.phase13_document_08.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201
+    m_Key: document.phase13_document_08.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202
+    m_Key: document.phase13_document_08.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203
+    m_Key: document.phase13_document_08.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 204
+    m_Key: document.phase13_document_08.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 205
+    m_Key: document.phase13_document_08.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 206
+    m_Key: document.phase13_document_08.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207
+    m_Key: document.phase13_document_08.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 208
+    m_Key: document.phase13_document_08.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 209
+    m_Key: document.phase13_document_08.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 210
+    m_Key: document.phase13_document_08.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 211
+    m_Key: document.phase13_document_08.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212
+    m_Key: document.phase13_document_08.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 213
+    m_Key: document.phase13_document_08.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 214
+    m_Key: document.phase13_document_08.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 215
+    m_Key: document.phase13_document_08.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 216
+    m_Key: document.phase13_document_08.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 217
+    m_Key: document.phase13_document_09.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218
+    m_Key: document.phase13_document_09.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 219
+    m_Key: document.phase13_document_09.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 220
+    m_Key: document.phase13_document_09.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 221
+    m_Key: document.phase13_document_09.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 222
+    m_Key: document.phase13_document_09.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 223
+    m_Key: document.phase13_document_09.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224
+    m_Key: document.phase13_document_09.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 225
+    m_Key: document.phase13_document_09.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 226
+    m_Key: document.phase13_document_09.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 227
+    m_Key: document.phase13_document_09.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 228
+    m_Key: document.phase13_document_09.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 229
+    m_Key: document.phase13_document_09.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 230
+    m_Key: document.phase13_document_09.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 231
+    m_Key: document.phase13_document_09.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 232
+    m_Key: document.phase13_document_09.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 233
+    m_Key: document.phase13_document_09.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 234
+    m_Key: document.phase13_document_09.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235
+    m_Key: document.phase13_document_09.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 236
+    m_Key: document.phase13_document_09.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 237
+    m_Key: document.phase13_document_09.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 238
+    m_Key: document.phase13_document_09.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 239
+    m_Key: document.phase13_document_09.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 240
+    m_Key: document.phase13_document_09.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 241
+    m_Key: document.phase13_document_09.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 242
+    m_Key: document.phase13_document_10.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 243
+    m_Key: document.phase13_document_10.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 244
+    m_Key: document.phase13_document_10.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 245
+    m_Key: document.phase13_document_10.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 246
+    m_Key: document.phase13_document_10.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 247
+    m_Key: document.phase13_document_10.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 248
+    m_Key: document.phase13_document_10.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 249
+    m_Key: document.phase13_document_10.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 250
+    m_Key: document.phase13_document_10.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 251
+    m_Key: document.phase13_document_10.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 252
+    m_Key: document.phase13_document_10.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253
+    m_Key: document.phase13_document_10.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 254
+    m_Key: document.phase13_document_10.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 255
+    m_Key: document.phase13_document_10.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256
+    m_Key: document.phase13_document_10.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 257
+    m_Key: document.phase13_document_10.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 258
+    m_Key: document.phase13_document_10.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 259
+    m_Key: document.phase13_document_10.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 260
+    m_Key: document.phase13_document_10.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 261
+    m_Key: document.phase13_document_10.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 262
+    m_Key: document.phase13_document_10.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 263
+    m_Key: document.phase13_document_10.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 264
+    m_Key: document.phase13_document_10.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 265
+    m_Key: document.phase13_document_10.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 266
+    m_Key: document.phase13_document_10.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 267
+    m_Key: document.phase13_document_11.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 268
+    m_Key: document.phase13_document_11.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269
+    m_Key: document.phase13_document_11.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270
+    m_Key: document.phase13_document_11.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271
+    m_Key: document.phase13_document_11.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272
+    m_Key: document.phase13_document_11.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 273
+    m_Key: document.phase13_document_11.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 274
+    m_Key: document.phase13_document_11.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 275
+    m_Key: document.phase13_document_11.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 276
+    m_Key: document.phase13_document_11.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 277
+    m_Key: document.phase13_document_11.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 278
+    m_Key: document.phase13_document_11.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279
+    m_Key: document.phase13_document_11.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280
+    m_Key: document.phase13_document_11.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 281
+    m_Key: document.phase13_document_11.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 282
+    m_Key: document.phase13_document_11.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 283
+    m_Key: document.phase13_document_11.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 284
+    m_Key: document.phase13_document_11.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285
+    m_Key: document.phase13_document_11.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 286
+    m_Key: document.phase13_document_11.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 287
+    m_Key: document.phase13_document_11.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 288
+    m_Key: document.phase13_document_11.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 289
+    m_Key: document.phase13_document_11.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 290
+    m_Key: document.phase13_document_11.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 291
+    m_Key: document.phase13_document_11.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 292
+    m_Key: document.phase13_document_12.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 293
+    m_Key: document.phase13_document_12.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 294
+    m_Key: document.phase13_document_12.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 295
+    m_Key: document.phase13_document_12.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 296
+    m_Key: document.phase13_document_12.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297
+    m_Key: document.phase13_document_12.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298
+    m_Key: document.phase13_document_12.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 299
+    m_Key: document.phase13_document_12.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 300
+    m_Key: document.phase13_document_12.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301
+    m_Key: document.phase13_document_12.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302
+    m_Key: document.phase13_document_12.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 303
+    m_Key: document.phase13_document_12.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 304
+    m_Key: document.phase13_document_12.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 305
+    m_Key: document.phase13_document_12.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 306
+    m_Key: document.phase13_document_12.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 307
+    m_Key: document.phase13_document_12.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 308
+    m_Key: document.phase13_document_12.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 309
+    m_Key: document.phase13_document_12.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 310
+    m_Key: document.phase13_document_12.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 311
+    m_Key: document.phase13_document_12.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312
+    m_Key: document.phase13_document_12.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313
+    m_Key: document.phase13_document_12.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 314
+    m_Key: document.phase13_document_12.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 315
+    m_Key: document.phase13_document_12.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 316
+    m_Key: document.phase13_document_12.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 317
+    m_Key: document.phase13_document_12.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 318
+    m_Key: document.phase13_document_12.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319
+    m_Key: document.phase13_document_12.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 320
+    m_Key: document.phase13_document_12.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 321
+    m_Key: document.phase13_document_13.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 322
+    m_Key: document.phase13_document_13.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 323
+    m_Key: document.phase13_document_13.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 324
+    m_Key: document.phase13_document_13.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 325
+    m_Key: document.phase13_document_13.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 326
+    m_Key: document.phase13_document_13.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327
+    m_Key: document.phase13_document_13.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328
+    m_Key: document.phase13_document_13.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 329
+    m_Key: document.phase13_document_13.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 330
+    m_Key: document.phase13_document_13.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 331
+    m_Key: document.phase13_document_13.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332
+    m_Key: document.phase13_document_13.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 333
+    m_Key: document.phase13_document_13.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 334
+    m_Key: document.phase13_document_13.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 335
+    m_Key: document.phase13_document_13.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 336
+    m_Key: document.phase13_document_13.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 337
+    m_Key: document.phase13_document_13.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 338
+    m_Key: document.phase13_document_13.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339
+    m_Key: document.phase13_document_13.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 340
+    m_Key: document.phase13_document_13.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 341
+    m_Key: document.phase13_document_13.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 342
+    m_Key: document.phase13_document_13.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 343
+    m_Key: document.phase13_document_13.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 344
+    m_Key: document.phase13_document_13.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 345
+    m_Key: document.phase13_document_13.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 346
+    m_Key: document.phase13_document_13.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 347
+    m_Key: document.phase13_document_13.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348
+    m_Key: document.phase13_document_13.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349
+    m_Key: document.phase13_document_13.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 350
+    m_Key: document.phase13_document_14.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 351
+    m_Key: document.phase13_document_14.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 352
+    m_Key: document.phase13_document_14.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 353
+    m_Key: document.phase13_document_14.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 354
+    m_Key: document.phase13_document_14.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 355
+    m_Key: document.phase13_document_14.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 356
+    m_Key: document.phase13_document_14.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 357
+    m_Key: document.phase13_document_14.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 358
+    m_Key: document.phase13_document_14.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 359
+    m_Key: document.phase13_document_14.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 360
+    m_Key: document.phase13_document_14.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 361
+    m_Key: document.phase13_document_14.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 362
+    m_Key: document.phase13_document_14.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363
+    m_Key: document.phase13_document_14.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 364
+    m_Key: document.phase13_document_14.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 365
+    m_Key: document.phase13_document_14.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 366
+    m_Key: document.phase13_document_14.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 367
+    m_Key: document.phase13_document_14.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 368
+    m_Key: document.phase13_document_14.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 369
+    m_Key: document.phase13_document_14.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 370
+    m_Key: document.phase13_document_14.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 371
+    m_Key: document.phase13_document_14.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 372
+    m_Key: document.phase13_document_14.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 373
+    m_Key: document.phase13_document_14.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 374
+    m_Key: document.phase13_document_14.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 375
+    m_Key: document.phase13_document_15.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 376
+    m_Key: document.phase13_document_15.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377
+    m_Key: document.phase13_document_15.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378
+    m_Key: document.phase13_document_15.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 379
+    m_Key: document.phase13_document_15.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380
+    m_Key: document.phase13_document_15.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 381
+    m_Key: document.phase13_document_15.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382
+    m_Key: document.phase13_document_15.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 383
+    m_Key: document.phase13_document_15.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384
+    m_Key: document.phase13_document_15.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 385
+    m_Key: document.phase13_document_15.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 386
+    m_Key: document.phase13_document_15.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 387
+    m_Key: document.phase13_document_15.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 388
+    m_Key: document.phase13_document_15.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 389
+    m_Key: document.phase13_document_15.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 390
+    m_Key: document.phase13_document_15.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 391
+    m_Key: document.phase13_document_15.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 392
+    m_Key: document.phase13_document_15.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 393
+    m_Key: document.phase13_document_15.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 394
+    m_Key: document.phase13_document_15.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 395
+    m_Key: document.phase13_document_15.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 396
+    m_Key: document.phase13_document_15.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397
+    m_Key: document.phase13_document_15.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 398
+    m_Key: document.phase13_document_15.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 399
+    m_Key: document.phase13_document_15.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 400
+    m_Key: document.phase13_document_16.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 401
+    m_Key: document.phase13_document_16.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 402
+    m_Key: document.phase13_document_16.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 403
+    m_Key: document.phase13_document_16.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 404
+    m_Key: document.phase13_document_16.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 405
+    m_Key: document.phase13_document_16.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406
+    m_Key: document.phase13_document_16.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407
+    m_Key: document.phase13_document_16.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 408
+    m_Key: document.phase13_document_16.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 409
+    m_Key: document.phase13_document_16.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410
+    m_Key: document.phase13_document_16.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 411
+    m_Key: document.phase13_document_16.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 412
+    m_Key: document.phase13_document_16.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 413
+    m_Key: document.phase13_document_16.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 414
+    m_Key: document.phase13_document_16.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 415
+    m_Key: document.phase13_document_16.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 416
+    m_Key: document.phase13_document_16.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 417
+    m_Key: document.phase13_document_16.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 418
+    m_Key: document.phase13_document_16.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 419
+    m_Key: document.phase13_document_16.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 420
+    m_Key: document.phase13_document_16.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 421
+    m_Key: document.phase13_document_16.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 422
+    m_Key: document.phase13_document_16.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 423
+    m_Key: document.phase13_document_16.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 424
+    m_Key: document.phase13_document_16.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 425
+    m_Key: document.phase13_document_17.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 426
+    m_Key: document.phase13_document_17.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 427
+    m_Key: document.phase13_document_17.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 428
+    m_Key: document.phase13_document_17.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 429
+    m_Key: document.phase13_document_17.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 430
+    m_Key: document.phase13_document_17.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 431
+    m_Key: document.phase13_document_17.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 432
+    m_Key: document.phase13_document_17.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 433
+    m_Key: document.phase13_document_17.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 434
+    m_Key: document.phase13_document_17.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 435
+    m_Key: document.phase13_document_17.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 436
+    m_Key: document.phase13_document_17.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 437
+    m_Key: document.phase13_document_17.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 438
+    m_Key: document.phase13_document_17.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 439
+    m_Key: document.phase13_document_17.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 440
+    m_Key: document.phase13_document_17.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 441
+    m_Key: document.phase13_document_17.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 442
+    m_Key: document.phase13_document_17.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 443
+    m_Key: document.phase13_document_17.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 444
+    m_Key: document.phase13_document_17.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 445
+    m_Key: document.phase13_document_17.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 446
+    m_Key: document.phase13_document_17.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 447
+    m_Key: document.phase13_document_17.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 448
+    m_Key: document.phase13_document_17.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 449
+    m_Key: document.phase13_document_17.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 450
+    m_Key: document.phase13_document_17.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 451
+    m_Key: document.phase13_document_17.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 452
+    m_Key: document.phase13_document_17.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 453
+    m_Key: document.phase13_document_17.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 454
+    m_Key: document.phase13_document_18.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 455
+    m_Key: document.phase13_document_18.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 456
+    m_Key: document.phase13_document_18.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 457
+    m_Key: document.phase13_document_18.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 458
+    m_Key: document.phase13_document_18.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 459
+    m_Key: document.phase13_document_18.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 460
+    m_Key: document.phase13_document_18.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 461
+    m_Key: document.phase13_document_18.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 462
+    m_Key: document.phase13_document_18.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 463
+    m_Key: document.phase13_document_18.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 464
+    m_Key: document.phase13_document_18.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 465
+    m_Key: document.phase13_document_18.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 466
+    m_Key: document.phase13_document_18.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 467
+    m_Key: document.phase13_document_18.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 468
+    m_Key: document.phase13_document_18.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 469
+    m_Key: document.phase13_document_18.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 470
+    m_Key: document.phase13_document_18.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 471
+    m_Key: document.phase13_document_18.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472
+    m_Key: document.phase13_document_18.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 473
+    m_Key: document.phase13_document_18.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 474
+    m_Key: document.phase13_document_18.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 475
+    m_Key: document.phase13_document_18.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 476
+    m_Key: document.phase13_document_18.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 477
+    m_Key: document.phase13_document_18.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 478
+    m_Key: document.phase13_document_18.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 479
+    m_Key: document.phase13_document_18.segment.12.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 480
+    m_Key: document.phase13_document_18.segment.12.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 481
+    m_Key: document.phase13_document_18.segment.13.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 482
+    m_Key: document.phase13_document_18.segment.13.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 483
+    m_Key: document.phase13_document_19.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 484
+    m_Key: document.phase13_document_19.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 485
+    m_Key: document.phase13_document_19.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 486
+    m_Key: document.phase13_document_19.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 487
+    m_Key: document.phase13_document_19.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 488
+    m_Key: document.phase13_document_19.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 489
+    m_Key: document.phase13_document_19.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 490
+    m_Key: document.phase13_document_19.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 491
+    m_Key: document.phase13_document_19.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 492
+    m_Key: document.phase13_document_19.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 493
+    m_Key: document.phase13_document_19.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 494
+    m_Key: document.phase13_document_19.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 495
+    m_Key: document.phase13_document_19.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 496
+    m_Key: document.phase13_document_19.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 497
+    m_Key: document.phase13_document_19.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 498
+    m_Key: document.phase13_document_19.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 499
+    m_Key: document.phase13_document_19.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 500
+    m_Key: document.phase13_document_19.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 501
+    m_Key: document.phase13_document_19.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 502
+    m_Key: document.phase13_document_19.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 503
+    m_Key: document.phase13_document_19.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 504
+    m_Key: document.phase13_document_19.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 505
+    m_Key: document.phase13_document_19.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 506
+    m_Key: document.phase13_document_19.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 507
+    m_Key: document.phase13_document_19.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 508
+    m_Key: document.phase13_document_20.publication_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 509
+    m_Key: document.phase13_document_20.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 510
+    m_Key: document.phase13_document_20.metadata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 511
+    m_Key: document.phase13_document_20.segment.01.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 512
+    m_Key: document.phase13_document_20.segment.01.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 513
+    m_Key: document.phase13_document_20.segment.02.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 514
+    m_Key: document.phase13_document_20.segment.02.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 515
+    m_Key: document.phase13_document_20.segment.03.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 516
+    m_Key: document.phase13_document_20.segment.03.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 517
+    m_Key: document.phase13_document_20.segment.04.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 518
+    m_Key: document.phase13_document_20.segment.04.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 519
+    m_Key: document.phase13_document_20.segment.05.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 520
+    m_Key: document.phase13_document_20.segment.05.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 521
+    m_Key: document.phase13_document_20.segment.06.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 522
+    m_Key: document.phase13_document_20.segment.06.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 523
+    m_Key: document.phase13_document_20.segment.07.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 524
+    m_Key: document.phase13_document_20.segment.07.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 525
+    m_Key: document.phase13_document_20.segment.08.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 526
+    m_Key: document.phase13_document_20.segment.08.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 527
+    m_Key: document.phase13_document_20.segment.09.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 528
+    m_Key: document.phase13_document_20.segment.09.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529
+    m_Key: document.phase13_document_20.segment.10.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 530
+    m_Key: document.phase13_document_20.segment.10.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 531
+    m_Key: document.phase13_document_20.segment.11.text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 532
+    m_Key: document.phase13_document_20.segment.11.pencil_alternative
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 0
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1767225600000

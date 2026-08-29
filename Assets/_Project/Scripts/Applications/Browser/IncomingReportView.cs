@@ -1,5 +1,6 @@
 using ProjectTruth.Core;
 using ProjectTruth.Data;
+using ProjectTruth.Localization;
 using System;
 using System.Globalization;
 using TMPro;
@@ -32,13 +33,30 @@ namespace ProjectTruth.Applications.Browser
         [SerializeField] private ScrollRect bodyScroll;
 
         private bool missingReferencesReported;
+        private GameSession boundSession;
 
         private void Awake()
         {
             ResolveAuthoredReferences();
         }
 
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshBoundSession;
+        }
+
+        private void OnDisable()
+        {
+            LocalizedContent.LocaleChanged -= RefreshBoundSession;
+        }
+
         public void Refresh(GameSession session)
+        {
+            boundSession = session;
+            RefreshPresentation(session, true);
+        }
+
+        private void RefreshPresentation(GameSession session, bool resetScroll)
         {
             if (!ResolveAuthoredReferences())
             {
@@ -72,7 +90,9 @@ namespace ProjectTruth.Applications.Browser
             }
 
             int totalReports = session.CurrentDay == null ? 0 : session.CurrentDayReports.Count;
-            progressText.text = $"REPORT {session.CurrentReportIndex + 1} / {totalReports}";
+            progressText.text = LocalizedContent.Get(
+                "UI", "ui.report.progress", "REPORT {0} / {1}",
+                session.CurrentReportIndex + 1, totalReports);
             ApplyCanonicalHeader();
             RefreshDocumentMetadata(session, report);
             titleText.text = report.InternalTitle;
@@ -90,7 +110,7 @@ namespace ProjectTruth.Applications.Browser
                 ministrySealImage.preserveAspect = true;
             }
             Canvas.ForceUpdateCanvases();
-            if (bodyScroll != null)
+            if (resetScroll && bodyScroll != null)
             {
                 bodyScroll.verticalNormalizedPosition = 1f;
             }
@@ -142,9 +162,12 @@ namespace ProjectTruth.Applications.Browser
 
         private void ApplyCanonicalHeader()
         {
-            SetText(ministryNameText, "MINISTRY OF TRUTH");
-            SetText(countryNameText, "DEMOCRATIC REPUBLIC OF KURVASTAN");
-            SetText(internalReportLabelText, "INTERNAL REPORT");
+            SetText(ministryNameText, LocalizedContent.Get(
+                "UI", "ui.browser.ministry_name", "MINISTRY OF TRUTH"));
+            SetText(countryNameText, LocalizedContent.Get(
+                "UI", "ui.browser.country_name", "DEMOCRATIC REPUBLIC OF KURVASTAN"));
+            SetText(internalReportLabelText, LocalizedContent.Get(
+                "UI", "ui.browser.internal_report", "INTERNAL REPORT"));
         }
 
         private void RefreshDocumentMetadata(GameSession session, ReportData report)
@@ -153,18 +176,28 @@ namespace ProjectTruth.Applications.Browser
                 ? new DateTime(2000, 1, 1)
                 : session.Campaign.GetStartDateOrFallback().AddDays(session.CurrentDayIndex);
             string classification = string.IsNullOrWhiteSpace(report.Classification)
-                ? "CLASSIFIED"
+                ? LocalizedContent.Get("UI", "ui.browser.classified", "CLASSIFIED")
                 : report.Classification.Trim().ToUpperInvariant();
             string reference = string.IsNullOrWhiteSpace(report.ReferenceCode)
                 ? "—"
                 : report.ReferenceCode.Trim();
 
-            SetText(
-                dateText,
-                $"<b>DATE:</b>    {date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}");
-            SetText(reportNumberText, $"<b>REPORT NO:</b>    {reference}");
-            SetText(classificationText, $"<b>CLASSIFICATION:</b>    {classification}");
-            SetText(classificationStampText, $"{classification}\nCLASSIFIED");
+            SetText(dateText, LocalizedContent.Get(
+                "UI", "ui.browser.date", "<b>DATE:</b>    {0}",
+                LocalizedContent.Get(
+                    "UI", "ui.date.report", "{0:d MMMM yyyy}", date)));
+            SetText(reportNumberText, LocalizedContent.Get(
+                "UI", "ui.browser.report_number", "<b>REPORT NO:</b>    {0}", reference));
+            SetText(classificationText, LocalizedContent.Get(
+                "UI", "ui.browser.classification", "<b>CLASSIFICATION:</b>    {0}", classification));
+            SetText(classificationStampText, LocalizedContent.Get(
+                "UI", "ui.browser.classification_stamp", "{0}\nCLASSIFIED", classification));
+        }
+
+        private void RefreshBoundSession()
+        {
+            if (boundSession != null)
+                RefreshPresentation(boundSession, false);
         }
 
         private static void SetText(TMP_Text target, string value)

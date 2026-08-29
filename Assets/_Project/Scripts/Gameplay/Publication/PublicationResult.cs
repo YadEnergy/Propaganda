@@ -10,6 +10,7 @@ namespace ProjectTruth.Gameplay
         private readonly List<ConditionDefinition> collectedConditions;
         private readonly List<TriggeredConditionConsequence> triggeredConditionConsequences;
         private readonly List<DirectiveRuleEvaluation> directiveRuleEvaluations;
+        private readonly List<ChoiceData> publishedChoices;
 
         public bool IsSuccess { get; }
         public PublicationFailureReason FailureReason { get; }
@@ -19,6 +20,7 @@ namespace ProjectTruth.Gameplay
         public int SourceReportIndex { get; }
         public string Headline { get; }
         public string Body { get; }
+        public IReadOnlyList<ChoiceData> PublishedChoices => publishedChoices;
         public int BaseTrustDelta { get; }
         public int BaseLoyaltyDelta { get; }
         public int NarrativeTrustModifier { get; }
@@ -46,6 +48,7 @@ namespace ProjectTruth.Gameplay
             int sourceReportIndex,
             string headline,
             string body,
+            IEnumerable<ChoiceData> publishedChoices,
             int baseTrustDelta,
             int baseLoyaltyDelta,
             int narrativeTrustModifier,
@@ -71,6 +74,9 @@ namespace ProjectTruth.Gameplay
             SourceReportIndex = sourceReportIndex;
             Headline = headline ?? string.Empty;
             Body = body ?? string.Empty;
+            this.publishedChoices = publishedChoices == null
+                ? new List<ChoiceData>()
+                : new List<ChoiceData>(publishedChoices);
             BaseTrustDelta = baseTrustDelta;
             BaseLoyaltyDelta = baseLoyaltyDelta;
             NarrativeTrustModifier = narrativeTrustModifier;
@@ -115,6 +121,7 @@ namespace ProjectTruth.Gameplay
                 sourceReportIndex,
                 string.Empty,
                 string.Empty,
+                null,
                 0,
                 0,
                 0,
@@ -139,6 +146,7 @@ namespace ProjectTruth.Gameplay
             int sourceReportIndex,
             string headline,
             string body,
+            IEnumerable<ChoiceData> publishedChoices,
             int baseTrustDelta,
             int baseLoyaltyDelta,
             int narrativeTrustModifier,
@@ -165,6 +173,7 @@ namespace ProjectTruth.Gameplay
                 sourceReportIndex,
                 headline,
                 body,
+                publishedChoices,
                 baseTrustDelta,
                 baseLoyaltyDelta,
                 narrativeTrustModifier,

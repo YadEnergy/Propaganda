@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -14,10 +15,21 @@ namespace ProjectTruth.Data
             new List<DocumentTextSegmentData>();
 
         public string DesignerName => designerName;
-        public string PublicationName => publicationName;
-        public string Title => title;
-        public string Metadata => metadata;
-        public IReadOnlyList<DocumentTextSegmentData> ContentSegments => contentSegments;
+        public string PublicationName => Localized("publication_name", publicationName);
+        public string Title => Localized("title", title);
+        public string Metadata => Localized("metadata", metadata);
+        public IReadOnlyList<DocumentTextSegmentData> ContentSegments
+        {
+            get
+            {
+                for (int index = 0; index < contentSegments.Count; index++)
+                    contentSegments[index]?.BindLocalizationContext(StableId, index);
+                return contentSegments;
+            }
+        }
+
+        private string Localized(string slot, string fallback) => LocalizedContent.Get(
+            "Documents", $"document.{StableId}.{slot}", fallback);
 
         public bool ContainsRule(LanguageRuleDefinition rule)
         {

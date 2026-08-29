@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -11,13 +12,21 @@ namespace ProjectTruth.Data
         [SerializeField] private Sprite iconSprite;
         [SerializeField] private List<float> dailyBaselines = new List<float>();
 
-        public string CurrencyName => currencyName;
+        [NonSerialized] private string localizationKey;
+        public string CurrencyName => string.IsNullOrEmpty(localizationKey)
+            ? currencyName
+            : LocalizedContent.Get("Newspaper", localizationKey, currencyName);
         public Sprite IconSprite => iconSprite;
         public IReadOnlyList<float> DailyBaselines => dailyBaselines;
         public float GetBaseline(int dayIndex)
         {
             if (dailyBaselines.Count == 0) return 0f;
             return dailyBaselines[Mathf.Clamp(dayIndex, 0, dailyBaselines.Count - 1)];
+        }
+
+        internal void BindLocalizationContext(int index)
+        {
+            localizationKey = $"newspaper.currency.{index + 1:00}.name";
         }
     }
 
@@ -29,10 +38,20 @@ namespace ProjectTruth.Data
         [SerializeField, TextArea(1, 3)] private string detailText;
         [SerializeField] private Sprite iconSprite;
 
-        public string ConditionLabel => conditionLabel;
+        [NonSerialized] private string localizationPrefix;
+        public string ConditionLabel => Localized("condition", conditionLabel);
         public string Temperature => temperature;
-        public string DetailText => detailText;
+        public string DetailText => Localized("detail", detailText);
         public Sprite IconSprite => iconSprite;
+
+        internal void BindLocalizationContext(int dayIndex)
+        {
+            localizationPrefix = $"newspaper.day.{dayIndex + 1:00}.weather";
+        }
+
+        private string Localized(string slot, string fallback) => string.IsNullOrEmpty(localizationPrefix)
+            ? fallback
+            : LocalizedContent.Get("Newspaper", $"{localizationPrefix}.{slot}", fallback);
     }
 
     [Serializable]
@@ -43,7 +62,19 @@ namespace ProjectTruth.Data
         [SerializeField, TextArea(2, 5)] private string callToAction;
 
         public NewspaperWeatherDefinition TomorrowWeather => tomorrowWeather;
-        public string CallToAction => callToAction;
+        [NonSerialized] private int localizationDayIndex = -1;
+        public string CallToAction => localizationDayIndex < 0
+            ? callToAction
+            : LocalizedContent.Get(
+                "Newspaper",
+                $"newspaper.day.{localizationDayIndex + 1:00}.call_to_action",
+                callToAction);
+
+        internal void BindLocalizationContext(int dayIndex)
+        {
+            localizationDayIndex = dayIndex;
+            tomorrowWeather?.BindLocalizationContext(dayIndex);
+        }
     }
 
     [CreateAssetMenu(fileName = "NewspaperContent", menuName = "Project Truth/Newspaper/Content")]
@@ -58,14 +89,33 @@ namespace ProjectTruth.Data
             "TRUTH IS OUR WEAPON!  |  UNITY IS OUR STRENGTH!  |  THE FUTURE IS OURS!  |  OUR CAUSE IS JUST!";
 
         public IReadOnlyList<TopNewsDefinition> TopNews => topNews;
-        public IReadOnlyList<CurrencyRateDefinition> Currencies => currencies;
-        public IReadOnlyList<NewspaperDayFlavorDefinition> DayFlavor => dayFlavor;
-        public string BottomSlogan => bottomSlogan;
+        public IReadOnlyList<CurrencyRateDefinition> Currencies
+        {
+            get
+            {
+                for (int index = 0; index < currencies.Count; index++)
+                    currencies[index]?.BindLocalizationContext(index);
+                return currencies;
+            }
+        }
+        public IReadOnlyList<NewspaperDayFlavorDefinition> DayFlavor
+        {
+            get
+            {
+                for (int index = 0; index < dayFlavor.Count; index++)
+                    dayFlavor[index]?.BindLocalizationContext(index);
+                return dayFlavor;
+            }
+        }
+        public string BottomSlogan => LocalizedContent.Get(
+            "Newspaper", "newspaper.bottom_slogan", bottomSlogan);
         public NewspaperDayFlavorDefinition GetDayFlavor(int dayIndex)
         {
-            return dayFlavor.Count == 0
-                ? null
-                : dayFlavor[Mathf.Clamp(dayIndex, 0, dayFlavor.Count - 1)];
+            if (dayFlavor.Count == 0)
+                return null;
+            int index = Mathf.Clamp(dayIndex, 0, dayFlavor.Count - 1);
+            dayFlavor[index]?.BindLocalizationContext(index);
+            return dayFlavor[index];
         }
     }
 }

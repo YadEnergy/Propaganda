@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ProjectTruth.Core;
 using ProjectTruth.Gameplay;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Applications.Browser
@@ -22,6 +23,16 @@ namespace ProjectTruth.Applications.Browser
             new Dictionary<PublishedPost, PostCardView>();
         private GameSession gameSession;
         private bool visible;
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshLocalizedPosts;
+        }
+
+        private void OnDisable()
+        {
+            LocalizedContent.LocaleChanged -= RefreshLocalizedPosts;
+        }
 
         public void Initialize(GameSession session)
         {
@@ -125,6 +136,17 @@ namespace ProjectTruth.Applications.Browser
             bool hasPosts = currentDayPosts.Count > 0;
             feedRoot.SetActive(hasPosts);
             emptyState.SetActive(!hasPosts);
+        }
+
+        private void RefreshLocalizedPosts()
+        {
+            RefreshStats();
+            foreach (KeyValuePair<PublishedPost, PostCardView> pair in cards)
+            {
+                if (pair.Value == null)
+                    continue;
+                pair.Value.RefreshLocalizedText();
+            }
         }
     }
 }

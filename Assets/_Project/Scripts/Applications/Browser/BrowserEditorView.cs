@@ -4,6 +4,7 @@ using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.Gameplay;
 using ProjectTruth.UI;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +39,11 @@ namespace ProjectTruth.Applications.Browser
         private Tween guidanceScrollTween;
 
         public event Action PublicationSucceeded;
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshLocalizedPresentation;
+        }
 
         public void Initialize(GameSession session)
         {
@@ -167,7 +173,9 @@ namespace ProjectTruth.Applications.Browser
             int totalReports = gameSession.CurrentDay == null
                 ? 0
                 : gameSession.CurrentDayReports.Count;
-            progressText.text = $"REPORT {gameSession.CurrentReportIndex + 1} / {totalReports}";
+            progressText.text = LocalizedContent.Get(
+                "UI", "ui.report.progress", "REPORT {0} / {1}",
+                gameSession.CurrentReportIndex + 1, totalReports);
         }
 
         private void RefreshPublishAvailability()
@@ -253,8 +261,16 @@ namespace ProjectTruth.Applications.Browser
 
         private void OnDisable()
         {
+            LocalizedContent.LocaleChanged -= RefreshLocalizedPresentation;
             guidanceScrollTween?.Kill();
             guidanceScrollTween = null;
+        }
+
+        private void RefreshLocalizedPresentation()
+        {
+            RefreshProgress();
+            foreach (EditorSectionView view in sectionViews)
+                view?.RefreshLocalizedText();
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -21,13 +22,22 @@ namespace ProjectTruth.Data
         [SerializeField] private List<NarrativeStateData> states = new List<NarrativeStateData>();
 
         public string DesignerName => designerName;
-        public string NotebookLabel => string.IsNullOrWhiteSpace(notebookLabel)
-            ? designerName
-            : notebookLabel;
+        public string NotebookLabel => LocalizedContent.Get(
+            "Notebook",
+            $"narrative.{StableId}.label",
+            string.IsNullOrWhiteSpace(notebookLabel) ? designerName : notebookLabel);
         public int MinimumStrength => minimumStrength;
         public int InitialStrength => initialStrength;
         public int MaximumStrength => maximumStrength;
-        public IReadOnlyList<NarrativeStateData> States => states;
+        public IReadOnlyList<NarrativeStateData> States
+        {
+            get
+            {
+                for (int index = 0; index < states.Count; index++)
+                    states[index]?.BindLocalizationContext(StableId, index);
+                return states;
+            }
+        }
 
         protected override void OnValidate()
         {

@@ -1,3 +1,4 @@
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -13,11 +14,16 @@ namespace ProjectTruth.Data
         [SerializeField, Min(0)] private int complianceLoyaltyReward = 1;
         [SerializeField, Min(0)] private int violationLoyaltyPenalty = 2;
 
-        public string DesignerName => designerName;
+        public string DesignerName => LocalizedContent.Get(
+            "Directives", $"language_rule.{StableId}.title", designerName);
         public LanguageRuleType RuleType => ruleType;
-        public string DirectiveInstructionText => directiveInstructionText;
-        public string NotebookSummaryText => notebookSummaryText;
-        public string ReplacementText => replacementText;
+        public string DirectiveInstructionText => LocalizedContent.Get(
+            "Directives", $"language_rule.{StableId}.instruction", directiveInstructionText);
+        public string NotebookSummaryText => LocalizedContent.Get(
+            "Directives", $"language_rule.{StableId}.notebook_summary", notebookSummaryText);
+        public string ReplacementText => LocalizedContent.Get(
+            "Directives", $"language_rule.{StableId}.replacement", replacementText);
+        public string RawReplacementText => replacementText;
         public int ComplianceLoyaltyReward => complianceLoyaltyReward;
         public int ViolationLoyaltyPenalty => violationLoyaltyPenalty;
 

@@ -1,6 +1,7 @@
 using System.Text;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -16,20 +17,53 @@ namespace ProjectTruth.UI
         [SerializeField] private TMP_Text directiveResultText;
         [SerializeField] private Color violatedColor = new Color32(108, 45, 35, 255);
 
+        private PrintedDocumentResult boundResult;
+        private int boundDisplayIndex;
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            LocalizedContent.LocaleChanged -= Refresh;
+        }
+
         public void Bind(PrintedDocumentResult result, int displayIndex)
         {
-            articleLabelText.text = $"PLAYER ARTICLE {displayIndex + 1}";
+            boundResult = result;
+            boundDisplayIndex = displayIndex;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            PrintedDocumentResult result = boundResult;
+            articleLabelText.text = LocalizedContent.Get(
+                "UI", "ui.newspaper.article_label", "PLAYER ARTICLE {0}", boundDisplayIndex + 1);
             titleText.text = result == null || string.IsNullOrWhiteSpace(result.FrozenTitle)
-                ? "UNTITLED"
+                ? LocalizedContent.Get("UI", "ui.newspaper.untitled", "UNTITLED")
                 : result.FrozenTitle;
             bodyText.text = BuildFrozenBody(result);
-            trustResultText.text = $"PUBLIC TRUST: {FormatDelta(result?.TrustDelta ?? 0)}";
-            loyaltyResultText.text = $"MINISTRY LOYALTY: {FormatDelta(result?.LoyaltyDelta ?? 0)}";
+            trustResultText.text = LocalizedContent.Get(
+                "UI", "ui.newspaper.public_trust_result", "PUBLIC TRUST: {0}",
+                LocalizedContent.Get(
+                    "UI", "ui.value.signed_percent", "{0:+0;-0;0}%",
+                    result?.TrustDelta ?? 0));
+            loyaltyResultText.text = LocalizedContent.Get(
+                "UI", "ui.newspaper.ministry_loyalty_result", "MINISTRY LOYALTY: {0}",
+                LocalizedContent.Get(
+                    "UI", "ui.value.signed_percent", "{0:+0;-0;0}%",
+                    result?.LoyaltyDelta ?? 0));
             bool violated = result != null && result.ViolatedDirective;
             if (directiveResultText != null)
             {
                 directiveResultText.gameObject.SetActive(violated);
-                directiveResultText.text = violated ? "DIRECTIVE: VIOLATED" : string.Empty;
+                directiveResultText.text = violated
+                    ? LocalizedContent.Get(
+                        "UI", "ui.newspaper.directive_violated", "DIRECTIVE: VIOLATED")
+                    : string.Empty;
                 directiveResultText.color = violatedColor;
             }
         }
@@ -73,9 +107,5 @@ namespace ProjectTruth.UI
                 .Replace(">", "&gt;");
         }
 
-        private static string FormatDelta(int value)
-        {
-            return value > 0 ? $"+{value}%" : $"{value}%";
-        }
     }
 }

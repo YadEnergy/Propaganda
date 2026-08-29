@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using ProjectTruth.Data;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -33,7 +34,7 @@ namespace ProjectTruth.Applications.Browser
         {
             section = sectionData;
             selectionChanged = callback;
-            sectionTitle.text = section == null ? "INVALID SECTION" : section.SectionTitle;
+            RefreshLocalizedText();
 
             if (section == null || choicePrefab == null)
             {
@@ -47,6 +48,15 @@ namespace ProjectTruth.Applications.Browser
                 view.Initialize(choice, SelectChoice);
                 choiceViews.Add(view);
             }
+        }
+
+        public void RefreshLocalizedText()
+        {
+            sectionTitle.text = section == null
+                ? LocalizedContent.Get("UI", "ui.browser.invalid_section", "INVALID SECTION")
+                : section.SectionTitle;
+            foreach (ChoiceOptionView view in choiceViews)
+                view?.RefreshLocalizedText();
         }
 
         private void SelectChoice(ChoiceOptionView selectedView)

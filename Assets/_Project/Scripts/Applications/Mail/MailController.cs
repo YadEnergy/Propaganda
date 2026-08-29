@@ -3,6 +3,7 @@ using DG.Tweening;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.UI;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -69,6 +70,7 @@ namespace ProjectTruth.Applications.Mail
 
         private void OnEnable()
         {
+            LocalizedContent.LocaleChanged += RefreshLocalizedPresentation;
             if (gameSession == null)
             {
                 return;
@@ -93,6 +95,7 @@ namespace ProjectTruth.Applications.Mail
 
         private void OnDisable()
         {
+            LocalizedContent.LocaleChanged -= RefreshLocalizedPresentation;
             if (gameSession != null)
             {
                 gameSession.MailReceived -= HandleMailReceived;
@@ -408,9 +411,27 @@ namespace ProjectTruth.Applications.Mail
 
             return
                 authoredBody.TrimEnd() +
-                "\n\nLANGUAGE RESTRICTIONS\n\n" +
+                "\n\n" + LocalizedContent.Get(
+                    "UI", "ui.mail.language_restrictions", "LANGUAGE RESTRICTIONS") + "\n\n" +
                 string.Join("\n", instructions) +
-                "\n\nCompliance with current Ministry editorial policy is mandatory.";
+                "\n\n" + LocalizedContent.Get(
+                    "UI", "ui.mail.compliance_required",
+                    "Compliance with current Ministry editorial policy is mandatory.");
+        }
+
+        private void RefreshLocalizedPresentation()
+        {
+            foreach (MailMessageListItemView row in rows.Values)
+                row?.RefreshLocalizedText();
+            if (selectedEntry != null)
+            {
+                senderText.text = selectedEntry.Message.Sender;
+                subjectText.text = selectedEntry.Message.Subject;
+                SetOptionalText(openingText, selectedEntry.Message.OpeningText);
+                bodyText.text = BuildDisplayedBody(selectedEntry);
+                SetOptionalText(closingText, selectedEntry.Message.ClosingText);
+                SetOptionalText(footerText, selectedEntry.Message.FooterText);
+            }
         }
     }
 }

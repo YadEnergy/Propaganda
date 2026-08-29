@@ -34,8 +34,7 @@ namespace ProjectTruth.Applications.Browser
         {
             choice = choiceData;
             selectedCallback = callback;
-            displayText.text = choice == null ? string.Empty : choice.DisplayText;
-            playerHintText.text = choice == null ? string.Empty : choice.PlayerHint;
+            RefreshLocalizedText();
             button.interactable = choice != null;
 
             if (!initialized)
@@ -45,6 +44,12 @@ namespace ProjectTruth.Applications.Browser
             }
 
             SetSelected(false, false);
+        }
+
+        public void RefreshLocalizedText()
+        {
+            displayText.text = choice == null ? string.Empty : choice.DisplayText;
+            playerHintText.text = choice == null ? string.Empty : choice.PlayerHint;
         }
 
         public void SetSelected(bool selected, bool animate)

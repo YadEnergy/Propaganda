@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using ProjectTruth.Core;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -48,8 +49,10 @@ namespace ProjectTruth.Applications.Documents
             metadataText.gameObject.SetActive(hasMetadata);
             metadataText.text = hasMetadata ? state.Definition.Metadata : string.Empty;
             statusText.text = state.Status == DocumentStatus.Printed
-                ? "PRINTED"
-                : state.Status == DocumentStatus.Editing ? "EDITING" : "UNREVIEWED";
+                ? LocalizedContent.Get("UI", "ui.documents.status.printed", "PRINTED")
+                : state.Status == DocumentStatus.Editing
+                    ? LocalizedContent.Get("UI", "ui.documents.status.editing", "EDITING")
+                    : LocalizedContent.Get("UI", "ui.documents.status.unreviewed", "UNREVIEWED");
             button.interactable = !state.Printed;
 
             bool newlyPrinted = state.Printed && !displayedPrinted;

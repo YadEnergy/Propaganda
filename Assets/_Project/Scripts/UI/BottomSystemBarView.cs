@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -29,6 +30,7 @@ namespace ProjectTruth.UI
             gameSession.CanEndDayChanged += HandleCanEndDayChanged;
             gameSession.DayChanged += HandleDayChanged;
             gameSession.SessionReset += Synchronize;
+            LocalizedContent.LocaleChanged += RefreshDate;
             Synchronize();
         }
 
@@ -47,6 +49,7 @@ namespace ProjectTruth.UI
             gameSession.CanEndDayChanged -= HandleCanEndDayChanged;
             gameSession.DayChanged -= HandleDayChanged;
             gameSession.SessionReset -= Synchronize;
+            LocalizedContent.LocaleChanged -= RefreshDate;
         }
 
         public void BindEndDayRequest(Action request)
@@ -95,7 +98,11 @@ namespace ProjectTruth.UI
             DateTime currentDate = gameSession.Campaign
                 .GetStartDateOrFallback()
                 .AddDays(gameSession.CurrentDayIndex);
-            dateText.text = currentDate.ToString(dateFormat, CultureInfo.InvariantCulture);
+            dateText.text = LocalizedContent.Get(
+                "UI",
+                "ui.date.desktop",
+                $"{{0:{dateFormat}}}",
+                currentDate);
         }
     }
 }

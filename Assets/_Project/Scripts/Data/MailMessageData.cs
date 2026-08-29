@@ -1,3 +1,4 @@
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -19,12 +20,15 @@ namespace ProjectTruth.Data
         private bool keepInArchive = true;
 
         public MailMessageType MessageType => messageType;
-        public string Sender => sender;
-        public string Subject => subject;
-        public string OpeningText => openingText;
-        public string Body => body;
-        public string ClosingText => closingText;
-        public string FooterText => footerText;
+        public string Sender => Localized("sender", sender);
+        public string Subject => Localized("subject", subject);
+        public string OpeningText => Localized("opening", openingText);
+        public string Body => Localized("body", body);
+        public string ClosingText => Localized("closing", closingText);
+        public string FooterText => Localized("footer", footerText);
         public bool KeepInArchive => keepInArchive;
+
+        private string Localized(string slot, string fallback) => LocalizedContent.Get(
+            "Mail", $"mail.{StableId}.{slot}", fallback);
     }
 }

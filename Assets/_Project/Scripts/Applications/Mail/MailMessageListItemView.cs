@@ -80,6 +80,14 @@ namespace ProjectTruth.Applications.Mail
             unreadVisual.SetActive(entry != null && !entry.IsRead);
         }
 
+        public void RefreshLocalizedText()
+        {
+            if (entry?.Message == null)
+                return;
+            senderText.text = entry.Message.Sender;
+            subjectText.text = entry.Message.Subject;
+        }
+
         public void SetSelected(bool selected)
         {
             selectedVisual.SetActive(selected);

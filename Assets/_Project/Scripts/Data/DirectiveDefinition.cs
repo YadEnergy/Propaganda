@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -14,9 +15,11 @@ namespace ProjectTruth.Data
             new List<LanguageRuleDefinition>();
         [SerializeField] private List<DocumentDefinition> compatibleDocuments =
             new List<DocumentDefinition>();
-        public string DesignerName => designerName;
+        public string DesignerName => LocalizedContent.Get(
+            "Directives", $"directive.{StableId}.title", designerName);
         public MailMessageData MailMessage => mailMessage;
-        public string NotebookSummary => notebookSummary;
+        public string NotebookSummary => LocalizedContent.Get(
+            "Directives", $"directive.{StableId}.notebook_summary", notebookSummary);
         public IReadOnlyList<DirectiveRuleData> Rules => rules;
         public IReadOnlyList<LanguageRuleDefinition> LanguageRules => languageRules;
         public IReadOnlyList<DocumentDefinition> CompatibleDocuments => compatibleDocuments;

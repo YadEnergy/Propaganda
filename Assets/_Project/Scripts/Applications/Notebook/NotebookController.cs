@@ -4,6 +4,7 @@ using System.Globalization;
 using ProjectTruth.Core;
 using ProjectTruth.Data;
 using ProjectTruth.Gameplay;
+using ProjectTruth.Localization;
 using ProjectTruth.UI;
 using TMPro;
 using UnityEngine;
@@ -72,6 +73,8 @@ namespace ProjectTruth.Applications.Notebook
                 notebookWindow.BroughtToFront += HandleNotebookBroughtToFront;
             }
 
+            LocalizedContent.LocaleChanged += HandleLocaleChanged;
+
             if (baselineInitialized)
             {
                 RefreshTextPages();
@@ -100,6 +103,7 @@ namespace ProjectTruth.Applications.Notebook
             {
                 notebookWindow.BroughtToFront -= HandleNotebookBroughtToFront;
             }
+            LocalizedContent.LocaleChanged -= HandleLocaleChanged;
         }
 
         private void HandleDayChanged(DayDefinition day, int dayIndex)
@@ -494,7 +498,8 @@ namespace ProjectTruth.Applications.Notebook
             IReadOnlyList<DirectiveDefinition> notes = gameSession.RecordedDirectiveNotes;
             if (notes.Count == 0)
             {
-                directivesText.text = emptyDirectivesText;
+                directivesText.text = LocalizedContent.Get(
+                    "UI", "ui.notebook.no_directives", emptyDirectivesText);
                 return;
             }
 
@@ -531,10 +536,14 @@ namespace ProjectTruth.Applications.Notebook
                 DayDefinition day = gameSession.Campaign.Days[dayIndex];
                 if (day != null && !string.IsNullOrWhiteSpace(day.PersonalNotebookEntry))
                 {
-                    entries.Add($"DAY {dayIndex + 1}\n{day.PersonalNotebookEntry.Trim()}");
+                    entries.Add(LocalizedContent.Get(
+                        "UI", "ui.notebook.day_entry", "DAY {0}\n{1}",
+                        dayIndex + 1, day.PersonalNotebookEntry.Trim()));
                 }
             }
-            personalText.text = entries.Count == 0 ? "—" : string.Join("\n\n", entries);
+            personalText.text = entries.Count == 0
+                ? LocalizedContent.Get("UI", "ui.notebook.empty", "—")
+                : string.Join("\n\n", entries);
         }
 
         private void RefreshRestrictedWordsPage()
@@ -546,7 +555,9 @@ namespace ProjectTruth.Applications.Notebook
 
             if (!gameSession.DocumentsWorkUnlocked)
             {
-                restrictedWordsText.text = "DOCUMENT REVIEW IS NOT ACTIVE TODAY.";
+                restrictedWordsText.text = LocalizedContent.Get(
+                    "UI", "ui.notebook.documents_inactive",
+                    "DOCUMENT REVIEW IS NOT ACTIVE TODAY.");
                 return;
             }
 
@@ -562,7 +573,8 @@ namespace ProjectTruth.Applications.Notebook
             }
             if (current == null || !recorded)
             {
-                restrictedWordsText.text = unreadPolicyText;
+                restrictedWordsText.text = LocalizedContent.Get(
+                    "UI", "ui.notebook.unread_policy", unreadPolicyText);
                 return;
             }
 
@@ -578,9 +590,21 @@ namespace ProjectTruth.Applications.Notebook
                 summaries.Add($"{summaries.Count + 1}. {rule.NotebookSummaryText.Trim()}");
             }
 
-            restrictedWordsText.text =
-                $"RESTRICTED LANGUAGE\n{date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}\n\n" +
-                (summaries.Count == 0 ? "—" : string.Join("\n\n", summaries));
+            restrictedWordsText.text = LocalizedContent.Get(
+                "UI", "ui.notebook.restricted_policy",
+                "RESTRICTED LANGUAGE\n{0}\n\n{1}",
+                LocalizedContent.Get("UI", "ui.date.desktop", "{0:dd/MM/yyyy}", date),
+                summaries.Count == 0
+                    ? LocalizedContent.Get("UI", "ui.notebook.empty", "—")
+                    : string.Join("\n\n", summaries));
+        }
+
+        private void HandleLocaleChanged()
+        {
+            if (!baselineInitialized)
+                return;
+            RefreshTextPages();
+            RefreshRowsAndFindChanges();
         }
     }
 }

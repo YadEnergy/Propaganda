@@ -30,6 +30,14 @@ namespace ProjectTruth.Applications.Browser
         public void Bind(PublishedPost post)
         {
             Post = post;
+            RefreshLocalizedText();
+            canvasGroup.alpha = 0f;
+            hasAppeared = false;
+        }
+
+        public void RefreshLocalizedText()
+        {
+            PublishedPost post = Post;
             headlineText.text = post == null ? string.Empty : post.Headline;
             bodyText.text = post == null ? string.Empty : post.Body;
             bool hasConsequences = post != null && post.Consequences.Count > 0;
@@ -40,8 +48,6 @@ namespace ProjectTruth.Applications.Browser
             likesCountText.text = post == null ? "0" : post.LikesCount.ToString();
             commentsCountText.text = post == null ? "0" : post.CommentsCount.ToString();
             sharesCountText.text = post == null ? "0" : post.SharesCount.ToString();
-            canvasGroup.alpha = 0f;
-            hasAppeared = false;
         }
 
         public void Show()

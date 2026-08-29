@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using ProjectTruth.Core;
+using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -83,9 +84,15 @@ namespace ProjectTruth.UI
 
         private Sequence transitionSequence;
         private bool terminal;
+        private GameFailureReason visibleFailureReason;
 
         public bool IsTransitioning => transitionSequence != null || terminal;
         public bool IsTerminal => terminal;
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshVisibleLocalizedText;
+        }
 
         private void OnDestroy()
         {
@@ -94,6 +101,7 @@ namespace ProjectTruth.UI
 
         private void OnDisable()
         {
+            LocalizedContent.LocaleChanged -= RefreshVisibleLocalizedText;
             KillTransition();
         }
 
@@ -198,6 +206,7 @@ namespace ProjectTruth.UI
             warningLabelCanvasGroup.alpha = 0f;
             failureLabelCanvasGroup.alpha = 0f;
             terminal = true;
+            visibleFailureReason = reason;
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .Append(fadeOverlayCanvasGroup.DOFade(1f, fadeToBlackDuration).SetEase(fadeToBlackEase))
@@ -350,6 +359,7 @@ namespace ProjectTruth.UI
             if (IsTransitioning || reason == GameFailureReason.None || commitAtBlack == null)
                 return false;
             PrepareNewspaperExitOverlay();
+            visibleFailureReason = reason;
             transitionSequence = DOTween.Sequence()
                 .SetUpdate(true)
                 .Append(fadeOverlayCanvasGroup.DOFade(1f, newspaperFailureFadeToBlackDuration)
@@ -380,7 +390,8 @@ namespace ProjectTruth.UI
             if (terminal)
             {
                 warningLabelObject.SetActive(false);
-                dayLabel.text = campaignCompleteText;
+                dayLabel.text = LocalizedContent.Get(
+                    "EndStates", "end.victory.title", campaignCompleteText);
                 dayLabelCanvasGroup.alpha = 1f;
                 transitionSequence = DOTween.Sequence()
                     .SetUpdate(true)
@@ -409,7 +420,8 @@ namespace ProjectTruth.UI
             terminal = gameSession != null && gameSession.IsCampaignComplete;
             if (terminal)
             {
-                dayLabel.text = campaignCompleteText;
+                dayLabel.text = LocalizedContent.Get(
+                    "EndStates", "end.victory.title", campaignCompleteText);
                 transitionSequence = DOTween.Sequence()
                     .SetUpdate(true)
                     .Append(dayLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
@@ -530,24 +542,14 @@ namespace ProjectTruth.UI
             int dayNumber = gameSession == null || gameSession.CurrentDayIndex < 0
                 ? 1
                 : gameSession.CurrentDayIndex + 1;
-            dayLabel.text = string.Format(numericDayFormat, dayNumber);
+            dayLabel.text = LocalizedContent.Get(
+                "UI", "ui.day.format", numericDayFormat, dayNumber);
         }
 
         private void UpdateDayPresentation()
         {
             UpdateDayLabel();
-            string warning = string.Empty;
-            if (gameSession != null && gameSession.PublicTrust < 20)
-            {
-                warning = lowTrustWarningText;
-            }
-
-            if (gameSession != null && gameSession.MinistryLoyalty < 20)
-            {
-                warning = string.IsNullOrEmpty(warning)
-                    ? lowLoyaltyWarningText
-                    : warning + "\n\n" + lowLoyaltyWarningText;
-            }
+            string warning = GetWarningText();
 
             warningLabel.text = warning;
             warningLabelObject.SetActive(!string.IsNullOrEmpty(warning));
@@ -565,16 +567,56 @@ namespace ProjectTruth.UI
             switch (reason)
             {
                 case GameFailureReason.PublicTrustZero:
-                    return publicTrustFailureText;
+                    return LocalizedContent.Get(
+                        "EndStates", "end.failure.trust_zero", publicTrustFailureText);
                 case GameFailureReason.MinistryLoyaltyZero:
-                    return ministryLoyaltyFailureText;
+                    return LocalizedContent.Get(
+                        "EndStates", "end.failure.loyalty_zero", ministryLoyaltyFailureText);
                 case GameFailureReason.BothZero:
-                    return bothFailureText;
+                    return LocalizedContent.Get(
+                        "EndStates", "end.failure.both_zero", bothFailureText);
                 case GameFailureReason.DirectiveNoncompliance:
-                    return directiveFailureText;
+                    return LocalizedContent.Get(
+                        "EndStates", "end.failure.directive_non_compliance", directiveFailureText);
                 default:
                     return string.Empty;
             }
+        }
+
+        private string GetWarningText()
+        {
+            string warning = string.Empty;
+            if (gameSession != null && gameSession.PublicTrust < 20)
+            {
+                warning = LocalizedContent.Get(
+                    "EndStates", "end.warning.low_trust", lowTrustWarningText);
+            }
+
+            if (gameSession != null && gameSession.MinistryLoyalty < 20)
+            {
+                string loyaltyWarning = LocalizedContent.Get(
+                    "EndStates", "end.warning.low_loyalty", lowLoyaltyWarningText);
+                warning = string.IsNullOrEmpty(warning)
+                    ? loyaltyWarning
+                    : warning + "\n\n" + loyaltyWarning;
+            }
+            return warning;
+        }
+
+        private void RefreshVisibleLocalizedText()
+        {
+            if (dayLabel != null)
+            {
+                if (terminal && gameSession != null && gameSession.IsCampaignComplete)
+                    dayLabel.text = LocalizedContent.Get(
+                        "EndStates", "end.victory.title", campaignCompleteText);
+                else
+                    UpdateDayLabel();
+            }
+            if (warningLabel != null)
+                warningLabel.text = GetWarningText();
+            if (failureLabel != null && visibleFailureReason != GameFailureReason.None)
+                failureLabel.text = GetFailureText(visibleFailureReason);
         }
 
         private void KillTransition()

@@ -1,3 +1,4 @@
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -12,9 +13,12 @@ namespace ProjectTruth.Data
         [SerializeField] private Sprite imageSprite;
 
         public string DesignerName => designerName;
-        public string Headline => headline;
-        public string Subheadline => subheadline;
-        public string Body => body;
+        public string Headline => LocalizedContent.Get(
+            "Newspaper", $"newspaper.top_news.{StableId}.headline", headline);
+        public string Subheadline => LocalizedContent.Get(
+            "Newspaper", $"newspaper.top_news.{StableId}.subheadline", subheadline);
+        public string Body => LocalizedContent.Get(
+            "Newspaper", $"newspaper.top_news.{StableId}.body", body);
         public Sprite ImageSprite => imageSprite;
     }
 }

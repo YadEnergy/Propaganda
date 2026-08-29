@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -12,9 +13,20 @@ namespace ProjectTruth.Data
         private PublicationOutputRole outputRole;
         [SerializeField] private List<ChoiceData> choices = new List<ChoiceData>();
 
-        public string SectionTitle => sectionTitle;
+        [System.NonSerialized] private string localizationPrefix;
+
+        public string SectionTitle => string.IsNullOrEmpty(localizationPrefix)
+            ? sectionTitle
+            : LocalizedContent.Get("Reports", $"{localizationPrefix}.title", sectionTitle);
         public PublicationOutputRole OutputRole => outputRole;
         public IReadOnlyList<ChoiceData> Choices => choices;
+
+        internal void BindLocalizationContext(string reportId, int sectionIndex)
+        {
+            localizationPrefix = $"report.{reportId}.section.{sectionIndex + 1:00}";
+            for (int index = 0; index < choices.Count; index++)
+                choices[index]?.BindLocalizationContext(localizationPrefix, index);
+        }
 
         public EditorSectionData()
         {

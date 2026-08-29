@@ -1,0 +1,436 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Mail Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: Mail
+  m_TableCollectionNameGuidString: c1000000000000000000000000000001
+  m_Entries:
+  - m_Id: 1
+    m_Key: mail.8936211f91ed4aa3b256ed334a77e2ab.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2
+    m_Key: mail.8936211f91ed4aa3b256ed334a77e2ab.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3
+    m_Key: mail.8936211f91ed4aa3b256ed334a77e2ab.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4
+    m_Key: mail.8936211f91ed4aa3b256ed334a77e2ab.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5
+    m_Key: mail.8936211f91ed4aa3b256ed334a77e2ab.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6
+    m_Key: mail.8936211f91ed4aa3b256ed334a77e2ab.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7
+    m_Key: mail.dd031c4cdeea415eab709ea96e206f71.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8
+    m_Key: mail.dd031c4cdeea415eab709ea96e206f71.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Key: mail.dd031c4cdeea415eab709ea96e206f71.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Key: mail.dd031c4cdeea415eab709ea96e206f71.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Key: mail.dd031c4cdeea415eab709ea96e206f71.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Key: mail.dd031c4cdeea415eab709ea96e206f71.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Key: mail.84a39d9571474e388935e8a65b99b5cb.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Key: mail.84a39d9571474e388935e8a65b99b5cb.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Key: mail.84a39d9571474e388935e8a65b99b5cb.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Key: mail.84a39d9571474e388935e8a65b99b5cb.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17
+    m_Key: mail.84a39d9571474e388935e8a65b99b5cb.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18
+    m_Key: mail.84a39d9571474e388935e8a65b99b5cb.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19
+    m_Key: mail.a112f81799fa4d4b8ee84b92d9ef962a.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20
+    m_Key: mail.a112f81799fa4d4b8ee84b92d9ef962a.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21
+    m_Key: mail.a112f81799fa4d4b8ee84b92d9ef962a.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22
+    m_Key: mail.a112f81799fa4d4b8ee84b92d9ef962a.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23
+    m_Key: mail.a112f81799fa4d4b8ee84b92d9ef962a.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24
+    m_Key: mail.a112f81799fa4d4b8ee84b92d9ef962a.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25
+    m_Key: mail.b9ba3fb225434c078a3d227481fbcc7a.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26
+    m_Key: mail.b9ba3fb225434c078a3d227481fbcc7a.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27
+    m_Key: mail.b9ba3fb225434c078a3d227481fbcc7a.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28
+    m_Key: mail.b9ba3fb225434c078a3d227481fbcc7a.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29
+    m_Key: mail.b9ba3fb225434c078a3d227481fbcc7a.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30
+    m_Key: mail.b9ba3fb225434c078a3d227481fbcc7a.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31
+    m_Key: mail.e7cf0115576346c19f874bee2c56b6a9.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32
+    m_Key: mail.e7cf0115576346c19f874bee2c56b6a9.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33
+    m_Key: mail.e7cf0115576346c19f874bee2c56b6a9.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34
+    m_Key: mail.e7cf0115576346c19f874bee2c56b6a9.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35
+    m_Key: mail.e7cf0115576346c19f874bee2c56b6a9.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36
+    m_Key: mail.e7cf0115576346c19f874bee2c56b6a9.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37
+    m_Key: mail.f1d36efa08b54278a5e921f91b3a023e.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38
+    m_Key: mail.f1d36efa08b54278a5e921f91b3a023e.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39
+    m_Key: mail.f1d36efa08b54278a5e921f91b3a023e.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40
+    m_Key: mail.f1d36efa08b54278a5e921f91b3a023e.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41
+    m_Key: mail.f1d36efa08b54278a5e921f91b3a023e.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42
+    m_Key: mail.f1d36efa08b54278a5e921f91b3a023e.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43
+    m_Key: mail.61282acbe0fa40988297b64cc984c379.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44
+    m_Key: mail.61282acbe0fa40988297b64cc984c379.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45
+    m_Key: mail.61282acbe0fa40988297b64cc984c379.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46
+    m_Key: mail.61282acbe0fa40988297b64cc984c379.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47
+    m_Key: mail.61282acbe0fa40988297b64cc984c379.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48
+    m_Key: mail.61282acbe0fa40988297b64cc984c379.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49
+    m_Key: mail.4431676c662b42908a1cbd4503d0f13e.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50
+    m_Key: mail.4431676c662b42908a1cbd4503d0f13e.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51
+    m_Key: mail.4431676c662b42908a1cbd4503d0f13e.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52
+    m_Key: mail.4431676c662b42908a1cbd4503d0f13e.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Key: mail.4431676c662b42908a1cbd4503d0f13e.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 54
+    m_Key: mail.4431676c662b42908a1cbd4503d0f13e.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 55
+    m_Key: mail.851834d390f34c278b986195744bfa84.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 56
+    m_Key: mail.851834d390f34c278b986195744bfa84.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 57
+    m_Key: mail.851834d390f34c278b986195744bfa84.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 58
+    m_Key: mail.851834d390f34c278b986195744bfa84.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59
+    m_Key: mail.851834d390f34c278b986195744bfa84.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 60
+    m_Key: mail.851834d390f34c278b986195744bfa84.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61
+    m_Key: mail.54dd166c69be4f8ba2348ec5e55c4c71.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 62
+    m_Key: mail.54dd166c69be4f8ba2348ec5e55c4c71.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 63
+    m_Key: mail.54dd166c69be4f8ba2348ec5e55c4c71.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64
+    m_Key: mail.54dd166c69be4f8ba2348ec5e55c4c71.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65
+    m_Key: mail.54dd166c69be4f8ba2348ec5e55c4c71.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66
+    m_Key: mail.54dd166c69be4f8ba2348ec5e55c4c71.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 67
+    m_Key: mail.592e08b84b934987b3c071dc5c94ef35.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68
+    m_Key: mail.592e08b84b934987b3c071dc5c94ef35.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69
+    m_Key: mail.592e08b84b934987b3c071dc5c94ef35.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 70
+    m_Key: mail.592e08b84b934987b3c071dc5c94ef35.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71
+    m_Key: mail.592e08b84b934987b3c071dc5c94ef35.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 72
+    m_Key: mail.592e08b84b934987b3c071dc5c94ef35.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73
+    m_Key: mail.phase13_story_expanded_responsibilities.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 74
+    m_Key: mail.phase13_story_expanded_responsibilities.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 75
+    m_Key: mail.phase13_story_expanded_responsibilities.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 76
+    m_Key: mail.phase13_story_expanded_responsibilities.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 77
+    m_Key: mail.phase13_story_expanded_responsibilities.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78
+    m_Key: mail.phase13_story_expanded_responsibilities.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 79
+    m_Key: mail.0ab0105ea9be41c1a7fa417b66b04611.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 80
+    m_Key: mail.0ab0105ea9be41c1a7fa417b66b04611.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81
+    m_Key: mail.0ab0105ea9be41c1a7fa417b66b04611.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 82
+    m_Key: mail.0ab0105ea9be41c1a7fa417b66b04611.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 83
+    m_Key: mail.0ab0105ea9be41c1a7fa417b66b04611.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 84
+    m_Key: mail.0ab0105ea9be41c1a7fa417b66b04611.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 85
+    m_Key: mail.b9549363fc724ef780ef371f7dff0144.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 86
+    m_Key: mail.b9549363fc724ef780ef371f7dff0144.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 87
+    m_Key: mail.b9549363fc724ef780ef371f7dff0144.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 88
+    m_Key: mail.b9549363fc724ef780ef371f7dff0144.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 89
+    m_Key: mail.b9549363fc724ef780ef371f7dff0144.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 90
+    m_Key: mail.b9549363fc724ef780ef371f7dff0144.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 91
+    m_Key: mail.d2cc1252c5444a508793b64371927bc5.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 92
+    m_Key: mail.d2cc1252c5444a508793b64371927bc5.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 93
+    m_Key: mail.d2cc1252c5444a508793b64371927bc5.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94
+    m_Key: mail.d2cc1252c5444a508793b64371927bc5.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95
+    m_Key: mail.d2cc1252c5444a508793b64371927bc5.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96
+    m_Key: mail.d2cc1252c5444a508793b64371927bc5.footer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97
+    m_Key: mail.c1810a1efe7b45a8aed7d229c1c31e4d.sender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98
+    m_Key: mail.c1810a1efe7b45a8aed7d229c1c31e4d.subject
+    m_Metadata:
+      m_Items: []
+  - m_Id: 99
+    m_Key: mail.c1810a1efe7b45a8aed7d229c1c31e4d.opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 100
+    m_Key: mail.c1810a1efe7b45a8aed7d229c1c31e4d.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 101
+    m_Key: mail.c1810a1efe7b45a8aed7d229c1c31e4d.closing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102
+    m_Key: mail.c1810a1efe7b45a8aed7d229c1c31e4d.footer
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 0
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1767225600000

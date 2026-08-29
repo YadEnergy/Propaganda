@@ -132,7 +132,12 @@ namespace ProjectTruth.UI
 
             running = true;
             ResetTutorialPresentation();
-            overlay.ShowIntro(introText, SkipTutorial, BeginOrientation, ActivateIntroInput);
+            overlay.ShowIntro(
+                introText,
+                SkipTutorial,
+                BeginOrientation,
+                ActivateIntroInput,
+                "tutorial.day3.intro.body");
         }
 
         private void ActivateIntroInput()
@@ -339,7 +344,24 @@ namespace ProjectTruth.UI
                 text,
                 action,
                 usesDedicatedAudio,
-                placeTextAtTop);
+                placeTextAtTop,
+                GetTutorialKey(text));
+        }
+
+        private string GetTutorialKey(string text)
+        {
+            if (text == mailText) return "tutorial.day3.mail.body";
+            if (text == directiveText) return "tutorial.day3.directive.body";
+            if (text == notebookText) return "tutorial.day3.notebook.body";
+            if (text == restrictedWordsText) return "tutorial.day3.restrictedwords.body";
+            if (text == documentsText) return "tutorial.day3.documents.body";
+            if (text == documentsOverviewText) return "tutorial.day3.documentsoverview.body";
+            if (text == documentReviewText) return "tutorial.day3.documentreview.body";
+            if (text == pencilText) return "tutorial.day3.pencil.body";
+            if (text == redactionText) return "tutorial.day3.redaction.body";
+            if (text == revertText) return "tutorial.day3.revert.body";
+            if (text == printedResultsText) return "tutorial.day3.printedresults.body";
+            return null;
         }
 
         private void ResetTutorialPresentation()

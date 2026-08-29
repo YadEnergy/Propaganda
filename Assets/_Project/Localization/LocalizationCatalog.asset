@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1a3c2fd9438474b8c0212dd71834101, type: 3}
+  m_Name: LocalizationCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.Localization.LocalizationCatalog
+  english: {fileID: 11400000, guid: a1000000000000000000000000000001, type: 2}
+  russian: {fileID: 11400000, guid: a1000000000000000000000000000002, type: 2}
+  ukrainian: {fileID: 11400000, guid: a1000000000000000000000000000003, type: 2}
+  tables:
+  - collectionName: UI
+    english: {fileID: 11400000, guid: b1000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: b1000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: b1000000000000000000000000000004, type: 2}
+  - collectionName: Mail
+    english: {fileID: 11400000, guid: c1000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: c1000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: c1000000000000000000000000000004, type: 2}
+  - collectionName: Reports
+    english: {fileID: 11400000, guid: d1000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: d1000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: d1000000000000000000000000000004, type: 2}
+  - collectionName: Directives
+    english: {fileID: 11400000, guid: e1000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: e1000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: e1000000000000000000000000000004, type: 2}
+  - collectionName: Documents
+    english: {fileID: 11400000, guid: f1000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: f1000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: f1000000000000000000000000000004, type: 2}
+  - collectionName: Notebook
+    english: {fileID: 11400000, guid: 11000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: 11000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: 11000000000000000000000000000004, type: 2}
+  - collectionName: Newspaper
+    english: {fileID: 11400000, guid: 21000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: 21000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: 21000000000000000000000000000004, type: 2}
+  - collectionName: Tutorial
+    english: {fileID: 11400000, guid: 31000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: 31000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: 31000000000000000000000000000004, type: 2}
+  - collectionName: EndStates
+    english: {fileID: 11400000, guid: 41000000000000000000000000000002, type: 2}
+    russian: {fileID: 11400000, guid: 41000000000000000000000000000003, type: 2}
+    ukrainian: {fileID: 11400000, guid: 41000000000000000000000000000004, type: 2}

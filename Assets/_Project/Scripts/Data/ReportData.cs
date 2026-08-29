@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectTruth.Localization;
 using UnityEngine;
 
 namespace ProjectTruth.Data
@@ -25,16 +26,27 @@ namespace ProjectTruth.Data
         [SerializeField] private List<EditorSectionData> sections = new List<EditorSectionData>();
         [SerializeField] private bool enforceCampaignStructure;
 
-        public string InternalTitle => internalTitle;
-        public string InternalBody => internalBody;
-        public string Source => source;
-        public string Department => department;
-        public string Location => location;
-        public string Classification => classification;
+        public string InternalTitle => Localized("title", internalTitle);
+        public string InternalBody => Localized("body", internalBody);
+        public string Source => Localized("source", source);
+        public string Department => Localized("department", department);
+        public string Location => Localized("location", location);
+        public string Classification => Localized("classification", classification);
         public string ReferenceCode => referenceCode;
-        public string SignatoryRole => signatoryRole;
-        public string SignatoryName => signatoryName;
-        public IReadOnlyList<EditorSectionData> Sections => sections;
+        public string SignatoryRole => Localized("signatory_role", signatoryRole);
+        public string SignatoryName => Localized("signatory_name", signatoryName);
+        public IReadOnlyList<EditorSectionData> Sections
+        {
+            get
+            {
+                for (int index = 0; index < sections.Count; index++)
+                    sections[index]?.BindLocalizationContext(StableId, index);
+                return sections;
+            }
+        }
+
+        private string Localized(string slot, string fallback) => LocalizedContent.Get(
+            "Reports", $"report.{StableId}.{slot}", fallback);
 
         protected override void OnValidate()
         {

@@ -24,7 +24,7 @@ namespace ProjectTruth.Core
         [NonSerialized] private DocumentEvaluationResult evaluation;
 
         public DocumentDefinition Definition => definition;
-        public string FrozenTitle => frozenTitle;
+        public string FrozenTitle => definition == null ? frozenTitle : definition.Title;
         public int SourceDayIndex => sourceDayIndex;
         public int PrintedOrder => printedOrder;
         public int TrustDelta => trustDelta;
@@ -85,8 +85,8 @@ namespace ProjectTruth.Core
                     ((rule.RuleType == LanguageRuleType.Replace &&
                         state == DocumentSegmentEditState.Replaced &&
                         string.Equals(
-                            segment.PencilAlternativeText?.Trim(),
-                            rule.ReplacementText?.Trim(),
+                            segment.RawPencilAlternativeText?.Trim(),
+                            rule.RawReplacementText?.Trim(),
                             StringComparison.Ordinal)) ||
                     (rule.RuleType == LanguageRuleType.Redact &&
                         state == DocumentSegmentEditState.Redacted));
@@ -111,6 +111,17 @@ namespace ProjectTruth.Core
 
         public string GetRenderedSegmentText(int index)
         {
+            if (definition != null && index >= 0 && index < definition.ContentSegments.Count)
+            {
+                DocumentTextSegmentData segment = definition.ContentSegments[index];
+                if (segment != null)
+                {
+                    return GetSegmentState(index) == DocumentSegmentEditState.Replaced &&
+                           !string.IsNullOrEmpty(segment.PencilAlternativeText)
+                        ? segment.PencilAlternativeText
+                        : segment.Text;
+                }
+            }
             return index >= 0 && index < frozenRenderedSegments.Count
                 ? frozenRenderedSegments[index]
                 : string.Empty;

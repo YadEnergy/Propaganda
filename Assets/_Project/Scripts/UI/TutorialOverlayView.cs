@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using ProjectTruth.Localization;
 
 namespace ProjectTruth.UI
 {
@@ -47,6 +48,9 @@ namespace ProjectTruth.UI
         private Tween pulseTween;
         private Tween introFadeTween;
         private bool targetUsesDedicatedAudio;
+        private string localizedTable;
+        private string localizedKey;
+        private string localizedFallback;
 
         public bool IsVisible => gameObject.activeSelf;
         public bool TargetUsesDedicatedAudio => targetUsesDedicatedAudio;
@@ -59,6 +63,16 @@ namespace ProjectTruth.UI
             ApplyDimOpacity();
             ConfigureInputBlocker();
             HideImmediate();
+        }
+
+        private void OnEnable()
+        {
+            LocalizedContent.LocaleChanged += RefreshLocalizedText;
+        }
+
+        private void OnDisable()
+        {
+            LocalizedContent.LocaleChanged -= RefreshLocalizedText;
         }
 
         private Action skipAction;
@@ -81,14 +95,19 @@ namespace ProjectTruth.UI
             beginTutorialButton?.onClick.RemoveListener(InvokeBegin);
         }
 
-        public void ShowIntro(string text, Action skip, Action begin, Action appeared = null)
+        public void ShowIntro(
+            string text,
+            Action skip,
+            Action begin,
+            Action appeared = null,
+            string localizationKey = null)
         {
             introFadeTween?.Kill();
             gameObject.SetActive(true);
             overlayCanvasGroup.alpha = 0f;
             overlayCanvasGroup.interactable = false;
             overlayCanvasGroup.blocksRaycasts = true;
-            tutorialText.text = text;
+            BindLocalizedText(text, "Tutorial", localizationKey);
             SetTutorialTextPlacement(false);
             visualClearTarget = null;
             interactiveTarget = null;
@@ -118,7 +137,8 @@ namespace ProjectTruth.UI
             string text,
             Action action,
             bool usesDedicatedAudio = false,
-            bool placeTextAtTop = false)
+            bool placeTextAtTop = false,
+            string localizationKey = null)
         {
             if (newVisualClearTarget == null || newInteractiveTarget == null)
             {
@@ -132,7 +152,7 @@ namespace ProjectTruth.UI
             overlayCanvasGroup.alpha = 1f;
             overlayCanvasGroup.interactable = true;
             overlayCanvasGroup.blocksRaycasts = true;
-            tutorialText.text = text;
+            BindLocalizedText(text, "Tutorial", localizationKey);
             SetTutorialTextPlacement(placeTextAtTop);
             visualClearTarget = newVisualClearTarget;
             interactiveTarget = newInteractiveTarget;
@@ -299,6 +319,29 @@ namespace ProjectTruth.UI
             interactionProxy.gameObject.SetActive(false);
             pulseFrame.gameObject.SetActive(false);
             CoverWholeOverlay();
+        }
+
+        private void BindLocalizedText(string fallback, string table = null, string key = null)
+        {
+            localizedFallback = fallback ?? string.Empty;
+            localizedTable = table;
+            localizedKey = key;
+            if (string.IsNullOrEmpty(localizedKey) && !LocalizedContent.TryResolveEnglishValue(
+                    localizedFallback, out localizedTable, out localizedKey))
+            {
+                localizedTable = null;
+                localizedKey = null;
+            }
+            RefreshLocalizedText();
+        }
+
+        private void RefreshLocalizedText()
+        {
+            if (tutorialText == null)
+                return;
+            tutorialText.text = string.IsNullOrEmpty(localizedKey)
+                ? localizedFallback ?? string.Empty
+                : LocalizedContent.Get(localizedTable, localizedKey, localizedFallback);
         }
 
         private void ApplyDimOpacity()
