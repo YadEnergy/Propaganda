@@ -18,6 +18,7 @@ namespace ProjectTruth.UI
         [SerializeField] private RectTransform dimLeft;
         [SerializeField] private RectTransform dimRight;
         [SerializeField] private Image[] dimImages;
+        [SerializeField] private Image clearAreaInputBlocker;
         [SerializeField] private RectTransform interactionProxy;
         [SerializeField] private Button interactionProxyButton;
         [SerializeField] private RectTransform pulseFrame;
@@ -32,11 +33,13 @@ namespace ProjectTruth.UI
         [SerializeField, Range(0f, 1f)] private float dimOpacity = 0.68f;
         [SerializeField] private Color highlightColor = new Color(0.82f, 0.94f, 0.78f, 1f);
         [SerializeField, Range(0f, 1f)] private float framePulseMaxAlpha = 30f / 255f;
-        [SerializeField, Min(0f)] private float targetPadding = 10f;
+        [SerializeField, Min(0f)] private float visualClearPadding = 3f;
+        [SerializeField, Min(0f)] private float interactiveHighlightPadding = 10f;
         [SerializeField, Min(0.1f)] private float pulseDuration = 0.8f;
         [SerializeField, Range(1f, 1.1f)] private float pulseScale = 1.025f;
 
-        private RectTransform target;
+        private RectTransform visualClearTarget;
+        private RectTransform interactiveTarget;
         private Action targetAction;
         private Tween pulseTween;
         private bool targetUsesDedicatedAudio;
@@ -50,6 +53,7 @@ namespace ProjectTruth.UI
             skipTutorialButton.onClick.AddListener(InvokeSkip);
             beginTutorialButton.onClick.AddListener(InvokeBegin);
             ApplyDimOpacity();
+            ConfigureInputBlocker();
             HideImmediate();
         }
 
@@ -58,7 +62,7 @@ namespace ProjectTruth.UI
 
         private void LateUpdate()
         {
-            if (target != null)
+            if (visualClearTarget != null && interactiveTarget != null)
             {
                 RefreshTargetGeometry();
             }
@@ -79,7 +83,8 @@ namespace ProjectTruth.UI
             overlayCanvasGroup.interactable = true;
             overlayCanvasGroup.blocksRaycasts = true;
             tutorialText.text = text;
-            target = null;
+            visualClearTarget = null;
+            interactiveTarget = null;
             targetAction = null;
             skipAction = skip;
             beginAction = begin;
@@ -92,14 +97,15 @@ namespace ProjectTruth.UI
         }
 
         public void ShowTarget(
-            RectTransform newTarget,
+            RectTransform newVisualClearTarget,
+            RectTransform newInteractiveTarget,
             string text,
             Action action,
             bool usesDedicatedAudio = false)
         {
-            if (newTarget == null)
+            if (newVisualClearTarget == null || newInteractiveTarget == null)
             {
-                Debug.LogError("Tutorial target is missing.", this);
+                Debug.LogError("Tutorial visual-clear or interactive target is missing.", this);
                 return;
             }
 
@@ -108,7 +114,8 @@ namespace ProjectTruth.UI
             overlayCanvasGroup.interactable = true;
             overlayCanvasGroup.blocksRaycasts = true;
             tutorialText.text = text;
-            target = newTarget;
+            visualClearTarget = newVisualClearTarget;
+            interactiveTarget = newInteractiveTarget;
             targetAction = action;
             targetUsesDedicatedAudio = usesDedicatedAudio;
             skipAction = null;
@@ -135,7 +142,8 @@ namespace ProjectTruth.UI
         {
             pulseTween?.Kill();
             pulseTween = null;
-            target = null;
+            visualClearTarget = null;
+            interactiveTarget = null;
             targetAction = null;
             targetUsesDedicatedAudio = false;
             skipAction = null;
@@ -174,20 +182,39 @@ namespace ProjectTruth.UI
 
         private void RefreshTargetGeometry()
         {
-            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(overlayRect, target);
             Rect root = overlayRect.rect;
-            Rect hole = Rect.MinMaxRect(
-                Mathf.Clamp(bounds.min.x - targetPadding, root.xMin, root.xMax),
-                Mathf.Clamp(bounds.min.y - targetPadding, root.yMin, root.yMax),
-                Mathf.Clamp(bounds.max.x + targetPadding, root.xMin, root.xMax),
-                Mathf.Clamp(bounds.max.y + targetPadding, root.yMin, root.yMax));
+            Rect visualClearRect = CalculatePaddedRect(visualClearTarget, visualClearPadding, root);
+            Rect interactiveRect = CalculatePaddedRect(
+                interactiveTarget,
+                interactiveHighlightPadding,
+                root);
 
-            SetRect(dimLeft, Rect.MinMaxRect(root.xMin, root.yMin, hole.xMin, root.yMax));
-            SetRect(dimRight, Rect.MinMaxRect(hole.xMax, root.yMin, root.xMax, root.yMax));
-            SetRect(dimTop, Rect.MinMaxRect(hole.xMin, hole.yMax, hole.xMax, root.yMax));
-            SetRect(dimBottom, Rect.MinMaxRect(hole.xMin, root.yMin, hole.xMax, hole.yMin));
-            SetRect(interactionProxy, hole);
-            SetRect(pulseFrame, hole);
+            SetRect(dimLeft, Rect.MinMaxRect(root.xMin, root.yMin, visualClearRect.xMin, root.yMax));
+            SetRect(dimRight, Rect.MinMaxRect(visualClearRect.xMax, root.yMin, root.xMax, root.yMax));
+            SetRect(dimTop, Rect.MinMaxRect(
+                visualClearRect.xMin,
+                visualClearRect.yMax,
+                visualClearRect.xMax,
+                root.yMax));
+            SetRect(dimBottom, Rect.MinMaxRect(
+                visualClearRect.xMin,
+                root.yMin,
+                visualClearRect.xMax,
+                visualClearRect.yMin));
+            SetRect(interactionProxy, interactiveRect);
+            SetRect(pulseFrame, interactiveRect);
+        }
+
+        private Rect CalculatePaddedRect(RectTransform rectTransform, float padding, Rect root)
+        {
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                overlayRect,
+                rectTransform);
+            return Rect.MinMaxRect(
+                Mathf.Clamp(bounds.min.x - padding, root.xMin, root.xMax),
+                Mathf.Clamp(bounds.min.y - padding, root.yMin, root.yMax),
+                Mathf.Clamp(bounds.max.x + padding, root.xMin, root.xMax),
+                Mathf.Clamp(bounds.max.y + padding, root.yMin, root.yMax));
         }
 
         private void CoverWholeOverlay()
@@ -230,7 +257,8 @@ namespace ProjectTruth.UI
         {
             pulseTween?.Kill();
             pulseTween = null;
-            target = null;
+            visualClearTarget = null;
+            interactiveTarget = null;
             targetUsesDedicatedAudio = false;
             interactionProxy.gameObject.SetActive(false);
             pulseFrame.gameObject.SetActive(false);
@@ -254,6 +282,17 @@ namespace ProjectTruth.UI
             }
         }
 
+        private void ConfigureInputBlocker()
+        {
+            if (clearAreaInputBlocker == null)
+            {
+                return;
+            }
+
+            clearAreaInputBlocker.color = Color.clear;
+            clearAreaInputBlocker.raycastTarget = true;
+        }
+
         private static void ClearSelection()
         {
             if (EventSystem.current != null)
@@ -266,10 +305,12 @@ namespace ProjectTruth.UI
         {
             dimOpacity = Mathf.Clamp01(dimOpacity);
             framePulseMaxAlpha = Mathf.Clamp01(framePulseMaxAlpha);
-            targetPadding = Mathf.Max(0f, targetPadding);
+            visualClearPadding = Mathf.Max(0f, visualClearPadding);
+            interactiveHighlightPadding = Mathf.Max(0f, interactiveHighlightPadding);
             pulseDuration = Mathf.Max(0.1f, pulseDuration);
             pulseScale = Mathf.Clamp(pulseScale, 1f, 1.1f);
             ApplyDimOpacity();
+            ConfigureInputBlocker();
         }
     }
 }

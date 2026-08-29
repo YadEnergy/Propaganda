@@ -112,7 +112,8 @@ namespace ProjectTruth.UI
         private void BeginOrientation()
         {
             if (!running || resolving) return;
-            ShowTarget(mailIcon == null ? null : mailIcon.RectTransform, mailText, OpenMail, true);
+            RectTransform target = mailIcon == null ? null : mailIcon.RectTransform;
+            ShowTarget(target, target, mailText, OpenMail, true);
         }
 
         private void OpenMail()
@@ -124,15 +125,15 @@ namespace ProjectTruth.UI
                 return;
             }
 
-            ShowTarget(mailWindow.CloseButtonTransform, directiveText,
+            ShowTarget(mailWindow.WindowTransform, mailWindow.CloseButtonTransform, directiveText,
                 () => CloseAndThen(mailWindow, ShowNotebookTarget));
         }
 
         private void ShowNotebookTarget()
         {
             mailWindow.SetTutorialPresentation(false, monitorSafeArea);
-            ShowTarget(notebookIcon == null ? null : notebookIcon.RectTransform,
-                notebookText, OpenNotebook, true);
+            RectTransform target = notebookIcon == null ? null : notebookIcon.RectTransform;
+            ShowTarget(target, target, notebookText, OpenNotebook, true);
         }
 
         private void OpenNotebook()
@@ -140,22 +141,22 @@ namespace ProjectTruth.UI
             notebookWindow.SetTutorialPresentation(true, monitorSafeArea);
             notebookController.ShowNarrativeStateForTutorial();
             notebookIcon.OpenApplication();
-            ShowTarget(notebookController.DirectivesTabTransform, narrativesText,
+            ShowTarget(notebookWindow.WindowTransform, notebookController.DirectivesTabTransform, narrativesText,
                 ShowDirectiveNotes);
         }
 
         private void ShowDirectiveNotes()
         {
             notebookController.ShowRecordedDirectivesForTutorial();
-            ShowTarget(notebookWindow.CloseButtonTransform, directiveNotesText,
+            ShowTarget(notebookWindow.WindowTransform, notebookWindow.CloseButtonTransform, directiveNotesText,
                 () => CloseAndThen(notebookWindow, ShowBrowserTarget));
         }
 
         private void ShowBrowserTarget()
         {
             notebookWindow.SetTutorialPresentation(false, monitorSafeArea);
-            ShowTarget(browserIcon == null ? null : browserIcon.RectTransform,
-                browserText, OpenBrowser, true);
+            RectTransform target = browserIcon == null ? null : browserIcon.RectTransform;
+            ShowTarget(target, target, browserText, OpenBrowser, true);
         }
 
         private void OpenBrowser()
@@ -163,19 +164,21 @@ namespace ProjectTruth.UI
             browserWindow.SetTutorialPresentation(true, monitorSafeArea);
             browserController.ShowIncomingReportForTutorial();
             browserIcon.OpenApplication();
-            ShowTarget(browserController.EditorTabTransform, incomingReportsText, ShowEditor);
+            ShowTarget(browserWindow.WindowTransform, browserController.EditorTabTransform,
+                incomingReportsText, ShowEditor);
         }
 
         private void ShowEditor()
         {
             browserController.ShowEditorForTutorial();
-            ShowTarget(browserController.PublicWebsiteTabTransform, editorText, ShowWebsite);
+            ShowTarget(browserWindow.WindowTransform, browserController.PublicWebsiteTabTransform,
+                editorText, ShowWebsite);
         }
 
         private void ShowWebsite()
         {
             browserController.ShowPublicWebsiteForTutorial();
-            ShowTarget(browserWindow.CloseButtonTransform, publicWebsiteText,
+            ShowTarget(browserWindow.WindowTransform, browserWindow.CloseButtonTransform, publicWebsiteText,
                 () => CloseAndThen(browserWindow, CompleteTutorial));
         }
 
@@ -243,17 +246,23 @@ namespace ProjectTruth.UI
         }
 
         private void ShowTarget(
-            RectTransform target,
+            RectTransform visualClearTarget,
+            RectTransform interactiveTarget,
             string text,
             Action action,
             bool usesDedicatedAudio = false)
         {
-            if (target == null)
+            if (visualClearTarget == null || interactiveTarget == null)
             {
                 FailSafely("A serialized Tutorial target is missing.");
                 return;
             }
-            overlay.ShowTarget(target, text, action, usesDedicatedAudio);
+            overlay.ShowTarget(
+                visualClearTarget,
+                interactiveTarget,
+                text,
+                action,
+                usesDedicatedAudio);
         }
 
         private void ResetTutorialPresentation()
