@@ -91,6 +91,9 @@ namespace ProjectTruth.Data
             new List<NewspaperDayFlavorDefinition>();
         [SerializeField, TextArea(2, 4)] private string bottomSlogan =
             "TRUTH IS OUR WEAPON!  |  UNITY IS OUR STRENGTH!  |  THE FUTURE IS OURS!  |  OUR CAUSE IS JUST!";
+#if UNITY_EDITOR
+        [NonSerialized] private bool validationQueued;
+#endif
 
         public IReadOnlyList<TopNewsDefinition> TopNews => topNews;
         public IReadOnlyList<TopNewsDefinition> EarlyTopNews => earlyTopNews;
@@ -140,17 +143,39 @@ namespace ProjectTruth.Data
 
         private void OnValidate()
         {
-            if (topNews.Count != 10)
+#if UNITY_EDITOR
+            if (validationQueued)
+                return;
+
+            validationQueued = true;
+            UnityEditor.EditorApplication.delayCall += ValidateAfterAssetImport;
+#else
+            ValidateSerializedContent();
+#endif
+        }
+
+#if UNITY_EDITOR
+        private void ValidateAfterAssetImport()
+        {
+            validationQueued = false;
+            if (this != null)
+                ValidateSerializedContent();
+        }
+#endif
+
+        private void ValidateSerializedContent()
+        {
+            if (topNews.Count != 13)
             {
                 Debug.LogWarning(
-                    $"Newspaper Content '{name}' should contain exactly 10 Top News assets; " +
+                    $"Newspaper Content '{name}' should contain exactly 13 Top News assets; " +
                     $"found {topNews.Count}.",
                     this);
             }
 
-            ValidateTopNewsPool("Early", earlyTopNews, 4);
+            ValidateTopNewsPool("Early", earlyTopNews, 5);
             ValidateTopNewsPool("Middle", middleTopNews, 4);
-            ValidateTopNewsPool("Late", lateTopNews, 2);
+            ValidateTopNewsPool("Late", lateTopNews, 4);
 
             HashSet<TopNewsDefinition> library = new HashSet<TopNewsDefinition>();
             foreach (TopNewsDefinition story in topNews)
