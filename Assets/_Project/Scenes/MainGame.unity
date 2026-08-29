@@ -278,6 +278,7 @@ GameObject:
   - component: {fileID: 70788424}
   - component: {fileID: 70788423}
   - component: {fileID: 70788427}
+  - component: {fileID: 70788428}
   m_Layer: 0
   m_Name: Audio
   m_TagString: Untagged
@@ -319,6 +320,7 @@ MonoBehaviour:
   audioManager: {fileID: 70788425}
   cursorController: {fileID: 669797878}
   day1Tutorial: {fileID: 70788427}
+  day3Tutorial: {fileID: 70788428}
   applicationWindows:
   - {fileID: 1256109062}
   - {fileID: 125166053}
@@ -534,6 +536,43 @@ MonoBehaviour:
 
     Use it to
     understand how your editorial work is affecting the country.'
+--- !u!114 &70788428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 70788421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9dfb25cf1d4a4d2b9ab5c8e20a48e3b7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectTruth.UI.Day3TutorialController
+  gameSession: {fileID: 987258173}
+  dayTransition: {fileID: 1938492177}
+  overlay: {fileID: 1244937423}
+  monitorSafeArea: {fileID: 1807068333}
+  mailIcon: {fileID: 1445036905}
+  notebookIcon: {fileID: 1406417613}
+  documentsIcon: {fileID: 669797874}
+  mailWindow: {fileID: 1256109062}
+  mailController: {fileID: 1445036909}
+  notebookWindow: {fileID: 891487526}
+  notebookController: {fileID: 1406417612}
+  documentsWindow: {fileID: 264278068}
+  documentsController: {fileID: 669797877}
+  introText: "NEW RESPONSIBILITIES\n\nDue to recent administrative changes, your position now includes additional responsibilities.\n\nBeginning today, the Ministry will provide documents that must be prepared for official publication.\n\nWe recommend a brief orientation before you continue your work."
+  mailText: "UPDATED DIRECTIVES\n\nYour responsibilities have changed.\n\nBeginning today, Ministry directives may also contain instructions governing the documents assigned to your office.\n\nOpen your mailbox to review today's orders."
+  directiveText: "DOCUMENT DIRECTIVES\n\nFrom now on, Ministry directives may include special instructions for documents prepared for publication.\n\nThese instructions may require certain words or phrases to be replaced, censored, or avoided.\n\nRead each directive carefully before editing today's documents."
+  notebookText: "NOTEBOOK\n\nThe Ministry has provided a convenient place to review the language restrictions currently in force.\n\nOpen your Notebook."
+  restrictedWordsText: "RESTRICTED WORDS\n\nThis section records the words and phrases currently restricted by Ministry directives.\n\nBefore preparing documents for publication, review this list carefully.\n\nThese instructions may tell you what wording must be replaced, censored, or otherwise avoided during today's work."
+  documentsText: "DOCUMENTS\n\nBeginning today, documents requiring Ministry approval will arrive here.\n\nThese documents must be reviewed and prepared for printing before the working day can be completed."
+  documentsOverviewText: "ASSIGNED DOCUMENTS\n\nThese are the documents assigned to you for today's publication cycle.\n\nEach document must be reviewed according to the Ministry's current language rules.\n\nOpen the first document to see how the editing process works."
+  documentReviewText: "DOCUMENT REVIEW\n\nRead the document and compare its wording with today's Ministry instructions.\n\nYour task is to identify restricted words or phrases and apply the required correction before the document is printed.\n\nThe document itself remains unchanged until you actively edit it."
+  pencilText: "PENCIL\n\nUse the Pencil when a Ministry directive requires a word or phrase to be replaced.\n\nAfter selecting the Pencil, you can normally click the appropriate text and apply the required replacement.\n\nDuring this orientation, no document changes will be made."
+  redactionText: "REDACTION\n\nUse Redaction when the Ministry requires a word or phrase to be completely censored.\n\nA correctly redacted section will be blacked out in the final printed document.\n\nUse censorship only where the current directive requires it."
+  revertText: "REVERT\n\nUse Revert to undo a modification and restore the original wording.\n\nThis is useful if you selected the wrong phrase, used the wrong tool, or changed your mind before printing.\n\nThe final state of the document is what matters."
+  printedResultsText: "PRINTED RESULTS\n\nThe consequences of document editing are not applied immediately.\n\nAt the end of the working day, your printed documents will appear in the daily newspaper.\n\nThere you will see how your document decisions affected Public Trust, Ministry Loyalty, and compliance with the current directive."
 --- !u!114 &88206812 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8318978619693814310, guid: 7ec0d1b170bfcba42a4cbffbaa1e3c07, type: 3}

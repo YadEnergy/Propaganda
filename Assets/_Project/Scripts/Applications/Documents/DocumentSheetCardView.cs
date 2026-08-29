@@ -25,6 +25,8 @@ namespace ProjectTruth.Applications.Documents
         private bool displayedPrinted;
         private Tween stampTween;
 
+        public RectTransform RectTransform => transform as RectTransform;
+
         public void Bind(
             DocumentRuntimeState runtimeState,
             Action<DocumentRuntimeState> selectedHandler)

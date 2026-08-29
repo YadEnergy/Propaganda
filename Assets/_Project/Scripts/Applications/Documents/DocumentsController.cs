@@ -66,6 +66,34 @@ namespace ProjectTruth.Applications.Documents
         private Tween revertTween;
         private Tween editFeedbackTween;
 
+        public RectTransform FirstAssignedDocumentTransform
+        {
+            get
+            {
+                if (gameSession == null)
+                    return null;
+                foreach (DocumentRuntimeState state in gameSession.CurrentDayDocuments)
+                {
+                    if (state != null && cards.TryGetValue(state, out DocumentSheetCardView card))
+                        return card == null ? null : card.RectTransform;
+                }
+                return null;
+            }
+        }
+
+        public RectTransform PencilButtonTransform => pencilButton == null
+            ? null
+            : pencilButton.transform as RectTransform;
+        public RectTransform RedactionButtonTransform => redactionButton == null
+            ? null
+            : redactionButton.transform as RectTransform;
+        public RectTransform RevertButtonTransform => revertButton == null
+            ? null
+            : revertButton.transform as RectTransform;
+        public RectTransform BackButtonTransform => backButton == null
+            ? null
+            : backButton.transform as RectTransform;
+
         private void Awake()
         {
             ResolveCursorPipelineReferences();
@@ -148,6 +176,45 @@ namespace ProjectTruth.Applications.Documents
             activeDocument = null;
             ResetToolSelection(false);
             RebuildCards();
+            ShowList();
+        }
+
+        public bool OpenFirstAssignedDocumentForTutorial()
+        {
+            if (gameSession == null)
+                return false;
+            foreach (DocumentRuntimeState state in gameSession.CurrentDayDocuments)
+            {
+                if (state == null || state.Printed)
+                    continue;
+                OpenDocument(state);
+                return activeDocument == state && editorRoot != null && editorRoot.activeSelf;
+            }
+            return false;
+        }
+
+        public void SelectPencilForTutorial()
+        {
+            SelectPencil();
+        }
+
+        public void SelectRedactionForTutorial()
+        {
+            SelectRedaction();
+        }
+
+        public void SelectRevertForTutorial()
+        {
+            SelectRevert();
+        }
+
+        public void ShowListForTutorial()
+        {
+            ShowList();
+        }
+
+        public void ResetTutorialPresentation()
+        {
             ShowList();
         }
 

@@ -24,6 +24,7 @@ namespace ProjectTruth.UI
         [SerializeField] private RectTransform pulseFrame;
         [SerializeField] private CanvasGroup pulseCanvasGroup;
         [SerializeField] private Image pulseImage;
+        [SerializeField] private RectTransform tutorialTextRoot;
         [SerializeField] private TMP_Text tutorialText;
         [SerializeField] private GameObject introButtonsRoot;
         [SerializeField] private Button skipTutorialButton;
@@ -37,11 +38,14 @@ namespace ProjectTruth.UI
         [SerializeField, Min(0f)] private float interactiveHighlightPadding = 10f;
         [SerializeField, Min(0.1f)] private float pulseDuration = 0.8f;
         [SerializeField, Range(1f, 1.1f)] private float pulseScale = 1.025f;
+        [SerializeField, Min(0f)] private float introFadeDuration = 0.45f;
+        [SerializeField, Min(0f)] private float tutorialTextEdgeMargin = 42f;
 
         private RectTransform visualClearTarget;
         private RectTransform interactiveTarget;
         private Action targetAction;
         private Tween pulseTween;
+        private Tween introFadeTween;
         private bool targetUsesDedicatedAudio;
 
         public bool IsVisible => gameObject.activeSelf;
@@ -71,18 +75,21 @@ namespace ProjectTruth.UI
         private void OnDestroy()
         {
             pulseTween?.Kill();
+            introFadeTween?.Kill();
             interactionProxyButton?.onClick.RemoveListener(InvokeTargetAction);
             skipTutorialButton?.onClick.RemoveListener(InvokeSkip);
             beginTutorialButton?.onClick.RemoveListener(InvokeBegin);
         }
 
-        public void ShowIntro(string text, Action skip, Action begin)
+        public void ShowIntro(string text, Action skip, Action begin, Action appeared = null)
         {
+            introFadeTween?.Kill();
             gameObject.SetActive(true);
-            overlayCanvasGroup.alpha = 1f;
-            overlayCanvasGroup.interactable = true;
+            overlayCanvasGroup.alpha = 0f;
+            overlayCanvasGroup.interactable = false;
             overlayCanvasGroup.blocksRaycasts = true;
             tutorialText.text = text;
+            SetTutorialTextPlacement(false);
             visualClearTarget = null;
             interactiveTarget = null;
             targetAction = null;
@@ -92,8 +99,17 @@ namespace ProjectTruth.UI
             interactionProxy.gameObject.SetActive(false);
             pulseFrame.gameObject.SetActive(false);
             CoverWholeOverlay();
-            SetInputEnabled(true);
+            SetInputEnabled(false);
             ClearSelection();
+            introFadeTween = overlayCanvasGroup
+                .DOFade(1f, introFadeDuration)
+                .SetEase(Ease.OutSine)
+                .SetUpdate(true)
+                .OnComplete(() =>
+                {
+                    introFadeTween = null;
+                    appeared?.Invoke();
+                });
         }
 
         public void ShowTarget(
@@ -101,7 +117,8 @@ namespace ProjectTruth.UI
             RectTransform newInteractiveTarget,
             string text,
             Action action,
-            bool usesDedicatedAudio = false)
+            bool usesDedicatedAudio = false,
+            bool placeTextAtTop = false)
         {
             if (newVisualClearTarget == null || newInteractiveTarget == null)
             {
@@ -109,11 +126,14 @@ namespace ProjectTruth.UI
                 return;
             }
 
+            introFadeTween?.Kill();
+            introFadeTween = null;
             gameObject.SetActive(true);
             overlayCanvasGroup.alpha = 1f;
             overlayCanvasGroup.interactable = true;
             overlayCanvasGroup.blocksRaycasts = true;
             tutorialText.text = text;
+            SetTutorialTextPlacement(placeTextAtTop);
             visualClearTarget = newVisualClearTarget;
             interactiveTarget = newInteractiveTarget;
             targetAction = action;
@@ -142,6 +162,8 @@ namespace ProjectTruth.UI
         {
             pulseTween?.Kill();
             pulseTween = null;
+            introFadeTween?.Kill();
+            introFadeTween = null;
             visualClearTarget = null;
             interactiveTarget = null;
             targetAction = null;
@@ -224,6 +246,20 @@ namespace ProjectTruth.UI
             SetRect(dimRight, Rect.zero);
             SetRect(dimTop, Rect.zero);
             SetRect(dimBottom, Rect.zero);
+        }
+
+        private void SetTutorialTextPlacement(bool placeAtTop)
+        {
+            if (tutorialTextRoot == null)
+                return;
+
+            float anchorY = placeAtTop ? 1f : 0f;
+            tutorialTextRoot.anchorMin = new Vector2(0.5f, anchorY);
+            tutorialTextRoot.anchorMax = new Vector2(0.5f, anchorY);
+            tutorialTextRoot.pivot = new Vector2(0.5f, anchorY);
+            tutorialTextRoot.anchoredPosition = new Vector2(
+                0f,
+                placeAtTop ? -tutorialTextEdgeMargin : tutorialTextEdgeMargin);
         }
 
         private static void SetRect(RectTransform rectTransform, Rect rect)
@@ -309,6 +345,8 @@ namespace ProjectTruth.UI
             interactiveHighlightPadding = Mathf.Max(0f, interactiveHighlightPadding);
             pulseDuration = Mathf.Max(0.1f, pulseDuration);
             pulseScale = Mathf.Clamp(pulseScale, 1f, 1.1f);
+            introFadeDuration = Mathf.Max(0f, introFadeDuration);
+            tutorialTextEdgeMargin = Mathf.Max(0f, tutorialTextEdgeMargin);
             ApplyDimOpacity();
             ConfigureInputBlocker();
         }

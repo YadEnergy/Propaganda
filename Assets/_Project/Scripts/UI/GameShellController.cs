@@ -14,6 +14,7 @@ namespace ProjectTruth.UI
         [SerializeField] private GameAudioManager audioManager;
         [SerializeField] private CursorController cursorController;
         [SerializeField] private Day1TutorialController day1Tutorial;
+        [SerializeField] private Day3TutorialController day3Tutorial;
         [SerializeField] private AppWindow[] applicationWindows;
         private bool startingCampaign;
 
@@ -47,7 +48,9 @@ namespace ProjectTruth.UI
 
         private void Update()
         {
-            if (dayTransition.IsTransitioning || (day1Tutorial != null && day1Tutorial.IsRunning) ||
+            if (dayTransition.IsTransitioning ||
+                (day1Tutorial != null && day1Tutorial.IsRunning) ||
+                (day3Tutorial != null && day3Tutorial.IsRunning) ||
                 gameSession.IsGameOver || gameSession.IsCampaignComplete)
                 return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -99,6 +102,7 @@ namespace ProjectTruth.UI
         {
             settings.CloseImmediateForTransition();
             day1Tutorial?.CancelImmediate();
+            day3Tutorial?.CancelImmediate();
             cursorController?.RestoreDefault();
             audioManager.ReturnToMainMenuAudio();
             dayTransition.PlaySystemFade(

@@ -416,6 +416,12 @@ namespace ProjectTruth.Applications.Notebook
             SelectPage(NotebookPage.Directives, true);
         }
 
+        public void ShowRestrictedWordsForTutorial()
+        {
+            RefreshRestrictedWordsPage();
+            SelectPage(NotebookPage.RestrictedWords, true);
+        }
+
         public RectTransform DirectivesTabTransform => directivesButton == null
             ? null
             : directivesButton.transform as RectTransform;

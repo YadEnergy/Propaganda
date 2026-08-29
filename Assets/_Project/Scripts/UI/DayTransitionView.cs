@@ -10,6 +10,7 @@ namespace ProjectTruth.UI
     public sealed class DayTransitionView : MonoBehaviour
     {
         public event Action DayPresentationStarted;
+        public event Action DayPresentationCompleted;
 
         [Header("Authored References")]
         [SerializeField] private GameSession gameSession;
@@ -113,7 +114,7 @@ namespace ProjectTruth.UI
                 .Join(warningLabelCanvasGroup.DOFade(0f, labelFadeOutDuration))
                 .Append(fadeOverlayCanvasGroup.DOFade(0f, desktopRevealDuration).SetEase(revealEase))
                 .Join(desktopCanvasGroup.DOFade(1f, desktopRevealDuration).SetEase(revealEase))
-                .OnComplete(RestoreDesktopInteraction);
+                .OnComplete(() => CompleteDayPresentation(null));
         }
 
         public bool RevealDesktopForTutorial(Action revealed)
@@ -134,8 +135,7 @@ namespace ProjectTruth.UI
                     .SetEase(revealEase))
                 .OnComplete(() =>
                 {
-                    RestoreDesktopInteraction();
-                    revealed?.Invoke();
+                    CompleteDayPresentation(revealed);
                 });
             return true;
         }
@@ -176,8 +176,7 @@ namespace ProjectTruth.UI
                 revealEase);
             transitionSequence.OnComplete(() =>
             {
-                RestoreDesktopInteraction();
-                desktopRestored?.Invoke();
+                CompleteDayPresentation(desktopRestored);
             });
             return true;
         }
@@ -401,8 +400,7 @@ namespace ProjectTruth.UI
                 newspaperTransitionEase);
             transitionSequence.OnComplete(() =>
             {
-                RestoreDesktopInteraction();
-                desktopRestored?.Invoke();
+                CompleteDayPresentation(desktopRestored);
             });
         }
 
@@ -432,9 +430,15 @@ namespace ProjectTruth.UI
                 revealEase);
             transitionSequence.OnComplete(() =>
             {
-                RestoreDesktopInteraction();
-                desktopRestored?.Invoke();
+                CompleteDayPresentation(desktopRestored);
             });
+        }
+
+        private void CompleteDayPresentation(Action desktopRestored)
+        {
+            RestoreDesktopInteraction();
+            desktopRestored?.Invoke();
+            DayPresentationCompleted?.Invoke();
         }
 
         private void AppendNewDayPresentation(
