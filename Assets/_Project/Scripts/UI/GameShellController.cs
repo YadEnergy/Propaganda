@@ -24,6 +24,7 @@ namespace ProjectTruth.UI
             mainMenu.SettingsRequested += OpenMainMenuSettings;
             settings.ReturnToMainMenuConfirmed += ReturnToMainMenu;
             settings.ExitGameConfirmed += ExitGame;
+            dayTransition.TerminalReturnRequested += ReturnToMainMenu;
         }
 
         private void Start()
@@ -39,6 +40,7 @@ namespace ProjectTruth.UI
             mainMenu.SettingsRequested -= OpenMainMenuSettings;
             settings.ReturnToMainMenuConfirmed -= ReturnToMainMenu;
             settings.ExitGameConfirmed -= ExitGame;
+            dayTransition.TerminalReturnRequested -= ReturnToMainMenu;
         }
 
         private void OpenMainMenuSettings()

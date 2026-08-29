@@ -4,6 +4,7 @@ using ProjectTruth.Core;
 using ProjectTruth.Localization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ProjectTruth.UI
 {
@@ -12,6 +13,7 @@ namespace ProjectTruth.UI
     {
         public event Action DayPresentationStarted;
         public event Action DayPresentationCompleted;
+        public event Action TerminalReturnRequested;
 
         [Header("Authored References")]
         [SerializeField] private GameSession gameSession;
@@ -26,6 +28,9 @@ namespace ProjectTruth.UI
         [SerializeField] private GameObject failureLabelObject;
         [SerializeField] private TMP_Text failureLabel;
         [SerializeField] private CanvasGroup failureLabelCanvasGroup;
+        [SerializeField] private GameObject returnPromptObject;
+        [SerializeField] private TMP_Text returnPromptLabel;
+        [SerializeField] private CanvasGroup returnPromptCanvasGroup;
 
         [Header("Day Label")]
         [SerializeField] private bool useDayDisplayName;
@@ -56,6 +61,14 @@ namespace ProjectTruth.UI
         [SerializeField, Min(0f)] private float completionFadeInDuration = 0.4f;
         [SerializeField] private Ease completionFadeEase = Ease.OutCubic;
 
+        [Header("Terminal Presentation")]
+        [SerializeField, Min(0f)] private float terminalInputDelay = 3f;
+        [SerializeField, Min(0f)] private float returnPromptFadeDuration = 0.35f;
+        [SerializeField] private Color failureTextColor =
+            new Color(0.72f, 0.18f, 0.16f, 1f);
+        [SerializeField] private Color victoryTextColor =
+            new Color(0.86f, 0.58f, 0.18f, 1f);
+
         [Header("Newspaper Entry Timing")]
         [SerializeField, Min(0f)] private float newspaperEntryFadeToBlackDuration = 1.1f;
         [SerializeField, Min(0f)] private float newspaperEntryBlackHoldDuration = 0.25f;
@@ -83,11 +96,25 @@ namespace ProjectTruth.UI
             "The Ministry is disappointed in your performance.\n\nYou have been dismissed.";
 
         private Sequence transitionSequence;
+        private Tween returnPromptTween;
         private bool terminal;
         private GameFailureReason visibleFailureReason;
+        private float terminalInputUnlockTime;
+        private bool terminalReturnTriggered;
+        private bool returnPromptVisible;
+        private bool terminalIsVictory;
+        private Color authoredDayLabelColor;
+        private Color authoredWarningLabelColor;
 
         public bool IsTransitioning => transitionSequence != null || terminal;
         public bool IsTerminal => terminal;
+
+        private void Awake()
+        {
+            authoredDayLabelColor = dayLabel == null ? Color.white : dayLabel.color;
+            authoredWarningLabelColor = warningLabel == null ? Color.white : warningLabel.color;
+            ResetTerminalInputPresentation();
+        }
 
         private void OnEnable()
         {
@@ -103,6 +130,19 @@ namespace ProjectTruth.UI
         {
             LocalizedContent.LocaleChanged -= RefreshVisibleLocalizedText;
             KillTransition();
+        }
+
+        private void Update()
+        {
+            if (!terminal || terminalReturnTriggered || Time.unscaledTime < terminalInputUnlockTime)
+                return;
+
+            ShowReturnPrompt();
+            if (Keyboard.current == null || !Keyboard.current.anyKey.wasPressedThisFrame)
+                return;
+
+            terminalReturnTriggered = true;
+            TerminalReturnRequested?.Invoke();
         }
 
         public void PlayInitialIntro()
@@ -218,6 +258,8 @@ namespace ProjectTruth.UI
                     dayLabel.gameObject.SetActive(false);
                     failureLabelObject.SetActive(true);
                     failureLabel.text = GetFailureText(reason);
+                    failureLabel.color = failureTextColor;
+                    BeginTerminalInput(false);
                 })
                 .Append(failureLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
                     .SetEase(completionFadeEase))
@@ -253,6 +295,7 @@ namespace ProjectTruth.UI
         public bool PlaySystemFade(Action atBlack, Action completed, bool revealAfterBlack)
         {
             if (transitionSequence != null) return false;
+            bool leavingTerminal = terminal;
             terminal = false;
             BringOverlayToFront();
             fadeOverlayObject.SetActive(true);
@@ -262,6 +305,8 @@ namespace ProjectTruth.UI
                 .Append(fadeOverlayCanvasGroup.DOFade(1f, 0.65f).SetEase(Ease.InOutSine))
                 .AppendCallback(() =>
                 {
+                    if (leavingTerminal)
+                        ClearTerminalPresentation();
                     atBlack?.Invoke();
                     BringOverlayToFront();
                 });
@@ -372,8 +417,10 @@ namespace ProjectTruth.UI
                     dayLabel.gameObject.SetActive(false);
                     failureLabelObject.SetActive(true);
                     failureLabel.text = GetFailureText(reason);
+                    failureLabel.color = failureTextColor;
                     failureLabelCanvasGroup.alpha = 1f;
                     terminal = true;
+                    BeginTerminalInput(false);
                     transitionSequence = DOTween.Sequence()
                         .SetUpdate(true)
                         .Append(fadeOverlayCanvasGroup.DOFade(0f, completionFadeInDuration)
@@ -389,9 +436,7 @@ namespace ProjectTruth.UI
             dayLabel.gameObject.SetActive(true);
             if (terminal)
             {
-                warningLabelObject.SetActive(false);
-                dayLabel.text = LocalizedContent.Get(
-                    "EndStates", "end.victory.title", campaignCompleteText);
+                PrepareCampaignCompletePresentation(1f);
                 dayLabelCanvasGroup.alpha = 1f;
                 transitionSequence = DOTween.Sequence()
                     .SetUpdate(true)
@@ -420,11 +465,12 @@ namespace ProjectTruth.UI
             terminal = gameSession != null && gameSession.IsCampaignComplete;
             if (terminal)
             {
-                dayLabel.text = LocalizedContent.Get(
-                    "EndStates", "end.victory.title", campaignCompleteText);
+                PrepareCampaignCompletePresentation(0f);
                 transitionSequence = DOTween.Sequence()
                     .SetUpdate(true)
                     .Append(dayLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
+                        .SetEase(completionFadeEase))
+                    .Join(warningLabelCanvasGroup.DOFade(1f, completionFadeInDuration)
                         .SetEase(completionFadeEase))
                     .OnComplete(() => transitionSequence = null);
                 return;
@@ -548,6 +594,7 @@ namespace ProjectTruth.UI
 
         private void UpdateDayPresentation()
         {
+            RestoreNonTerminalColors();
             UpdateDayLabel();
             string warning = GetWarningText();
 
@@ -564,23 +611,151 @@ namespace ProjectTruth.UI
 
         private string GetFailureText(GameFailureReason reason)
         {
+            string cause = GetFailureCauseText(reason);
+            string existingText;
             switch (reason)
             {
                 case GameFailureReason.PublicTrustZero:
-                    return LocalizedContent.Get(
+                    existingText = LocalizedContent.Get(
                         "EndStates", "end.failure.trust_zero", publicTrustFailureText);
+                    break;
                 case GameFailureReason.MinistryLoyaltyZero:
-                    return LocalizedContent.Get(
+                    existingText = LocalizedContent.Get(
                         "EndStates", "end.failure.loyalty_zero", ministryLoyaltyFailureText);
+                    break;
                 case GameFailureReason.BothZero:
-                    return LocalizedContent.Get(
+                    existingText = LocalizedContent.Get(
                         "EndStates", "end.failure.both_zero", bothFailureText);
+                    break;
                 case GameFailureReason.DirectiveNoncompliance:
-                    return LocalizedContent.Get(
+                    existingText = LocalizedContent.Get(
                         "EndStates", "end.failure.directive_non_compliance", directiveFailureText);
+                    break;
                 default:
                     return string.Empty;
             }
+
+            string text = string.IsNullOrEmpty(cause)
+                ? existingText
+                : cause + "\n\n" + existingText;
+            return text.ToUpperInvariant();
+        }
+
+        private static string GetFailureCauseText(GameFailureReason reason)
+        {
+            string key = reason switch
+            {
+                GameFailureReason.PublicTrustZero => "end.failure.cause.trust_zero",
+                GameFailureReason.MinistryLoyaltyZero => "end.failure.cause.loyalty_zero",
+                GameFailureReason.BothZero => "end.failure.cause.both_zero",
+                GameFailureReason.DirectiveNoncompliance =>
+                    "end.failure.cause.directive_non_compliance",
+                _ => string.Empty
+            };
+            return string.IsNullOrEmpty(key)
+                ? string.Empty
+                : LocalizedContent.Get("EndStates", key, string.Empty);
+        }
+
+        private void PrepareCampaignCompletePresentation(float bodyAlpha)
+        {
+            dayLabel.gameObject.SetActive(true);
+            dayLabel.text = LocalizedContent.Get(
+                "EndStates", "end.victory.title", campaignCompleteText).ToUpperInvariant();
+            dayLabel.color = victoryTextColor;
+            warningLabelObject.SetActive(true);
+            warningLabel.text = GetCampaignEndingText().ToUpperInvariant();
+            warningLabel.color = victoryTextColor;
+            warningLabelCanvasGroup.alpha = bodyAlpha;
+            failureLabelObject.SetActive(false);
+            visibleFailureReason = GameFailureReason.None;
+            BeginTerminalInput(true);
+        }
+
+        private string GetCampaignEndingText()
+        {
+            string key = GetCampaignEndingKey(
+                gameSession == null ? 0 : gameSession.PublicTrust,
+                gameSession == null ? 0 : gameSession.MinistryLoyalty);
+            return LocalizedContent.Get("EndStates", key, string.Empty);
+        }
+
+        internal static string GetCampaignEndingKey(int publicTrust, int ministryLoyalty)
+        {
+            if (publicTrust >= 80 && ministryLoyalty >= 80)
+                return "end.victory.body.both_high";
+            if (ministryLoyalty >= 80)
+                return "end.victory.body.high_loyalty";
+            if (publicTrust >= 80)
+                return "end.victory.body.high_trust";
+            return "end.victory.body.normal";
+        }
+
+        private void BeginTerminalInput(bool victory)
+        {
+            terminalIsVictory = victory;
+            terminalReturnTriggered = false;
+            terminalInputUnlockTime = Time.unscaledTime + terminalInputDelay;
+            returnPromptVisible = false;
+            returnPromptTween?.Kill();
+            returnPromptTween = null;
+            if (returnPromptObject != null)
+                returnPromptObject.SetActive(false);
+            if (returnPromptCanvasGroup != null)
+                returnPromptCanvasGroup.alpha = 0f;
+        }
+
+        private void ShowReturnPrompt()
+        {
+            if (returnPromptVisible || returnPromptObject == null ||
+                returnPromptLabel == null || returnPromptCanvasGroup == null)
+                return;
+
+            returnPromptVisible = true;
+            returnPromptLabel.text = LocalizedContent.Get(
+                "EndStates", "end.return_prompt", string.Empty).ToUpperInvariant();
+            returnPromptLabel.color = terminalIsVictory ? victoryTextColor : failureTextColor;
+            returnPromptObject.SetActive(true);
+            returnPromptCanvasGroup.alpha = 0f;
+            returnPromptTween = returnPromptCanvasGroup
+                .DOFade(1f, returnPromptFadeDuration)
+                .SetUpdate(true)
+                .SetEase(Ease.OutSine)
+                .OnComplete(() => returnPromptTween = null);
+        }
+
+        private void ClearTerminalPresentation()
+        {
+            ResetTerminalInputPresentation();
+            visibleFailureReason = GameFailureReason.None;
+            dayLabelCanvasGroup.alpha = 0f;
+            warningLabelObject.SetActive(false);
+            warningLabelCanvasGroup.alpha = 0f;
+            failureLabelObject.SetActive(false);
+            failureLabelCanvasGroup.alpha = 0f;
+            RestoreNonTerminalColors();
+        }
+
+        private void ResetTerminalInputPresentation()
+        {
+            returnPromptTween?.Kill();
+            returnPromptTween = null;
+            terminalReturnTriggered = false;
+            returnPromptVisible = false;
+            terminalIsVictory = false;
+            terminalInputUnlockTime = float.PositiveInfinity;
+            if (returnPromptObject != null)
+                returnPromptObject.SetActive(false);
+            if (returnPromptCanvasGroup != null)
+                returnPromptCanvasGroup.alpha = 0f;
+        }
+
+        private void RestoreNonTerminalColors()
+        {
+            if (dayLabel != null)
+                dayLabel.color = authoredDayLabelColor;
+            if (warningLabel != null)
+                warningLabel.color = authoredWarningLabelColor;
         }
 
         private string GetWarningText()
@@ -608,21 +783,31 @@ namespace ProjectTruth.UI
             if (dayLabel != null)
             {
                 if (terminal && gameSession != null && gameSession.IsCampaignComplete)
+                {
                     dayLabel.text = LocalizedContent.Get(
-                        "EndStates", "end.victory.title", campaignCompleteText);
+                        "EndStates", "end.victory.title", campaignCompleteText)
+                        .ToUpperInvariant();
+                    warningLabel.text = GetCampaignEndingText().ToUpperInvariant();
+                }
                 else
                     UpdateDayLabel();
             }
-            if (warningLabel != null)
+            if (warningLabel != null &&
+                !(terminal && gameSession != null && gameSession.IsCampaignComplete))
                 warningLabel.text = GetWarningText();
             if (failureLabel != null && visibleFailureReason != GameFailureReason.None)
                 failureLabel.text = GetFailureText(visibleFailureReason);
+            if (returnPromptVisible && returnPromptLabel != null)
+                returnPromptLabel.text = LocalizedContent.Get(
+                    "EndStates", "end.return_prompt", string.Empty).ToUpperInvariant();
         }
 
         private void KillTransition()
         {
             transitionSequence?.Kill();
             transitionSequence = null;
+            returnPromptTween?.Kill();
+            returnPromptTween = null;
         }
 
         private void OnValidate()
@@ -636,6 +821,8 @@ namespace ProjectTruth.UI
             interDayBlackDuration = Mathf.Max(0f, interDayBlackDuration);
             newDayPresentationDuration = Mathf.Max(0f, newDayPresentationDuration);
             completionFadeInDuration = Mathf.Max(0f, completionFadeInDuration);
+            terminalInputDelay = Mathf.Max(0f, terminalInputDelay);
+            returnPromptFadeDuration = Mathf.Max(0f, returnPromptFadeDuration);
             newspaperEntryFadeToBlackDuration = Mathf.Max(0f, newspaperEntryFadeToBlackDuration);
             newspaperEntryBlackHoldDuration = Mathf.Max(0f, newspaperEntryBlackHoldDuration);
             newspaperRevealDuration = Mathf.Max(0f, newspaperRevealDuration);

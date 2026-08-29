@@ -43,6 +43,42 @@ MonoBehaviour:
     m_Key: end.failure.directive_non_compliance
     m_Metadata:
       m_Items: []
+  - m_Id: 8
+    m_Key: end.failure.cause.trust_zero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Key: end.failure.cause.loyalty_zero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Key: end.failure.cause.both_zero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Key: end.failure.cause.directive_non_compliance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Key: end.victory.body.high_loyalty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Key: end.victory.body.high_trust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Key: end.victory.body.both_high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Key: end.victory.body.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Key: end.return_prompt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
