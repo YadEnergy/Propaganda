@@ -4,6 +4,13 @@ using UnityEngine;
 
 namespace ProjectTruth.Data
 {
+    public enum CampaignContentStage
+    {
+        Early,
+        Middle,
+        Late
+    }
+
     [CreateAssetMenu(fileName = "Campaign", menuName = "Project Truth/Content/Campaign")]
     public sealed class CampaignDefinition : StableIdentifiedScriptableObject
     {
@@ -37,6 +44,14 @@ namespace ProjectTruth.Data
         [Header("Documents Content Library")]
         [SerializeField] private List<DocumentDefinition> documents = new List<DocumentDefinition>();
 
+        [Header("Document Campaign Stage Pools")]
+        [SerializeField] private List<DocumentDefinition> earlyDocuments = new List<DocumentDefinition>();
+        [SerializeField] private List<DocumentDefinition> middleDocuments = new List<DocumentDefinition>();
+        [SerializeField] private List<DocumentDefinition> lateDocuments = new List<DocumentDefinition>();
+
+        [Header("Newspaper Content")]
+        [SerializeField] private NewspaperContentDefinition newspaperContent;
+
         [Header("Directive Discipline Mail")]
         [SerializeField] private MailMessageData firstDirectiveWarning;
         [SerializeField] private MailMessageData finalDirectiveWarning;
@@ -57,10 +72,34 @@ namespace ProjectTruth.Data
         public MailMessageData LowMinistryLoyaltyWarning => lowMinistryLoyaltyWarning;
         public IReadOnlyList<DirectiveDefinition> Directives => directives;
         public IReadOnlyList<DocumentDefinition> Documents => documents;
+        public IReadOnlyList<DocumentDefinition> EarlyDocuments => earlyDocuments;
+        public IReadOnlyList<DocumentDefinition> MiddleDocuments => middleDocuments;
+        public IReadOnlyList<DocumentDefinition> LateDocuments => lateDocuments;
+        public NewspaperContentDefinition NewspaperContent => newspaperContent;
         public MailMessageData FirstDirectiveWarning => firstDirectiveWarning;
         public MailMessageData FinalDirectiveWarning => finalDirectiveWarning;
         public MailMessageData HighPublicTrustMail => highPublicTrustMail;
         public MailMessageData HighMinistryLoyaltyMail => highMinistryLoyaltyMail;
+
+        public CampaignContentStage GetContentStageForDay(int dayIndex)
+        {
+            if (dayIndex <= 3)
+                return CampaignContentStage.Early;
+            return dayIndex <= 5 ? CampaignContentStage.Middle : CampaignContentStage.Late;
+        }
+
+        public IReadOnlyList<DocumentDefinition> GetDocumentPoolForDay(int dayIndex)
+        {
+            switch (GetContentStageForDay(dayIndex))
+            {
+                case CampaignContentStage.Early:
+                    return earlyDocuments;
+                case CampaignContentStage.Middle:
+                    return middleDocuments;
+                default:
+                    return lateDocuments;
+            }
+        }
 
         public bool TryGetStartDate(out DateTime startDate)
         {
@@ -125,7 +164,10 @@ namespace ProjectTruth.Data
             ValidateConditionCombinations();
             ValidateDirectives();
             ValidateDocuments();
+            ValidateDocumentPools();
             ValidateDocumentDayConfiguration();
+            if (newspaperContent == null)
+                Debug.LogWarning($"Campaign '{name}' has no Newspaper Content assigned.", this);
         }
 
         private void ValidateDirectives()
@@ -181,6 +223,73 @@ namespace ProjectTruth.Data
                     Debug.LogWarning(
                         $"Campaign '{name}' contains duplicate Document stable ID '{document.StableId}'.",
                         this);
+            }
+        }
+
+        private void ValidateDocumentPools()
+        {
+            ValidateDocumentPool("Early", earlyDocuments, 9);
+            ValidateDocumentPool("Middle", middleDocuments, 8);
+            ValidateDocumentPool("Late", lateDocuments, 3);
+
+            HashSet<DocumentDefinition> library = new HashSet<DocumentDefinition>();
+            foreach (DocumentDefinition document in documents)
+                if (document != null) library.Add(document);
+
+            HashSet<DocumentDefinition> pooled = new HashSet<DocumentDefinition>();
+            AddDocumentPoolToSet("Early", earlyDocuments, library, pooled);
+            AddDocumentPoolToSet("Middle", middleDocuments, library, pooled);
+            AddDocumentPoolToSet("Late", lateDocuments, library, pooled);
+            if (pooled.Count != library.Count)
+            {
+                Debug.LogWarning(
+                    $"Campaign '{name}' pools reference {pooled.Count}/{library.Count} Documents.",
+                    this);
+            }
+        }
+
+        private void ValidateDocumentPool(
+            string poolName,
+            IReadOnlyList<DocumentDefinition> pool,
+            int expectedCount)
+        {
+            if (pool.Count != expectedCount)
+            {
+                Debug.LogWarning(
+                    $"Campaign '{name}' {poolName} Document pool should contain {expectedCount} " +
+                    $"Documents; found {pool.Count}.",
+                    this);
+            }
+        }
+
+        private void AddDocumentPoolToSet(
+            string poolName,
+            IReadOnlyList<DocumentDefinition> pool,
+            HashSet<DocumentDefinition> library,
+            HashSet<DocumentDefinition> pooled)
+        {
+            foreach (DocumentDefinition document in pool)
+            {
+                if (document == null)
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' {poolName} Document pool contains a null reference.",
+                        this);
+                    continue;
+                }
+                if (!library.Contains(document))
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' {poolName} Document pool contains '{document.name}', " +
+                        "which is missing from the complete Document library.",
+                        this);
+                }
+                if (!pooled.Add(document))
+                {
+                    Debug.LogWarning(
+                        $"Campaign '{name}' assigns Document '{document.name}' to more than one stage.",
+                        this);
+                }
             }
         }
 

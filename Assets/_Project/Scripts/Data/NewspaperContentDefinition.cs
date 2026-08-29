@@ -81,6 +81,10 @@ namespace ProjectTruth.Data
     public sealed class NewspaperContentDefinition : ScriptableObject
     {
         [SerializeField] private List<TopNewsDefinition> topNews = new List<TopNewsDefinition>();
+        [Header("Top News Campaign Stage Pools")]
+        [SerializeField] private List<TopNewsDefinition> earlyTopNews = new List<TopNewsDefinition>();
+        [SerializeField] private List<TopNewsDefinition> middleTopNews = new List<TopNewsDefinition>();
+        [SerializeField] private List<TopNewsDefinition> lateTopNews = new List<TopNewsDefinition>();
         [SerializeField] private List<CurrencyRateDefinition> currencies =
             new List<CurrencyRateDefinition>();
         [SerializeField] private List<NewspaperDayFlavorDefinition> dayFlavor =
@@ -89,6 +93,9 @@ namespace ProjectTruth.Data
             "TRUTH IS OUR WEAPON!  |  UNITY IS OUR STRENGTH!  |  THE FUTURE IS OURS!  |  OUR CAUSE IS JUST!";
 
         public IReadOnlyList<TopNewsDefinition> TopNews => topNews;
+        public IReadOnlyList<TopNewsDefinition> EarlyTopNews => earlyTopNews;
+        public IReadOnlyList<TopNewsDefinition> MiddleTopNews => middleTopNews;
+        public IReadOnlyList<TopNewsDefinition> LateTopNews => lateTopNews;
         public IReadOnlyList<CurrencyRateDefinition> Currencies
         {
             get
@@ -116,6 +123,107 @@ namespace ProjectTruth.Data
             int index = Mathf.Clamp(dayIndex, 0, dayFlavor.Count - 1);
             dayFlavor[index]?.BindLocalizationContext(index);
             return dayFlavor[index];
+        }
+
+        public IReadOnlyList<TopNewsDefinition> GetTopNewsPool(CampaignContentStage stage)
+        {
+            switch (stage)
+            {
+                case CampaignContentStage.Early:
+                    return earlyTopNews;
+                case CampaignContentStage.Middle:
+                    return middleTopNews;
+                default:
+                    return lateTopNews;
+            }
+        }
+
+        private void OnValidate()
+        {
+            if (topNews.Count != 10)
+            {
+                Debug.LogWarning(
+                    $"Newspaper Content '{name}' should contain exactly 10 Top News assets; " +
+                    $"found {topNews.Count}.",
+                    this);
+            }
+
+            ValidateTopNewsPool("Early", earlyTopNews, 4);
+            ValidateTopNewsPool("Middle", middleTopNews, 4);
+            ValidateTopNewsPool("Late", lateTopNews, 2);
+
+            HashSet<TopNewsDefinition> library = new HashSet<TopNewsDefinition>();
+            foreach (TopNewsDefinition story in topNews)
+            {
+                if (story == null)
+                {
+                    Debug.LogWarning(
+                        $"Newspaper Content '{name}' complete Top News library contains a null reference.",
+                        this);
+                }
+                else if (!library.Add(story))
+                {
+                    Debug.LogWarning(
+                        $"Newspaper Content '{name}' repeats Top News '{story.name}' in its library.",
+                        this);
+                }
+            }
+
+            HashSet<TopNewsDefinition> pooled = new HashSet<TopNewsDefinition>();
+            AddTopNewsPoolToSet("Early", earlyTopNews, library, pooled);
+            AddTopNewsPoolToSet("Middle", middleTopNews, library, pooled);
+            AddTopNewsPoolToSet("Late", lateTopNews, library, pooled);
+            if (pooled.Count != library.Count)
+            {
+                Debug.LogWarning(
+                    $"Newspaper Content '{name}' pools reference {pooled.Count}/{library.Count} Top News assets.",
+                    this);
+            }
+        }
+
+        private void ValidateTopNewsPool(
+            string poolName,
+            IReadOnlyList<TopNewsDefinition> pool,
+            int expectedCount)
+        {
+            if (pool.Count != expectedCount)
+            {
+                Debug.LogWarning(
+                    $"Newspaper Content '{name}' {poolName} Top News pool should contain " +
+                    $"{expectedCount} entries; found {pool.Count}.",
+                    this);
+            }
+        }
+
+        private void AddTopNewsPoolToSet(
+            string poolName,
+            IReadOnlyList<TopNewsDefinition> pool,
+            HashSet<TopNewsDefinition> library,
+            HashSet<TopNewsDefinition> pooled)
+        {
+            foreach (TopNewsDefinition story in pool)
+            {
+                if (story == null)
+                {
+                    Debug.LogWarning(
+                        $"Newspaper Content '{name}' {poolName} Top News pool contains a null reference.",
+                        this);
+                    continue;
+                }
+                if (!library.Contains(story))
+                {
+                    Debug.LogWarning(
+                        $"Newspaper Content '{name}' {poolName} pool contains '{story.name}', " +
+                        "which is missing from the complete Top News library.",
+                        this);
+                }
+                if (!pooled.Add(story))
+                {
+                    Debug.LogWarning(
+                        $"Newspaper Content '{name}' assigns Top News '{story.name}' to more than one stage.",
+                        this);
+                }
+            }
         }
     }
 }

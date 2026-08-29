@@ -70,6 +70,7 @@ namespace ProjectTruth.Core
         private readonly List<List<int>> resolvedReportPresentationMinutes = new List<List<int>>();
         private readonly List<List<DocumentRuntimeState>> resolvedDayDocuments =
             new List<List<DocumentRuntimeState>>();
+        private readonly List<TopNewsDefinition> resolvedTopNews = new List<TopNewsDefinition>();
 
         public event Action<int, int> PublicTrustChanged;
         public event Action<int, int> MinistryLoyaltyChanged;
@@ -100,6 +101,10 @@ namespace ProjectTruth.Core
         public IReadOnlyList<ReportData> CurrentDayReports => currentDayReports;
         public IReadOnlyList<DirectiveDefinition> RecordedDirectiveNotes => recordedDirectiveNotes;
         public DirectiveDefinition CurrentDirective => currentDirective;
+        public TopNewsDefinition CurrentTopNews =>
+            currentDayIndex >= 0 && currentDayIndex < resolvedTopNews.Count
+                ? resolvedTopNews[currentDayIndex]
+                : null;
         public IReadOnlyList<DocumentRuntimeState> CurrentDayDocuments => currentDayDocuments;
         public IReadOnlyList<PrintedDocumentResult> PendingPrintedDocumentResults =>
             pendingPrintedDocumentResults;
@@ -684,6 +689,7 @@ namespace ProjectTruth.Core
             resolvedDirectives.Clear();
             resolvedReportPresentationMinutes.Clear();
             resolvedDayDocuments.Clear();
+            resolvedTopNews.Clear();
             canEndDay = false;
             isCampaignComplete = false;
             isGameOver = false;
@@ -837,6 +843,8 @@ namespace ProjectTruth.Core
                     BuildReportPresentationSchedule(scheduled.Count));
             }
 
+            ResolveTopNewsSchedule(random);
+
             List<DirectiveDefinition> directives = new List<DirectiveDefinition>();
             HashSet<DirectiveDefinition> uniqueDirectives = new HashSet<DirectiveDefinition>();
             foreach (DirectiveDefinition directive in campaign.Directives)
@@ -847,24 +855,140 @@ namespace ProjectTruth.Core
                 }
             }
 
-            const int maximumScheduleAttempts = 64;
-            for (int attempt = 0; attempt < maximumScheduleAttempts; attempt++)
-            {
-                Shuffle(directives, random);
-                resolvedDirectives.Clear();
-                for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
-                    resolvedDirectives.Add(dayIndex < directives.Count ? directives[dayIndex] : null);
+            resolvedDirectives.Clear();
+            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+                resolvedDirectives.Add(null);
 
-                if (ResolveDocumentSchedule(random))
-                    return;
+            List<int> directiveSelectionOrder = BuildDirectiveSelectionOrder();
+            if (TryResolveDirectiveAndDocumentSchedule(
+                random,
+                directives,
+                directiveSelectionOrder,
+                0,
+                new HashSet<DirectiveDefinition>()))
+            {
+                return;
             }
 
             Debug.LogError(
-                $"Campaign '{campaign.name}' could not produce a valid randomized Directive and " +
-                $"Document schedule after {maximumScheduleAttempts} attempts. Using the safest " +
-                "available fallback.",
+                $"Campaign '{campaign.name}' could not produce a valid staged Directive and " +
+                "Document schedule. Using the safest available fallback.",
                 campaign);
-            ResolveDocumentScheduleFallback(random);
+            ResolveDirectiveScheduleFallback(directives);
+            ResolveDocumentScheduleFallback();
+        }
+
+        private List<int> BuildDirectiveSelectionOrder()
+        {
+            List<int> documentDays = new List<int>();
+            List<int> nonDocumentDays = new List<int>();
+            for (int dayIndex = campaign.Days.Count - 1; dayIndex >= 0; dayIndex--)
+            {
+                DayDefinition day = campaign.Days[dayIndex];
+                if (day != null && day.DocumentsToProcess > 0)
+                    documentDays.Add(dayIndex);
+                else
+                    nonDocumentDays.Add(dayIndex);
+            }
+            documentDays.AddRange(nonDocumentDays);
+            return documentDays;
+        }
+
+        private bool TryResolveDirectiveAndDocumentSchedule(
+            System.Random random,
+            IReadOnlyList<DirectiveDefinition> directives,
+            IReadOnlyList<int> selectionOrder,
+            int selectionIndex,
+            HashSet<DirectiveDefinition> usedDirectives)
+        {
+            if (selectionIndex >= selectionOrder.Count)
+                return ResolveDocumentSchedule(random);
+
+            int dayIndex = selectionOrder[selectionIndex];
+            List<DirectiveDefinition> candidates = new List<DirectiveDefinition>();
+            foreach (DirectiveDefinition directive in directives)
+            {
+                if (
+                    directive != null &&
+                    !usedDirectives.Contains(directive) &&
+                    CanDirectiveCoverDay(directive, dayIndex))
+                {
+                    candidates.Add(directive);
+                }
+            }
+            Shuffle(candidates, random);
+
+            foreach (DirectiveDefinition directive in candidates)
+            {
+                resolvedDirectives[dayIndex] = directive;
+                usedDirectives.Add(directive);
+                if (TryResolveDirectiveAndDocumentSchedule(
+                    random,
+                    directives,
+                    selectionOrder,
+                    selectionIndex + 1,
+                    usedDirectives))
+                {
+                    return true;
+                }
+                usedDirectives.Remove(directive);
+                resolvedDirectives[dayIndex] = null;
+            }
+            return false;
+        }
+
+        private bool CanDirectiveCoverDay(DirectiveDefinition directive, int dayIndex)
+        {
+            DayDefinition day = dayIndex >= 0 && dayIndex < campaign.Days.Count
+                ? campaign.Days[dayIndex]
+                : null;
+            int requested = day == null ? 0 : day.DocumentsToProcess;
+            if (requested <= 0)
+                return true;
+
+            HashSet<DocumentDefinition> allowedDocuments =
+                new HashSet<DocumentDefinition>(campaign.GetDocumentPoolForDay(dayIndex));
+            List<DocumentDefinition> candidates = new List<DocumentDefinition>();
+            HashSet<DocumentDefinition> uniqueCandidates = new HashSet<DocumentDefinition>();
+            foreach (DocumentDefinition document in directive.CompatibleDocuments)
+            {
+                if (
+                    document != null &&
+                    allowedDocuments.Contains(document) &&
+                    uniqueCandidates.Add(document))
+                {
+                    candidates.Add(document);
+                }
+            }
+
+            HashSet<LanguageRuleDefinition> activeRules = new HashSet<LanguageRuleDefinition>();
+            foreach (LanguageRuleDefinition rule in directive.LanguageRules)
+                if (rule != null) activeRules.Add(rule);
+            return FindCoveringDocumentCombination(
+                candidates,
+                activeRules,
+                requested,
+                0,
+                new List<DocumentDefinition>());
+        }
+
+        private void ResolveDirectiveScheduleFallback(IReadOnlyList<DirectiveDefinition> directives)
+        {
+            resolvedDirectives.Clear();
+            HashSet<DirectiveDefinition> used = new HashSet<DirectiveDefinition>();
+            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+            {
+                DirectiveDefinition selected = null;
+                foreach (DirectiveDefinition directive in directives)
+                {
+                    if (directive != null && used.Add(directive))
+                    {
+                        selected = directive;
+                        break;
+                    }
+                }
+                resolvedDirectives.Add(selected);
+            }
         }
 
         private bool ResolveDocumentSchedule(System.Random random)
@@ -949,10 +1073,14 @@ namespace ProjectTruth.Core
 
             List<DocumentDefinition> candidates = new List<DocumentDefinition>();
             HashSet<DocumentDefinition> uniqueCandidates = new HashSet<DocumentDefinition>();
+            HashSet<DocumentDefinition> allowedDocuments = new HashSet<DocumentDefinition>();
+            foreach (DocumentDefinition document in campaign.GetDocumentPoolForDay(dayIndex))
+                if (document != null) allowedDocuments.Add(document);
             foreach (DocumentDefinition document in directive.CompatibleDocuments)
             {
                 if (
                     document != null &&
+                    allowedDocuments.Contains(document) &&
                     documentIndexes.TryGetValue(document, out int documentIndex) &&
                     documentIndex < 56 &&
                     (usedDocumentMask & (1UL << documentIndex)) == 0UL &&
@@ -1044,7 +1172,7 @@ namespace ProjectTruth.Core
             return false;
         }
 
-        private void ResolveDocumentScheduleFallback(System.Random random)
+        private void ResolveDocumentScheduleFallback()
         {
             HashSet<DocumentDefinition> usedDocuments = new HashSet<DocumentDefinition>();
             for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
@@ -1070,12 +1198,17 @@ namespace ProjectTruth.Core
 
                 List<DocumentDefinition> candidates = new List<DocumentDefinition>();
                 HashSet<DocumentDefinition> uniqueCandidates = new HashSet<DocumentDefinition>();
+                IReadOnlyList<DocumentDefinition> allowedDocuments =
+                    campaign.GetDocumentPoolForDay(dayIndex);
+                HashSet<DocumentDefinition> allowedDocumentSet =
+                    new HashSet<DocumentDefinition>(allowedDocuments);
                 if (directive != null)
                 {
                     foreach (DocumentDefinition document in directive.CompatibleDocuments)
                     {
                         if (
                             document != null &&
+                            allowedDocumentSet.Contains(document) &&
                             !usedDocuments.Contains(document) &&
                             uniqueCandidates.Add(document))
                         {
@@ -1084,7 +1217,6 @@ namespace ProjectTruth.Core
                     }
                 }
 
-                Shuffle(candidates, random);
                 List<DocumentDefinition> selected = new List<DocumentDefinition>();
                 bool found = FindCoveringDocumentCombination(
                     candidates,
@@ -1103,7 +1235,8 @@ namespace ProjectTruth.Core
                         candidates,
                         activeRules,
                         requested,
-                        usedDocuments);
+                        usedDocuments,
+                        allowedDocuments);
                 }
 
                 foreach (DocumentDefinition document in selected)
@@ -1162,11 +1295,12 @@ namespace ProjectTruth.Core
             List<DocumentDefinition> compatibleCandidates,
             HashSet<LanguageRuleDefinition> activeRules,
             int requested,
-            HashSet<DocumentDefinition> usedDocuments)
+            HashSet<DocumentDefinition> usedDocuments,
+            IReadOnlyList<DocumentDefinition> allowedDocuments)
         {
             List<DocumentDefinition> available = new List<DocumentDefinition>(compatibleCandidates);
             HashSet<DocumentDefinition> availableSet = new HashSet<DocumentDefinition>(available);
-            foreach (DocumentDefinition document in campaign.Documents)
+            foreach (DocumentDefinition document in allowedDocuments)
             {
                 if (
                     document != null &&
@@ -1202,6 +1336,60 @@ namespace ProjectTruth.Core
                     if (best.ContainsRule(rule)) covered.Add(rule);
             }
             return selected;
+        }
+
+        private void ResolveTopNewsSchedule(System.Random random)
+        {
+            NewspaperContentDefinition newspaperContent = campaign.NewspaperContent;
+            if (newspaperContent == null)
+            {
+                Debug.LogError(
+                    $"Campaign '{campaign.name}' has no Newspaper Content assigned.",
+                    campaign);
+                for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+                    resolvedTopNews.Add(null);
+                return;
+            }
+
+            Dictionary<CampaignContentStage, List<TopNewsDefinition>> stagePools =
+                new Dictionary<CampaignContentStage, List<TopNewsDefinition>>();
+            Dictionary<CampaignContentStage, int> stageOffsets =
+                new Dictionary<CampaignContentStage, int>();
+
+            for (int dayIndex = 0; dayIndex < campaign.Days.Count; dayIndex++)
+            {
+                if (dayIndex < 2)
+                {
+                    resolvedTopNews.Add(null);
+                    continue;
+                }
+
+                CampaignContentStage stage = campaign.GetContentStageForDay(dayIndex);
+                if (!stagePools.TryGetValue(stage, out List<TopNewsDefinition> pool))
+                {
+                    pool = new List<TopNewsDefinition>();
+                    HashSet<TopNewsDefinition> unique = new HashSet<TopNewsDefinition>();
+                    foreach (TopNewsDefinition story in newspaperContent.GetTopNewsPool(stage))
+                        if (story != null && unique.Add(story)) pool.Add(story);
+                    Shuffle(pool, random);
+                    stagePools.Add(stage, pool);
+                    stageOffsets.Add(stage, 0);
+                }
+
+                int offset = stageOffsets[stage];
+                if (offset >= pool.Count)
+                {
+                    Debug.LogError(
+                        $"Newspaper Content '{newspaperContent.name}' {stage} Top News pool " +
+                        $"cannot provide a unique story for Day {dayIndex + 1}.",
+                        newspaperContent);
+                    resolvedTopNews.Add(null);
+                    continue;
+                }
+
+                resolvedTopNews.Add(pool[offset]);
+                stageOffsets[stage] = offset + 1;
+            }
         }
 
         private static bool CoversAllRules(

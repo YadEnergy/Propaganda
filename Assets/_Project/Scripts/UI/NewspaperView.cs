@@ -44,13 +44,11 @@ namespace ProjectTruth.UI
         [SerializeField] private Button continueButton;
         [SerializeField] private NewspaperContinueButtonView continueButtonFeedback;
 
-        private readonly List<TopNewsDefinition> unusedTopNews = new List<TopNewsDefinition>();
         private readonly List<GameObject> spawnedRows = new List<GameObject>();
         private readonly List<GameObject> spawnedArticles = new List<GameObject>();
         private readonly List<float> resolvedCurrencyRates = new List<float>();
         private System.Random random;
         private Action continueAction;
-        private int preparedDayIndex = -1;
         private int resolvedCurrencyDayIndex = -1;
         private bool continueConsumed;
         private TopNewsDefinition selectedTopNews;
@@ -98,9 +96,6 @@ namespace ProjectTruth.UI
                 return false;
             }
 
-            if (gameSession.CurrentDayIndex <= preparedDayIndex)
-                unusedTopNews.Clear();
-            preparedDayIndex = gameSession.CurrentDayIndex;
             continueAction = onContinue;
             continueConsumed = false;
             BindHeader();
@@ -154,17 +149,9 @@ namespace ProjectTruth.UI
 
         private void BindTopNews()
         {
-            if (unusedTopNews.Count == 0)
-            {
-                foreach (TopNewsDefinition story in contentDefinition.TopNews)
-                    if (story != null) unusedTopNews.Add(story);
-            }
-            if (unusedTopNews.Count == 0) return;
-            int selectedIndex = random.Next(unusedTopNews.Count);
-            TopNewsDefinition selected = unusedTopNews[selectedIndex];
-            unusedTopNews.RemoveAt(selectedIndex);
-            selectedTopNews = selected;
-            topNewsView.Bind(selected, placeholderSprite);
+            selectedTopNews = gameSession.CurrentTopNews;
+            if (selectedTopNews != null)
+                topNewsView.Bind(selectedTopNews, placeholderSprite);
         }
 
         private void RefreshLocalizedPresentation()
