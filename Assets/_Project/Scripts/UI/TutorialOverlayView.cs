@@ -44,6 +44,7 @@ namespace ProjectTruth.UI
 
         private RectTransform visualClearTarget;
         private RectTransform interactiveTarget;
+        private RectTransform monitorSafeArea;
         private Action targetAction;
         private Tween pulseTween;
         private Tween introFadeTween;
@@ -80,9 +81,14 @@ namespace ProjectTruth.UI
 
         private void LateUpdate()
         {
+            SyncToMonitorSafeArea();
             if (visualClearTarget != null && interactiveTarget != null)
             {
                 RefreshTargetGeometry();
+            }
+            else
+            {
+                CoverWholeOverlay();
             }
         }
 
@@ -129,6 +135,16 @@ namespace ProjectTruth.UI
                     introFadeTween = null;
                     appeared?.Invoke();
                 });
+        }
+
+        public void SetMonitorSafeArea(RectTransform safeArea)
+        {
+            monitorSafeArea = safeArea;
+            SyncToMonitorSafeArea();
+            if (visualClearTarget != null && interactiveTarget != null)
+                RefreshTargetGeometry();
+            else
+                CoverWholeOverlay();
         }
 
         public void ShowTarget(
@@ -245,6 +261,39 @@ namespace ProjectTruth.UI
                 visualClearRect.yMin));
             SetRect(interactionProxy, interactiveRect);
             SetRect(pulseFrame, interactiveRect);
+        }
+
+        private void SyncToMonitorSafeArea()
+        {
+            if (
+                monitorSafeArea == null ||
+                overlayRect == null ||
+                overlayRect == monitorSafeArea)
+            {
+                return;
+            }
+
+            if (overlayRect.parent == monitorSafeArea.parent)
+            {
+                overlayRect.anchorMin = monitorSafeArea.anchorMin;
+                overlayRect.anchorMax = monitorSafeArea.anchorMax;
+                overlayRect.pivot = monitorSafeArea.pivot;
+                overlayRect.anchoredPosition = monitorSafeArea.anchoredPosition;
+                overlayRect.sizeDelta = monitorSafeArea.sizeDelta;
+                return;
+            }
+
+            if (overlayRect.parent is not RectTransform overlayParent)
+                return;
+
+            Bounds safeBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                overlayParent,
+                monitorSafeArea);
+            overlayRect.anchorMin = overlayRect.anchorMax = Vector2.one * 0.5f;
+            overlayRect.pivot = Vector2.one * 0.5f;
+            overlayRect.anchoredPosition =
+                (Vector2)safeBounds.center - overlayParent.rect.center;
+            overlayRect.sizeDelta = safeBounds.size;
         }
 
         private Rect CalculatePaddedRect(RectTransform rectTransform, float padding, Rect root)

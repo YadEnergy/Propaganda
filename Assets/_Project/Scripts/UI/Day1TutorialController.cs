@@ -87,6 +87,7 @@ namespace ProjectTruth.UI
             running = true;
             resolving = false;
             ResetTutorialPresentation();
+            overlay.SetMonitorSafeArea(monitorSafeArea);
             overlay.ShowIntro(
                 introText,
                 SkipTutorial,
